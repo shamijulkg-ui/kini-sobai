@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}আমার বুকিং — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('profile_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:19px">আমার হোটেল/কোর্স বুকিং</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:12px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% set status_bn = {'booked': 'বুকিং আছে', 'cancelled': 'বাতিল হয়েছে', 'confirmed': 'সম্পন্ন হয়েছে'} %}
+  {% for r in rows %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:8px">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+      <div>
+        <div style="font-size:14px; font-weight:700">{{ r.product_name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ r.category }} · ৳ {{ r.price }}</div>
+      </div>
+      <span class="tag" style="background:{{ 'var(--green-soft)' if r.status=='booked' else ('var(--red-soft)' if r.status=='cancelled' else 'var(--line)') }}; color:{{ 'var(--green)' if r.status=='booked' else ('var(--red)' if r.status=='cancelled' else 'var(--muted-ink)') }}">{{ status_bn.get(r.status, r.status) }}</span>
+    </div>
+    <div style="font-size:12.5px; line-height:1.6">
+      {% if r.category == 'হোটেল' %}
+      <div><span class="muted">চেক-ইন:</span> {{ r.start_at.strftime('%d %b %Y') }} &nbsp; <span class="muted">চেক-আউট:</span> {{ r.end_at.strftime('%d %b %Y') }}</div>
+      {% else %}
+      <div><span class="muted">তারিখ:</span> {{ r.start_at.strftime('%d %b %Y') }}</div>
+      {% endif %}
+    </div>
+    {% if r.status == 'booked' %}
+    <form method="post" action="{{ url_for('my_booking_cancel', oid=r.oid) }}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px">
+      {% if r.cancel_preview_pct is not none %}
+      <div class="muted" style="font-size:11.5px">এখন বাতিল করলে {{ r.cancel_preview_pct }}% ফেরত পাবে</div>
+      {% endif %}
+      <button class="btn" type="submit" style="padding:11px; font-size:13px; background:var(--red-soft); color:var(--red)" onclick="return confirm('বুকিং বাতিল করতে চাও?')">বাতিল করো</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="muted" style="font-size:13px; padding:20px; text-align:center">এখনো কোনো বুকিং নেই</div>
+  {% endfor %}
+
+</div>
+{% endblock %}

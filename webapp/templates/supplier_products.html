@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}আমার প্রোডাক্ট — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:19px">আমার প্রোডাক্ট</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <!-- নতুন প্রোডাক্ট যোগ করো -->
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:14px; font-weight:700">নতুন প্রোডাক্ট/সেবা যোগ করো</div>
+    <div class="muted" style="font-size:11px">যোগ করার পর অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত কেউ এটা কিনতে পারবে না।</div>
+    <form method="post" action="{{ url_for('supplier_product_new') }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:10px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ক্যাটাগরি</label>
+        <select class="field" name="category" id="category" onchange="document.getElementById('capacity_field').hidden = !(window.TIMED_CATS.includes(this.value)); document.getElementById('stock_field').hidden = window.TIMED_CATS.includes(this.value)">
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">নাম</label>
+        <input class="field" name="name" required>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">দাম (৳)</label>
+        <input class="field" name="price" type="number" step="0.01" min="0.01" required>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ক্রয়মূল্য (৳) (ঐচ্ছিক)</label>
+        <input class="field" name="cost_price" type="number" step="0.01" min="0">
+        <div class="muted" style="font-size:11px; margin-top:5px">এটা শুধু তোমার নিজের "আমার হিসাব" পাতায় লাভ-ক্ষতি বোঝার জন্য — কাস্টমার বা অ্যাডমিন কেউ দেখবে না।</div>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">বারকোড (ঐচ্ছিক, প্যাকেটে আগে থেকেই থাকলে)</label>
+        <div style="display:flex; gap:8px">
+          <input class="field" style="flex:1" name="barcode" id="new_barcode_input" inputmode="numeric" placeholder="৮-১৪ অঙ্কের নম্বর">
+          <button type="button" class="scan-btn" data-target="new_barcode_input" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); border-radius:10px; padding:0 14px; font-size:12px; white-space:nowrap">স্ক্যান</button>
+        </div>
+        <div class="muted" style="font-size:11px; margin-top:5px">থাকলে পরে দোকানে বিক্রির সময় ক্যামেরা দিয়ে স্ক্যান করেই এই প্রোডাক্ট খুঁজে পাবে। না থাকলে অ্যাডমিন অনুমোদনের সময় সিস্টেম নিজে থেকেই একটা বারকোড বানিয়ে দেবে।</div>
+      </div>
+      <div id="capacity_field" hidden>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ধারণক্ষমতা (কয়টা রুম/আসন একই সময়ে)</label>
+        <input class="field" name="capacity" type="number" min="1">
+      </div>
+      <div id="stock_field">
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">মজুদ (ঐচ্ছিক)</label>
+        <div style="display:flex; gap:8px">
+          <input class="field" style="flex:1" name="stock" type="number" min="0" placeholder="কয়টা/কত আছে">
+          <select class="field" style="flex:0 0 110px" name="unit">
+            <option value="">একক নেই</option>
+            <option value="কেজি">কেজি</option>
+            <option value="পিস">পিস</option>
+            <option value="লিটার">লিটার</option>
+            <option value="মিটার">মিটার</option>
+          </select>
+        </div>
+        <div class="muted" style="font-size:11px; margin-top:5px">খালি রাখলে সীমাহীন (আগের মতোই)। বসালে প্রতি বিক্রিতে কমতে থাকবে, শূন্য হলে আর কেনা যাবে না।</div>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ছবি (ঐচ্ছিক)</label>
+        <input class="field" name="image" type="file" accept="image/*">
+        <div class="muted" style="font-size:11px; margin-top:5px">পরিষ্কার ছবি দাও — ঝাপসা ছবি হলে অ্যাডমিন অনুমোদনের সময় ফেরত পাঠাতে পারে। ফোনে ট্যাপ করলে সরাসরি ক্যামেরা দিয়েও তুলতে পারবে।</div>
+      </div>
+      <button class="btn" type="submit">যোগ করো</button>
+    </form>
+  </div>
+
+  <!-- আমার প্রোডাক্টের তালিকা -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">আমার সব প্রোডাক্ট</h2></div>
+    {% for p in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; gap:10px">
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--line)">
+        {% else %}
+        <div style="width:48px; height:48px; border-radius:8px; background:var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center" class="muted"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+        {% endif %}
+        <div style="flex:1; min-width:0">
+          <div style="font-size:13.5px; font-weight:600">{{ p.name }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ p.category }} · ৳ {{ p.price }}</div>
+        </div>
+        {% if not p.approved %}
+        <span class="tag" style="background:var(--yellow-soft); color:var(--yellow); white-space:nowrap">অনুমোদনের অপেক্ষায়</span>
+        {% elif not p.active %}
+        <span class="tag" style="background:var(--bg); color:var(--muted-ink); white-space:nowrap">বন্ধ</span>
+        {% else %}
+        <span class="tag" style="background:var(--green-soft); color:var(--green); white-space:nowrap">সক্রিয়</span>
+        {% endif %}
+      </div>
+
+      {% if p.price_request_pending %}
+      <div class="muted" style="font-size:11px">দাম বদলের অনুরোধ পাঠানো আছে — অ্যাডমিনের সিদ্ধান্তের অপেক্ষায়।</div>
+      {% endif %}
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px">
+        {% if p.approved %}
+        <form method="post" action="{{ url_for('supplier_product_active', pid=p.id) }}">
+          <input type="hidden" name="active" value="{{ '0' if p.active else '1' }}">
+          <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">
+            {{ 'বন্ধ করো' if p.active else 'চালু করো' }}
+          </button>
+        </form>
+        {% endif %}
+        {% if p.approved and p.is_timed %}
+        <a href="{{ url_for('supplier_blocked_dates', pid=p.id) }}" class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; text-decoration:none; display:inline-flex; align-items:center">তারিখ ব্লক করো</a>
+        {% endif %}
+        {% if p.approved %}
+        <a href="{{ url_for('supplier_product_reviews', pid=p.id) }}" class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; text-decoration:none; display:inline-flex; align-items:center">রিভিউ দেখো/রিপ্লাই দাও</a>
+        {% endif %}
+        {% if p.approved and p.barcode %}
+        <a href="{{ url_for('supplier_product_barcode', pid=p.id) }}" class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; text-decoration:none; display:inline-flex; align-items:center">বারকোড লেবেল প্রিন্ট করো</a>
+        {% endif %}
+        <details style="flex:1">
+          <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">ছবি বদলাও</summary>
+          <form method="post" action="{{ url_for('supplier_product_image', pid=p.id) }}" enctype="multipart/form-data" style="display:flex; gap:8px; margin-top:8px">
+            <input class="field" style="flex:1" name="image" type="file" accept="image/*" required>
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">বসাও</button>
+          </form>
+        </details>
+        {% if p.approved and not p.price_request_pending %}
+        <details style="flex:1">
+          <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">দাম বদলের অনুরোধ</summary>
+          <form method="post" action="{{ url_for('supplier_product_price_request', pid=p.id) }}" style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+            <input class="field" name="new_price" type="number" step="0.01" min="0.01" placeholder="নতুন দাম (৳)" required>
+            <input class="field" name="reason" placeholder="কারণ (ঐচ্ছিক)">
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">পাঠাও</button>
+          </form>
+        </details>
+        {% endif %}
+        <details style="flex:1">
+          <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">ক্রয়মূল্য{% if p.cost_price %} — এখন আছে ৳{{ p.cost_price }}{% endif %}</summary>
+          <form method="post" action="{{ url_for('supplier_product_cost_price', pid=p.id) }}" style="display:flex; gap:8px; margin-top:8px">
+            <input class="field" style="flex:1" name="cost_price" type="number" step="0.01" min="0" placeholder="ক্রয়মূল্য (৳)" value="{{ p.cost_price if p.cost_price else '' }}">
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">বসাও</button>
+          </form>
+        </details>
+        {% if p.approved %}
+        <details style="flex:1">
+          <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">ম্যানুফ্যাকচারার বারকোড{% if p.barcode %} — এখন আছে {{ p.barcode }}{% endif %}</summary>
+          <form method="post" action="{{ url_for('supplier_product_barcode_set', pid=p.id) }}" style="display:flex; gap:8px; margin-top:8px">
+            <input class="field" style="flex:1" name="barcode" id="barcode_input_{{ p.id }}" inputmode="numeric" placeholder="৮-১৪ অঙ্কের নম্বর (খালি রাখলে মুছে যাবে)" value="{{ p.barcode if p.barcode else '' }}">
+            <button type="button" class="scan-btn" data-target="barcode_input_{{ p.id }}" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); border-radius:10px; padding:0 12px; font-size:12px; white-space:nowrap">স্ক্যান</button>
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">বসাও</button>
+          </form>
+        </details>
+        {% endif %}
+        {% if not p.is_timed %}
+        <details style="flex:1">
+          <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">মজুদ{% if p.stock is not none %} — এখন আছে {{ p.stock }}{% if p.unit %} {{ p.unit }}{% endif %}{% endif %}</summary>
+          <form method="post" action="{{ url_for('supplier_product_stock_set', pid=p.id) }}" style="display:flex; gap:8px; margin-top:8px">
+            <input class="field" style="flex:1" name="stock" type="number" min="0" placeholder="কয়টা/কত আছে (খালি রাখলে সীমাহীন)" value="{{ p.stock if p.stock is not none else '' }}">
+            <select class="field" style="flex:0 0 100px" name="unit">
+              <option value="" {{ 'selected' if not p.unit }}>একক নেই</option>
+              {% for u in ['কেজি','পিস','লিটার','মিটার'] %}
+              <option value="{{ u }}" {{ 'selected' if p.unit == u }}>{{ u }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">বসাও</button>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+
+      {% if p.approved %}
+      <details>
+        <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">
+          পাইকারি দামের ধাপ{% if p.tiers %} — এখন আছে: {% for q, pr in p.tiers %}{{ q }}+ পিসে ৳{{ pr }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}
+        </summary>
+        <form method="post" action="{{ url_for('supplier_product_tiers', pid=p.id) }}" style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+          <div class="muted" style="font-size:11px">বেশি পরিমাণে কিনলে প্রতি পিস কম দাম — দাম সবসময় মূল দাম (৳{{ p.price }}) এর সমান বা কম হতে হবে, আর পরিমাণ বাড়লে দাম আরও কমতে হবে। খালি রেখে জমা দিলে সব ধাপ মুছে যাবে।</div>
+          {% for i in range(1, 5) %}
+          <div style="display:flex; gap:8px; align-items:center">
+            <input class="field" style="width:40%" name="tier_qty_{{ i }}" type="number" min="1"
+                   placeholder="ন্যূনতম পরিমাণ" value="{{ p.tiers[i-1][0] if p.tiers|length >= i else '' }}">
+            <span class="muted" style="font-size:12px">পিসে</span>
+            <input class="field" style="flex:1" name="tier_price_{{ i }}" type="number" step="0.01" min="0.01"
+                   placeholder="প্রতি পিস দাম (৳)" value="{{ p.tiers[i-1][1] if p.tiers|length >= i else '' }}">
+          </div>
+          {% endfor %}
+          <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px" type="submit">সংরক্ষণ করো</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখনো কোনো প্রোডাক্ট যোগ করোনি</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- ৩ ডিসেম্বর: বারকোড ফিল্ডে ক্যামেরা দিয়ে স্ক্যান করে বসানোর জন্য সাধারণ (শেয়ার্ড) মোডাল —
+     পাতায় যতগুলো .scan-btn আছে সবগুলোই এটা ব্যবহার করে, যার যার data-target ইনপুটে মান বসায়। -->
+<div id="scan-modal" hidden style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.85); display:none; flex-direction:column">
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:16px max(16px, env(safe-area-inset-left,0px)) 10px max(16px, env(safe-area-inset-right,0px))">
+    <span style="color:#fff; font-size:14px; font-weight:600">বারকোড স্ক্যান করো</span>
+    <button type="button" id="scan-close" style="background:none; border:none; color:#fff; font-size:22px; line-height:1">×</button>
+  </div>
+  <div id="scan-reader" style="flex:1"></div>
+  <div id="scan-status" style="color:#fff; text-align:center; font-size:13px; padding:10px 16px 16px"></div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function(){
+  const modal = document.getElementById('scan-modal');
+  const closeBtn = document.getElementById('scan-close');
+  const statusEl = document.getElementById('scan-status');
+  const scanBtns = document.querySelectorAll('.scan-btn');
+  if (!scanBtns.length) return;
+  let qrScanner = null;
+  let targetInput = null;
+  function stop(){
+    if (qrScanner) { qrScanner.stop().catch(function(){}).then(function(){ qrScanner.clear(); }); qrScanner = null; }
+    modal.hidden = true;
+    modal.style.display = 'none';
+  }
+  function onDecoded(text){
+    if (targetInput) {
+      targetInput.value = text;
+      targetInput.dispatchEvent(new Event('input'));
+    }
+    stop();
+  }
+  scanBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      targetInput = document.getElementById(btn.dataset.target);
+      modal.hidden = false;
+      modal.style.display = 'flex';
+      statusEl.textContent = 'বারকোডের দিকে ক্যামেরা ধরো';
+      try {
+        qrScanner = new Html5Qrcode('scan-reader');
+        qrScanner.start({ facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 260, height: 160 } },
+          onDecoded, function(){});
+      } catch (e) {
+        statusEl.textContent = 'ক্যামেরা চালু করা যায়নি — ব্রাউজারকে ক্যামেরার অনুমতি দাও।';
+      }
+    });
+  });
+  closeBtn.addEventListener('click', stop);
+})();
+</script>
+
+<script>window.TIMED_CATS = {{ timed_categories|tojson }};</script>
+{% endblock %}

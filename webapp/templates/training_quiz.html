@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}কুইজ — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:6px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:17px">কুইজ — প্রশ্ন {{ idx + 1 }}/{{ total }}</h1>
+  <div style="height:6px; border-radius:999px; background:var(--level-track); overflow:hidden">
+    <div style="height:100%; width:{{ ((idx) * 100 / total)|round|int }}%; background:var(--level-fill)"></div>
+  </div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if wrong_ids %}
+  <div class="card" style="padding:14px; background:var(--yellow-soft); border-color:transparent; color:var(--yellow); font-size:13px">
+    আগের চেষ্টায় কিছু উত্তর ভুল হয়েছিল — এবার আবার ভালো করে পড়ে উত্তর দাও।
+  </div>
+  {% endif %}
+
+  <div class="card" style="padding:18px; font-size:15px; font-weight:600; line-height:1.6">{{ q.q }}</div>
+
+  <form method="post" action="{{ url_for('training_quiz_answer') }}" style="display:flex; flex-direction:column; gap:10px">
+    {% for key, text in q.options %}
+    <label class="card" style="display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer">
+      <input type="radio" name="choice" value="{{ key }}" required style="width:18px; height:18px">
+      <span style="font-size:13.5px"><strong>{{ key }})</strong> {{ text }}</span>
+    </label>
+    {% endfor %}
+    <button class="btn" type="submit" style="margin-top:8px">{{ 'জমা দাও — ফলাফল দেখো' if idx + 1 == total else 'পরের প্রশ্ন' }}</button>
+  </form>
+
+</div>
+{% endblock %}

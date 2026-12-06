@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}কুরিয়ার পার্টনার আবেদন — কিনি সবাই{% endblock %}
+{% block content %}
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+
+  <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:6px">
+    <div style="width:56px; height:56px; border-radius:16px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="7" width="15" height="10" rx="1.5"/><path d="M16 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="18.5" cy="19" r="1.8"/></svg>
+    </div>
+    <h1 style="font-size:20px">কুরিয়ার পার্টনার হতে আবেদন করো</h1>
+    <span class="muted" style="font-size:12.5px; text-align:center">কিনি সবাই-এর অর্ডার ডেলিভারির জন্য কুরিয়ার কোম্পানি হিসেবে আবেদন করো। তথ্য জমা দেওয়ার পর অ্যাডমিন যাচাই করে অনুমোদন দেবেন।</span>
+  </div>
+
+  {% if done %}
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+    <div style="font-size:15px; font-weight:700; color:var(--green)">আবেদন জমা হয়েছে</div>
+    <div class="muted" style="font-size:13px">আবেদন নম্বর: {{ cid }}</div>
+    {% if sell_service %}
+    <div class="muted" style="font-size:12.5px">ডেলিভারি পার্টনার হওয়ার আবেদন ও কাস্টমারকে সরাসরি সেবা বিক্রির সাপ্লায়ার আবেদন — দুটোই জমা হয়েছে।</div>
+    {% endif %}
+    <div class="muted" style="font-size:12.5px">অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেওয়ার পর তোমাকে জানানো হবে।</div>
+    <a href="{{ url_for('login') }}" style="margin-top:6px; color:var(--accent); font-weight:600; font-size:13px">মূল পাতায় ফিরে যাও →</a>
+  </div>
+  {% else %}
+
+  {% if error %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px">
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">কুরিয়ার কোম্পানির নাম *</label>
+      <input class="field" name="name" value="{{ form.name if form else '' }}" placeholder="যেমন: স্টেডফাস্ট কুরিয়ার লিমিটেড" required>
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ট্রেড লাইসেন্স নম্বর *</label>
+      <input class="field" name="trade_licence" value="{{ form.trade_licence if form else '' }}" required>
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">যেসব এলাকায় ডেলিভারি দাও</label>
+      <input class="field" name="areas" value="{{ form.areas if form else '' }}" placeholder="যেমন: ঢাকা, চট্টগ্রাম, সিলেট — সারা দেশ হলে লিখো">
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">রেট/চার্জের বিবরণ</label>
+      <input class="field" name="rate_note" value="{{ form.rate_note if form else '' }}" placeholder="যেমন: ঢাকার মধ্যে ৬০ টাকা, বাইরে ১২০ টাকা">
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">যোগাযোগ (ফোন/ইমেইল) *</label>
+      <input class="field" name="contact" value="{{ form.contact if form else '' }}" required>
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">পেমেন্ট পাঠানোর হিসাব (ব্যাংক/বিকাশ) *</label>
+      <input class="field" name="account" value="{{ form.account if form else '' }}" required>
+    </div>
+    <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg)">
+      <input type="checkbox" name="sell_service" id="sell_service" style="margin-top:2px"
+             {% if form and form.get('sell_service') == 'on' %}checked{% endif %}
+             onchange="document.getElementById('service_fields').hidden = !this.checked">
+      <span>আমরা কিনি সবাই-এর কাস্টমারকেও সরাসরি পার্সেল/ডেলিভারি সেবা বিক্রি করতে চাই (এক্ষেত্রে আমরা কিনি সবাইকে কমিশন দেবো)</span>
+    </label>
+    <div id="service_fields" {% if not (form and form.get('sell_service') == 'on') %}hidden{% endif %} style="display:flex; flex-direction:column; gap:12px; padding-left:4px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">টিআইএন নম্বর *</label>
+        <input class="field" name="tin" value="{{ form.tin if form else '' }}">
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ভ্যাট নিবন্ধন নম্বর *</label>
+        <input class="field" name="vat_reg" value="{{ form.vat_reg if form else '' }}">
+      </div>
+    </div>
+    <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--muted-ink)">
+      <input type="checkbox" name="agreed" style="margin-top:2px" {% if form and form.get('agreed') == 'on' %}checked{% endif %}>
+      <span>আমি কিনি সবাই-এর কুরিয়ার পার্টনার শর্তাবলীতে সম্মত আছি</span>
+    </label>
+    <button class="btn" type="submit">আবেদন জমা দাও</button>
+  </form>
+  <a href="{{ url_for('login') }}" style="text-align:center; font-size:12px; color:var(--muted-ink)">← ফিরে যাও</a>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+<title>বিক্রেতা ও অনুমোদন</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--fg:#1d2a22;--mut:#66756b;--line:#dde5de;--accent:#2f7d57;--a2:#e3f1e8;--bad:#d04545;--warn:#b98100;--sh:0 1px 2px rgba(20,40,30,.06),0 6px 16px rgba(20,40,30,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--warn:#f0bd2e;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--warn:#f0bd2e;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+h1{margin:14px 0 2px;font-size:20px}.sub{color:var(--mut);font-size:14px}
+.role{display:flex;gap:8px;margin:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:3}
+.role button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px;cursor:pointer}
+.role button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cnt{background:var(--bad);color:#fff;border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+label{display:block;font-weight:600;font-size:14.5px;margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+textarea{min-height:64px;resize:vertical}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.g{background:var(--a2);color:var(--fg)}.btn.r{background:var(--bad)}.btn.w{width:100%;margin-top:12px}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}.row span:first-child{color:var(--mut)}
+.calc{background:var(--a2);border-radius:12px;padding:8px 12px;margin-top:10px}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px;display:inline-block}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}
+.er{color:var(--bad);font-size:13.5px;margin-top:4px}.nt{font-size:13px;color:var(--mut)}.ok{color:var(--accent);font-weight:600}
+.it{display:flex;gap:10px;align-items:center}.th{width:56px;height:56px;border-radius:10px;background:var(--a2);object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}
+.it>div{min-width:0}.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.acts>*{flex:1;min-width:110px}
+.hide{display:none}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা। বিক্রেতার পাতা আর আপনার অ্যাডমিন পাতা এক জায়গায় রাখা, যাতে পুরো ধারাটা দেখা যায়।</div>
+<h1>পণ্য জমা ও অনুমোদন</h1><div class="sub" id="who"></div>
+<div class="role" id="role"></div>
+<div id="main"></div>
+</div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fx=n=>bn((+n).toLocaleString('en-US',{maximumFractionDigits:2}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CATS=[{id:'super',n:'সুপার শপ',r:10},{id:'cloth',n:'পোশাক',r:15},{id:'hotel',n:'হোটেল',r:8},{id:'course',n:'কোর্স',r:20}];
+let CREQ=[],PRODS=[],nid=1,role='s',msg='',draft={cat:'super',newcat:'',name:'',price:'',desc:'',img:''};
+const catOf=id=>CATS.find(c=>c.id===id);
+const calc=(price,rate)=>({cut:price*rate/100,get:price-price*rate/100,pts:Math.floor(price*rate/100/30)});
+function head(){$('who').textContent=role==='s'?'আপনি এখন বিক্রেতা, আরিফ ফ্যাশন':'আপনি এখন অ্যাডমিন';
+ const n=PRODS.filter(p=>p.st==='p').length+CREQ.length;
+ $('role').innerHTML=`<button class="${role==='s'?'on':''}" data-r="s">বিক্রেতার পাতা</button><button class="${role==='a'?'on':''}" data-r="a">অ্যাডমিন${n?`<span class="cnt">${bn(n)}</span>`:''}</button>`;
+ document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>{role=b.dataset.r;msg='';draw()})}
+function draw(){head();role==='s'?seller():admin()}
+function seller(){const newc=draft.cat==='__new';const c=catOf(draft.cat);const price=+draft.price||0;
+ const k=c&&price>0?calc(price,c.r):null;
+ $('main').innerHTML=`<div class="card"><h2>নতুন পণ্য জমা দিন</h2>
+ <label>ক্যাটাগরি</label><select id="cat">${CATS.map(c=>`<option value="${c.id}" ${draft.cat===c.id?'selected':''}>${c.n}</option>`).join('')}<option value="__new" ${newc?'selected':''}>অন্য, নতুন ক্যাটাগরি চাই</option></select>
+ ${newc?`<label>নতুন ক্যাটাগরির নাম</label><input id="newcat" value="${esc(draft.newcat)}" placeholder="যেমন ইলেকট্রিক"><div class="nt">আপনার পণ্য জমা থাকবে। অ্যাডমিন ক্যাটাগরি ঠিক করলে তারপর অনুমোদন হবে।</div>`:''}
+ <label>পণ্যের নাম</label><input id="name" value="${esc(draft.name)}" placeholder="যেমন সিলিং ফ্যান ৫৬ ইঞ্চি">
+ <label>ছবি</label><input type="file" id="img" accept="image/*">${draft.img?`<img src="${draft.img}" class="th" style="width:96px;height:96px;margin-top:8px" alt="">`:''}
+ <label>বিক্রয় দাম, টাকা (ক্লায়েন্ট যা দেবে)</label><input id="price" inputmode="numeric" value="${draft.price}" placeholder="450">
+ <label>বিবরণ</label><textarea id="desc" placeholder="সংক্ষেপে লিখুন">${esc(draft.desc)}</textarea>
+ ${k?`<div class="calc"><div class="row"><span>কোম্পানির অংশ (${bn(c.r)}%)</span><span>৳ ${fx(k.cut)}</span></div><div class="row"><span>আপনি পাবেন</span><b>৳ ${fx(k.get)}</b></div></div>`:newc?'<div class="nt" style="margin-top:8px">ক্যাটাগরি ঠিক হলে আপনার প্রাপ্য টাকা জানানো হবে।</div>':''}
+ <div class="er" id="er">${msg}</div><button class="btn w" id="sub">জমা দিন</button></div>
+ <div class="card"><h2>আমার জমা দেওয়া পণ্য</h2>${PRODS.length?PRODS.map(p=>{const c=catOf(p.cat);return `<div class="row" style="align-items:center"><div class="it">${p.img?`<img class="th" src="${p.img}" alt="">`:'<div class="th">📦</div>'}<div><b>${esc(p.name)}</b><div class="nt">${c?c.n:'ক্যাটাগরি অপেক্ষায়: '+esc(p.newcat)} · ৳ ${fx(p.price)}</div>${p.st==='x'?`<div class="er">ফেরত, কারণ: ${esc(p.why)}</div>`:''}</div></div><span class="pill ${p.st==='p'?'p':p.st==='d'?'d':'x'}">${p.st==='p'?'অপেক্ষমাণ':p.st==='d'?'বাজারে আছে':'ফেরত'}</span></div>`}).join(''):'<div class="nt">এখনো কিছু জমা দেননি।</div>'}</div>`;
+ $('cat').onchange=e=>{draft.cat=e.target.value;msg='';draw()};
+ ['name','price','desc'].forEach(k=>$(k).oninput=e=>{draft[k]=e.target.value;if(k==='price')clearTimeout(window.t),window.t=setTimeout(draw,600)});
+ if(newc)$('newcat').oninput=e=>draft.newcat=e.target.value;
+ $('img').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,400/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);draft.img=cv.toDataURL('image/jpeg',.8);draw()};im.src=r.result};r.readAsDataURL(f)};
+ $('sub').onclick=()=>{if(!draft.name.trim())return err('পণ্যের নাম লিখুন');const pr=+draft.price;if(!(pr>0))return err('দাম লিখুন');if(newc&&!draft.newcat.trim())return err('নতুন ক্যাটাগরির নাম লিখুন');
+  const p={id:nid++,name:draft.name.trim(),price:pr,desc:draft.desc,img:draft.img,st:'p',cat:newc?null:draft.cat,newcat:newc?draft.newcat.trim():''};
+  if(newc&&!CREQ.find(r=>r.name===p.newcat))CREQ.push({id:'q'+p.id,name:p.newcat});
+  PRODS.unshift(p);draft={cat:draft.cat==='__new'?'super':draft.cat,newcat:'',name:'',price:'',desc:'',img:''};msg='';draw()}}
+function err(m){msg=m;$('er').textContent=m}
+function admin(){const pend=PRODS.filter(p=>p.st==='p');
+ let h=`<div class="card"><div class="nt">বিক্রেতার জমা দেওয়া পণ্য আর নতুন ক্যাটাগরির অনুরোধ এখানে আসে। আপনি না দেখলে কিছুই বাজারে ওঠে না।</div></div>`;
+ h+=`<div class="card"><h2>নতুন ক্যাটাগরির অনুরোধ ${CREQ.length?`<span class="cnt">${bn(CREQ.length)}</span>`:''}</h2>`+(CREQ.length?CREQ.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>"${esc(r.name)}"</b><div class="nt">${bn(PRODS.filter(p=>p.newcat===r.name&&p.st==='p').length)}টি পণ্য অপেক্ষায়</div>
+ <label>আগের কোনো ক্যাটাগরির মতোই?</label><select id="m_${r.id}">${CATS.map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select><div class="acts"><button class="btn g" data-mg="${r.id}">ওই ক্যাটাগরিতে মেলান</button></div>
+ <label>অথবা নতুন ক্যাটাগরি বানান</label><div style="display:flex;gap:8px"><input id="n_${r.id}" value="${esc(r.name)}"><input id="r_${r.id}" inputmode="decimal" placeholder="হার %" style="width:90px"></div><div class="er" id="e_${r.id}"></div><div class="acts"><button class="btn" data-nw="${r.id}">নতুন ক্যাটাগরি অনুমোদন</button></div></div>`).join(''):'<div class="nt">কোনো অনুরোধ নেই</div>')+'</div>';
+ h+=`<div class="card"><h2>পণ্যের অনুমোদন ${pend.length?`<span class="cnt">${bn(pend.length)}</span>`:''}</h2>`+(pend.length?pend.map(p=>{const c=catOf(p.cat);const k=c?calc(p.price,c.r):null;return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="it">${p.img?`<img class="th" src="${p.img}" alt="">`:'<div class="th">📦</div>'}<div><b>${esc(p.name)}</b><div class="nt">বিক্রেতা: আরিফ ফ্যাশন</div></div></div>
+ <div class="row"><span>ক্যাটাগরি</span><span>${c?c.n+' ('+bn(c.r)+'%)':'<i>ঠিক হয়নি: '+esc(p.newcat)+'</i>'}</span></div><div class="row"><span>দাম</span><span>৳ ${fx(p.price)}</span></div>${k?`<div class="row"><span>কোম্পানির অংশ</span><span>৳ ${fx(k.cut)}</span></div><div class="row"><span>পণ্যে পয়েন্ট</span><b>${bn(k.pts)}</b></div>`:''}${p.desc?`<div class="nt">${esc(p.desc)}</div>`:''}
+ <div class="acts"><button class="btn" data-ok="${p.id}" ${c?'':'disabled'}>অনুমোদন</button><button class="btn r" data-no="${p.id}">ফেরত</button></div><div id="w_${p.id}"></div></div>`}).join(''):'<div class="nt">অপেক্ষায় কিছু নেই</div>')+'</div>';
+ const live=PRODS.filter(p=>p.st==='d');h+=`<div class="card"><h2>বাজারে চালু</h2>${live.length?live.map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${catOf(p.cat).n}</span></div>`).join(''):'<div class="nt">এখনো নেই</div>'}</div>`;
+ h+=`<div class="card"><h2>ক্যাটাগরি ও হার</h2>${CATS.map(c=>`<div class="row"><span>${c.n}</span><b>${bn(c.r)}%</b></div>`).join('')}<div class="nt">নমুনা হার। আসল হার পাইলটে ঠিক হবে।</div></div>`;
+ $('main').innerHTML=h;
+ document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const id=b.dataset.mg,r=CREQ.find(x=>x.id===id),cid=$('m_'+id).value;PRODS.forEach(p=>{if(p.newcat===r.name&&!p.cat)p.cat=cid});CREQ=CREQ.filter(x=>x!==r);draw()});
+ document.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>{const id=b.dataset.nw,r=CREQ.find(x=>x.id===id),n=$('n_'+id).value.trim(),rt=parseFloat($('r_'+id).value);
+  if(!n)return $('e_'+id).textContent='নাম লিখুন';if(isNaN(rt)||rt<=0||rt>=100)return $('e_'+id).textContent='হার ০ থেকে ১০০ এর মধ্যে লিখুন';if(CATS.find(c=>c.n===n))return $('e_'+id).textContent='এই নামে ক্যাটাগরি আছে, ওপরের "মেলান" চাপুন';
+  const cid='c'+Date.now();CATS.push({id:cid,n,r:rt});PRODS.forEach(p=>{if(p.newcat===r.name&&!p.cat)p.cat=cid});CREQ=CREQ.filter(x=>x!==r);draw()});
+ document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{PRODS.find(p=>p.id==b.dataset.ok).st='d';draw()});
+ document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{const id=b.dataset.no;$('w_'+id).innerHTML=`<label>ফেরতের কারণ</label><input id="y_${id}" placeholder="যেমন ছবি পরিষ্কার নয়"><div class="er" id="z_${id}"></div><button class="btn r w" id="go_${id}">ফেরত নিশ্চিত</button>`;
+  $('go_'+id).onclick=()=>{const y=$('y_'+id).value.trim();if(!y)return $('z_'+id).textContent='কারণ লিখতে হবে';const p=PRODS.find(p=>p.id==id);p.st='x';p.why=y;draw()}})}
+draw();
+</script>

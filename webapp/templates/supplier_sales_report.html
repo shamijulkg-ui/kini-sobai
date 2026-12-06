@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}বিক্রি-বিশ্লেষণ — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: দোকানদারের নিজের বিক্রি-বিশ্লেষণ — কোন প্রোডাক্ট কতবার/কতটা বিক্রি হয়েছে, বেশি বিক্রি
+     হওয়া প্রোডাক্ট উপরে। অনলাইন অর্ডার + দোকানে সরাসরি (POS) বিক্রি + হোটেল/কোর্স বুকিং — সবকিছু একসাথে।
+     কমিশন/লাভের হিসাব এখানে নেই — শুধু পরিমাণ ও নিজের বিক্রির টাকা (কমিশন-কাটার আগের)। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:10px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; gap:12px">
+    <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+    <h1 style="font-size:17px">বিক্রি-বিশ্লেষণ</h1>
+  </div>
+  <div class="scrollx">
+    {% for p, label in [('day','আজ'), ('week','এই সপ্তাহে'), ('month','এই মাসে'), ('year','এই বছরে')] %}
+    <a href="{{ url_for('supplier_sales_report', period=p) }}"><span class="chip" style="{{ 'background:var(--accent); color:var(--accent-ink); font-weight:600' if period==p else 'background:var(--surface); border:1px solid var(--line); color:var(--ink)' }}">{{ label }}</span></a>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div class="secthead">সারাংশ ({{ period_label }})</div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">মোট বিক্রি হওয়া পরিমাণ</span>
+      <strong style="font-size:17px">{{ total_qty }}</strong>
+    </div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">মোট বিক্রির টাকা</span>
+      <strong style="font-size:17px">৳ {{ total_revenue }}</strong>
+    </div>
+    <div class="muted" style="font-size:11px">এটা কমিশন কাটার আগের টাকা — কমিশন/লাভের হিসাব "আমার হিসাব" পাতায় আলাদাভাবে আছে।</div>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">প্রোডাক্ট অনুযায়ী ({{ period_label }})</h2></div>
+    {% for row in rows %}
+    <div class="row">
+      <span style="font-size:13.5px">{{ loop.index }}. {{ row.name }}</span>
+      <span style="text-align:right">
+        <strong style="font-size:13.5px">{{ row.qty }} টা</strong>
+        <div class="muted" style="font-size:11px">৳ {{ row.revenue }} · {{ row.orders }}টা অর্ডার/বিক্রি</div>
+      </span>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এই সময়ে কোনো বিক্রি হয়নি</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

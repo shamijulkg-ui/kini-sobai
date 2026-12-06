@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}মার্কেট — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+    <h1 style="font-size:19px">মার্কেট</h1>
+    <div style="display:flex; align-items:center; gap:8px">
+      {% if not is_member %}
+      <a href="{{ url_for('profile_page') }}" style="display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--yellow-soft); color:var(--yellow); font-size:12.5px; font-weight:700; text-decoration:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        {{ coin_balance }} কয়েন
+      </a>
+      {% endif %}
+      <a href="{{ url_for('cart_page') }}" style="position:relative; display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); color:var(--fg); text-decoration:none">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        {% if cart_count %}
+        <span style="position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 3px; border-radius:999px; background:var(--red); color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">{{ cart_count }}</span>
+        {% endif %}
+      </a>
+    </div>
+  </div>
+  <form method="get" action="{{ url_for('market_page') }}" style="display:flex; flex-direction:column; gap:8px">
+    <div style="display:flex; gap:8px">
+      <input class="field" style="flex:1" name="q" value="{{ q }}" placeholder="প্রোডাক্ট খোঁজো (যেমন: চাল, তেল)">
+      {% if q or category or sort or min_price or max_price %}
+      <a href="{{ url_for('market_page') }}" style="display:flex; align-items:center; justify-content:center; width:40px; border-radius:10px; background:var(--surface); border:1px solid var(--line); color:var(--muted-ink); text-decoration:none; font-size:16px">✕</a>
+      {% else %}
+      <button class="btn" style="padding:0 16px; font-size:13px" type="submit">খোঁজো</button>
+      {% endif %}
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <select class="field" name="category" style="flex:1; min-width:110px" onchange="this.form.submit()">
+        <option value="">সব ক্যাটাগরি</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select class="field" name="sort" style="flex:1; min-width:130px" onchange="this.form.submit()">
+        <option value="">সাজানো (ডিফল্ট)</option>
+        <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>কম দাম আগে</option>
+        <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>বেশি দাম আগে</option>
+        <option value="newest" {{ 'selected' if sort == 'newest' }}>নতুন প্রোডাক্ট আগে</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:8px">
+      <input class="field" style="flex:1" type="number" inputmode="decimal" name="min_price" value="{{ min_price }}" placeholder="সর্বনিম্ন দাম">
+      <input class="field" style="flex:1" type="number" inputmode="decimal" name="max_price" value="{{ max_price }}" placeholder="সর্বোচ্চ দাম">
+      <button class="btn" style="padding:0 14px; font-size:12.5px; white-space:nowrap" type="submit">ফিল্টার করো</button>
+    </div>
+  </form>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:18px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <!-- sponsored banner -->
+  {% if sponsored %}
+  <div id="sponsored-banner" class="card" style="padding:0; overflow:hidden; position:relative">
+    <div id="sponsored-track" style="display:flex; transition:transform .4s ease">
+      {% for a in sponsored %}
+      {% if a.video %}
+      <div style="flex:0 0 100%; position:relative">
+        <a href="#product-{{ a.id }}" style="position:absolute; top:8px; left:8px; z-index:2; background:var(--accent); color:var(--accent-ink); font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; text-decoration:none">স্পনসরড</a>
+        <video src="{{ url_for('static', filename='uploads/ad_videos/' + a.video) }}" {% if a.images %}poster="{{ url_for('static', filename='uploads/ads/' + a.images[0]) }}"{% endif %} controls muted playsinline style="width:100%; aspect-ratio:16/9; display:block; background:#000"></video>
+        <a href="#product-{{ a.id }}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; text-decoration:none; color:inherit">
+          <span style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ a.name }}</span>
+          <span class="muted" style="font-size:11.5px; white-space:nowrap">{{ a.supplier_name }} · ৳ {{ a.price }}</span>
+        </a>
+      </div>
+      {% elif a.images %}
+      <a href="#product-{{ a.id }}" style="flex:0 0 100%; position:relative; display:block; text-decoration:none; color:inherit">
+        <img src="{{ url_for('static', filename='uploads/ads/' + a.images[0]) }}" alt="" style="width:100%; aspect-ratio:16/9; object-fit:cover; display:block">
+        <span style="position:absolute; top:8px; left:8px; background:var(--accent); color:var(--accent-ink); font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px">স্পনসরড</span>
+        <div style="position:absolute; bottom:0; left:0; right:0; padding:10px 14px; background:linear-gradient(transparent, rgba(0,0,0,0.65))">
+          <div style="font-size:13.5px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ a.name }}</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.85); margin-top:2px">{{ a.supplier_name }} · ৳ {{ a.price }}</div>
+        </div>
+      </a>
+      {% else %}
+      <a href="#product-{{ a.id }}" style="flex:0 0 100%; display:flex; align-items:center; gap:14px; padding:16px; text-decoration:none; color:inherit">
+        <span style="background:var(--accent); color:var(--accent-ink); flex-shrink:0; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap">স্পনসরড</span>
+        <div style="flex:1; min-width:0">
+          <div style="font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ a.name }}</div>
+          <div class="muted" style="font-size:11px; margin-top:2px">{{ a.supplier_name }} · ৳ {{ a.price }}</div>
+        </div>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% if sponsored|length > 1 %}
+    <div style="display:flex; justify-content:center; gap:6px; padding-bottom:10px">
+      {% for a in sponsored %}
+      <span class="sponsored-dot" style="width:6px; height:6px; border-radius:50%; background:var(--line)"></span>
+      {% endfor %}
+    </div>
+    <script>
+    (function(){
+      var track = document.getElementById('sponsored-track');
+      var dots = document.querySelectorAll('.sponsored-dot');
+      var n = {{ sponsored|length }}, i = 0;
+      function show(k){
+        track.style.transform = 'translateX(-' + (k*100) + '%)';
+        dots.forEach(function(d, j){ d.style.background = (j===k) ? 'var(--accent)' : 'var(--line)'; });
+      }
+      show(0);
+      setInterval(function(){ i = (i+1) % n; show(i); }, 4000);
+    })();
+    </script>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- hotel / course / wholesale / nearby-shop entries -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+    <a href="{{ url_for('hotels_page') }}" class="card" style="padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none; text-align:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+      <span style="font-size:13px; font-weight:700">হোটেল বুক করো</span>
+    </a>
+    <a href="{{ url_for('courses_page') }}" class="card" style="padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none; text-align:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span style="font-size:13px; font-weight:700">কোর্সে ভর্তি হও</span>
+    </a>
+    <a href="{{ url_for('wholesale_page') }}" class="card" style="padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none; text-align:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 7h-9m3-3-3 3 3 3"/><path d="M4 17h9m-3 3 3-3-3-3"/></svg>
+      <span style="font-size:13px; font-weight:700">পাইকারি</span>
+    </a>
+    <a href="{{ url_for('nearby_shops') }}" class="card" style="padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none; text-align:center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span style="font-size:13px; font-weight:700">কাছের দোকান</span>
+    </a>
+  </div>
+
+  <!-- সাম্প্রতিক দেখা প্রোডাক্ট (৩ ডিসেম্বর) -->
+  {% if recent %}
+  <div style="display:flex; flex-direction:column; gap:10px">
+    <h2 style="font-size:16px">সাম্প্রতিক দেখা প্রোডাক্ট</h2>
+    <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:4px">
+      {% for p in recent %}
+      <a href="{{ url_for('product_detail', pid=p.id) }}" class="card" style="flex:0 0 110px; padding:0; overflow:hidden; text-decoration:none; color:inherit">
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="aspect-ratio:1; width:100%; object-fit:cover">
+        {% else %}
+        <div style="aspect-ratio:1; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:24px; color:var(--muted-ink)">{{ p.name[0] }}</div>
+        {% endif %}
+        <div style="padding:8px">
+          <div style="font-size:11.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ p.name }}</div>
+          <div class="muted" style="font-size:10.5px">৳ {{ p.price }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- product grid -->
+  <div style="display:flex; flex-direction:column; gap:12px">
+    <div style="display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:16px">সব প্রোডাক্ট</h2>
+      <span class="muted" style="font-size:10.5px">পয়েন্ট শুধু মেম্বারদের জন্য</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px">
+      {% for p in products %}
+      <div id="product-{{ p.id }}" class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column; position:relative">
+        <form method="post" action="{{ url_for('toggle_product_favorite', pid=p.id) }}" style="position:absolute; top:6px; right:6px; z-index:2">
+          <button type="submit" aria-label="প্রিয় তালিকায় যোগ/বাদ"
+                  style="background:rgba(255,255,255,0.85); border:none; border-radius:50%; width:30px; height:30px; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer">{{ '❤️' if p.is_favorite else '🤍' }}</button>
+        </form>
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="aspect-ratio:1; width:100%; object-fit:cover">
+        {% else %}
+        <div style="aspect-ratio:1; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:30px; color:var(--muted-ink)">{{ p.name[0] }}</div>
+        {% endif %}
+        <div style="padding:12px; display:flex; flex-direction:column; gap:4px">
+          <a href="{{ url_for('product_detail', pid=p.id) }}" style="font-size:13px; font-weight:600; color:inherit; text-decoration:none">{{ p.name }}</a>
+          <div class="muted" style="font-size:11px">{{ p.supplier_name }}</div>
+          {% if p.avg_stars %}
+          <div style="font-size:11px">⭐ {{ p.avg_stars }} ({{ p.review_count }})</div>
+          {% endif %}
+          <strong style="font-size:15px; margin-top:2px">৳ {{ p.price }}</strong>
+          <div class="muted" style="font-size:10.5px">পয়েন্ট: {{ p.points }}</div>
+          {% if p.stock is not none %}
+          <div class="muted" style="font-size:10.5px">{% if p.stock > 0 %}মজুদ: {{ p.stock }}{% if p.unit %} {{ p.unit }}{% endif %}{% else %}<span style="color:var(--red)">স্টক নেই</span>{% endif %}</div>
+          {% endif %}
+          <a href="{{ url_for('product_detail', pid=p.id) }}" class="muted" style="font-size:11px; text-decoration:underline">বিস্তারিত ও রিভিউ দেখো</a>
+          <label style="display:flex; align-items:center; gap:6px; font-size:11px; cursor:pointer; margin-top:2px">
+            <input type="checkbox" class="compare-check" value="{{ p.id }}" style="width:15px; height:15px"> তুলনায় যোগ করো
+          </label>
+          {% if p.stock is not none and p.stock <= 0 %}
+          <button type="button" disabled class="btn" style="padding:9px; font-size:12.5px; border-radius:10px; margin-top:6px; opacity:0.5">স্টক নেই</button>
+          {% else %}
+          <button type="button" onclick="document.getElementById('buy-{{ p.id }}').showModal()"
+                  class="btn" style="padding:9px; font-size:12.5px; border-radius:10px; margin-top:6px">কিনো</button>
+          <form method="post" action="{{ url_for('add_to_cart_page', pid=p.id) }}">
+            <input type="hidden" name="qty" value="1">
+            <button type="submit" style="width:100%; padding:7px; font-size:11.5px; border-radius:10px; margin-top:6px; border:1px solid var(--line); background:var(--surface); color:var(--accent); font-weight:600; cursor:pointer">🛒 কার্টে যোগ করো</button>
+          </form>
+          {% endif %}
+          <dialog id="buy-{{ p.id }}" style="border:none; border-radius:16px; padding:0; max-width:340px; width:88vw">
+            <form method="post" action="{{ url_for('buy_product', pid=p.id) }}" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+              <div style="font-size:14px; font-weight:700">{{ p.name }} কিনছো</div>
+              <div>
+                <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">পরিমাণ</label>
+                <input class="field" name="qty" type="number" min="1" {% if p.stock is not none %}max="{{ p.stock }}"{% endif %} value="1" required>
+              </div>
+              {% if p.tiers %}
+              <div class="muted" style="font-size:11px">বেশি পরিমাণে কম দাম: {% for q, pr in p.tiers %}{{ q }}+ পিসে ৳{{ pr }}/পিস{{ ', ' if not loop.last }}{% endfor %}</div>
+              {% endif %}
+              {% if not is_member and p.voucher_coins > 0 %}
+              <div style="background:var(--yellow-soft); border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px">
+                <span style="font-size:12px; color:var(--yellow); font-weight:600">🎁 তোমার জন্য {{ p.voucher_coins }} কয়েনের স্বাগত ভাউচার আছে (৭২ ঘণ্টার মধ্যে ব্যবহার করতে হবে)</span>
+                <button type="button" onclick="applyVoucher('{{ p.id }}', {{ p.voucher_coins }})"
+                        style="flex-shrink:0; padding:7px 12px; border-radius:8px; border:none; background:var(--yellow); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">প্রয়োগ করো</button>
+              </div>
+              {% endif %}
+              {% if not is_member and coin_balance > 0 and p.max_coins > 0 %}
+              <div>
+                <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">কয়েন দিয়ে ছাড় নেবে? (তোমার আছে {{ coin_balance }} কয়েন, এই অর্ডারে সর্বোচ্চ {{ p.max_coins }} কয়েন ব্যবহার করা যাবে)</label>
+                <input id="redeem-{{ p.id }}" class="field" name="redeem_coins" type="number" min="0" max="{{ [coin_balance, p.max_coins]|min }}" value="0">
+              </div>
+              {% endif %}
+              {% include "_address_fields.html" %}
+              <button class="btn" type="submit" style="padding:12px; font-size:13.5px">নিশ্চিত করো</button>
+              <button type="button" onclick="document.getElementById('buy-{{ p.id }}').close()"
+                      style="background:none; border:none; color:var(--muted-ink); font-size:12px; padding:4px">বাতিল</button>
+            </form>
+          </dialog>
+          <button type="button" onclick="shareProduct('{{ p.share_link }}', {{ p.share_text|tojson }})"
+                  style="margin-top:6px; padding:9px; font-size:12px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--accent); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"/></svg>
+            শেয়ার করো
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <div class="muted" style="font-size:13px; grid-column:1/-1">{% if q %}"{{ q }}" দিয়ে কোনো প্রোডাক্ট পাওয়া যায়নি{% else %}এখনো কোনো প্রোডাক্ট নেই{% endif %}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- recent orders -->
+  <div style="display:flex; flex-direction:column; gap:10px">
+    <h2 style="font-size:14px">সাম্প্রতিক অর্ডার</h2>
+    {% for o in my_orders %}
+    <div class="card" style="padding:14px; display:flex; align-items:center; gap:10px">
+      <div style="flex:1">
+        <div style="font-size:13px; font-weight:600">৳ {{ o.price }} · {{ o.channel }}</div>
+        <div class="muted" style="font-size:11px; margin-top:2px">পয়েন্ট {{ o.points }}</div>
+      </div>
+      <span class="muted" style="font-size:11.5px; white-space:nowrap">{{ o.status }}</span>
+    </div>
+    {% else %}
+    <div class="muted" style="font-size:13px">এখনো কোনো অর্ডার নেই</div>
+    {% endfor %}
+  </div>
+
+  <div id="share-toast" style="display:none; position:fixed; left:16px; right:16px; bottom:90px; z-index:20; background:var(--ink); color:var(--bg); padding:12px 16px; border-radius:12px; font-size:13px; text-align:center"></div>
+
+  <!-- প্রোডাক্ট-তুলনার ভাসমান বার (৩ ডিসেম্বর) — দুই/তিনটা চেকবক্স টিক দিলে দেখা যাবে -->
+  <div id="compare-bar" style="display:none; position:fixed; left:16px; right:16px; bottom:90px; z-index:20; background:var(--ink); color:var(--bg); padding:12px 16px; border-radius:14px; font-size:13px; align-items:center; justify-content:space-between; gap:10px">
+    <span id="compare-count"></span>
+    <button type="button" onclick="goCompare()" style="background:var(--accent); color:var(--accent-ink); border:none; padding:8px 16px; border-radius:999px; font-size:12.5px; font-weight:700; cursor:pointer">তুলনা দেখো</button>
+  </div>
+
+</div>
+<script>
+(function(){
+  var bar = document.getElementById('compare-bar');
+  var countEl = document.getElementById('compare-count');
+  function refresh(){
+    var checked = document.querySelectorAll('.compare-check:checked');
+    if (checked.length >= 2){
+      bar.style.display = 'flex';
+      countEl.textContent = checked.length + 'টা প্রোডাক্ট বাছা হয়েছে';
+    } else {
+      bar.style.display = 'none';
+    }
+    // সর্বোচ্চ ৩টা — চতুর্থটা বাছতে গেলে আগেরগুলো থেকে একটা আনচেক করতে হবে
+    if (checked.length >= 3){
+      document.querySelectorAll('.compare-check:not(:checked)').forEach(function(cb){ cb.disabled = true; });
+    } else {
+      document.querySelectorAll('.compare-check').forEach(function(cb){ cb.disabled = false; });
+    }
+  }
+  document.querySelectorAll('.compare-check').forEach(function(cb){
+    cb.addEventListener('change', refresh);
+  });
+  window.goCompare = function(){
+    var ids = Array.from(document.querySelectorAll('.compare-check:checked')).map(function(cb){ return cb.value; });
+    window.location.href = '{{ url_for("market_compare") }}?ids=' + ids.join(',');
+  };
+})();
+
+function applyVoucher(pid, amount){
+  var field = document.getElementById('redeem-' + pid);
+  if (field) field.value = amount;
+}
+
+function shareProduct(link, text){
+  if (navigator.share){
+    navigator.share({text: text, url: link}).catch(function(){});
+    return;
+  }
+  var full = text;
+  function toast(msg){
+    var t = document.getElementById('share-toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(function(){ t.style.display = 'none'; }, 2500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(function(){
+      toast('লেখা ও লিংক কপি হয়েছে — এখন যেকোনো জায়গায় পেস্ট করে পাঠাও।');
+    }).catch(function(){ toast(full); });
+  } else {
+    toast(full);
+  }
+}
+
+(function(){
+  if (!location.hash) return;
+  var pid = location.hash.replace('#product-', '').replace('#', '');
+  var card = document.getElementById('product-' + pid);
+  var dlg = document.getElementById('buy-' + pid);
+  if (card) card.scrollIntoView({block:'center'});
+  if (dlg && dlg.showModal) {
+    setTimeout(function(){ try { dlg.showModal(); } catch(e){} }, 150);
+  }
+})();
+</script>
+{% endblock %}

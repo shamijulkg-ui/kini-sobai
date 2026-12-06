@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}প্রাইভেসি পলিসি — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: প্রাইভেসি পলিসি — লগইন ছাড়াই দেখা যায়। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="javascript:history.back()" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">প্রাইভেসি পলিসি</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">১. কী তথ্য রাখি</div>
+    <div class="muted" style="font-size:13px">রেজিস্ট্রেশন/অর্ডারের সময় দেওয়া নাম, ফোন নম্বর, ঠিকানা, এনআইডি (প্রয়োজন অনুযায়ী), আর অ্যাপে কেনাকাটা/বুকিং/পয়েন্ট-কমিশনের হিসাব — শুধু এসবই রাখা হয়।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">২. কেন রাখি</div>
+    <div class="muted" style="font-size:13px">অর্ডার ডেলিভারি, কমিশন/পয়েন্ট হিসাব, আর অ্যাকাউন্ট যাচাই করার জন্যই এই তথ্য দরকার হয় — অন্য কোনো উদ্দেশ্যে ব্যবহার হয় না।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">৩. কার সাথে শেয়ার করি</div>
+    <div class="muted" style="font-size:13px">সরবরাহকারী/দোকানদারকে কাস্টমারের নাম, ফোন নম্বর বা পূর্ণ ঠিকানা কখনো দেখানো হয় না — শুধু একটা কোড ও থানা/জেলা দেখানো হয়। ডেলিভারির জন্য প্রয়োজনীয় অংশটুকু শুধু কুরিয়ার/রাইডারকে দেওয়া হয়। এই তথ্য অন্য কোনো কোম্পানির কাছে বিক্রি করা হয় না।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">৪. তথ্যের নিরাপত্তা</div>
+    <div class="muted" style="font-size:13px">তোমার তথ্য নিরাপদে রাখার চেষ্টা করা হয়। সন্দেহজনক কিছু দেখলে অ্যাপের "সাহায্য ও যোগাযোগ" থেকে জানাতে পারো।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">৫. তোমার অধিকার</div>
+    <div class="muted" style="font-size:13px">নিজের তথ্য দেখতে বা ঠিক করতে চাইলে প্রোফাইল পাতা থেকে বা "সাহায্য ও যোগাযোগ" থেকে অনুরোধ করতে পারো।</div>
+  </div>
+
+  <div class="muted" style="font-size:11px; text-align:center">এই পলিসি বাংলাদেশের প্রচলিত আইন অনুযায়ী প্রযোজ্য, এবং আইনজীবীর চূড়ান্ত পরামর্শের পর আরও হালনাগাদ হতে পারে।</div>
+
+  <a href="{{ url_for('terms_page') }}" style="text-align:center; font-size:13px; color:var(--accent); font-weight:600">টার্মস অ্যান্ড কন্ডিশন্স দেখো →</a>
+
+</div>
+{% endblock %}

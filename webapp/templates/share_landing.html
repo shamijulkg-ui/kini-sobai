@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name if p else 'লিংক' }} — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+
+  {% if error %}
+  <div class="card" style="padding:20px; text-align:center">
+    <div style="font-size:15px; font-weight:600">{{ error }}</div>
+    <a href="{{ url_for('login') }}" style="display:block; margin-top:12px; color:var(--accent); font-weight:600; font-size:13px">কিনি সবাই-তে যাও →</a>
+  </div>
+  {% else %}
+
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <div class="card" style="overflow:hidden">
+    <div style="aspect-ratio:16/9; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:44px; color:var(--muted-ink)">{{ p.name[0] }}</div>
+    <div style="padding:18px; display:flex; flex-direction:column; gap:6px">
+      <div style="font-size:17px; font-weight:700">{{ p.name }}</div>
+      <div class="muted" style="font-size:12.5px">{{ supplier_name }}</div>
+      <strong style="font-size:22px; margin-top:4px">৳ {{ p.price }}</strong>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('share_buy', pid=p.id) }}" style="display:flex; flex-direction:column; gap:10px">
+    <input type="hidden" name="ref" value="{{ ref }}">
+    {% if not logged_in_mid %}
+    <input class="field" name="name" placeholder="তোমার নাম" required>
+    <input class="field" name="phone" placeholder="মোবাইল নম্বর" required>
+    {% endif %}
+    {% include "_address_fields.html" %}
+    <button class="btn" type="submit">কিনো</button>
+  </form>
+  <div class="muted" style="font-size:11.5px; text-align:center">কিনলেই পয়েন্ট শুরু হবে — পরে চাইলে পূর্ণ সদস্যও হতে পারবে।</div>
+
+  {% endif %}
+</div>
+{% endblock %}

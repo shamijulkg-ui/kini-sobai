@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}লগইন — কিনি সবাই{% endblock %}
+{% block content %}
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:10px">
+    <div style="width:56px; height:56px; border-radius:16px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink); font-family:'Tiro Bangla',serif; font-size:24px">কি</div>
+    <h1 style="font-size:22px">কিনি সবাই</h1>
+    <span class="muted" style="font-size:13px">টেস্ট লগইন — শুধু মেম্বার আইডি দিয়ে ঢোকো</span>
+  </div>
+
+  {% if error %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" class="card" style="padding:20px; display:flex; flex-direction:column; gap:14px">
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">মেম্বার আইডি</label>
+      <input class="field" name="mid" placeholder="যেমন: BABU, M1, M2..." autofocus>
+    </div>
+    <button class="btn" type="submit">ঢোকো</button>
+  </form>
+  <span class="muted" style="font-size:11.5px; text-align:center">নমুনা আইডি: BABU, M1, M2, M3, M5, M10</span>
+  <a href="{{ url_for('shop_page') }}" style="text-align:center; font-size:13px; color:var(--accent); font-weight:600">লগইন ছাড়াই প্রোডাক্ট দেখো →</a>
+  <a href="{{ url_for('supplier_login') }}" style="text-align:center; font-size:12px; color:var(--muted-ink)">সরবরাহকারী লগইন →</a>
+  <a href="{{ url_for('courier_apply') }}" style="text-align:center; font-size:12px; color:var(--muted-ink)">কুরিয়ার পার্টনার হতে আবেদন করো →</a>
+  <div style="display:flex; justify-content:center; gap:14px">
+    <a href="{{ url_for('terms_page') }}" style="font-size:11px; color:var(--muted-ink)">টার্মস অ্যান্ড কন্ডিশন্স</a>
+    <a href="{{ url_for('privacy_page') }}" style="font-size:11px; color:var(--muted-ink)">প্রাইভেসি পলিসি</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,716 @@
+{
+ "members": 363,
+ "active": 306,
+ "inactive": 57,
+ "pending_pts": "3",
+ "confirmed_pts": "510",
+ "reserve": "220.20",
+ "flushed": "0.00",
+ "paid": {
+  "referral": "504.00",
+  "straight": "53.70",
+  "gpsm": "1139.01",
+  "matching": "290.00",
+  "refer_matching": "24.00",
+  "level_gift": "210.00",
+  "withdraw": "-9.39"
+ },
+ "cats": [
+  {
+   "name": "মুদি ও খাবার",
+   "pct": "10",
+   "nr": true,
+   "kind": "product"
+  },
+  {
+   "name": "প্রসাধনী ও সাবান",
+   "pct": "12",
+   "nr": true,
+   "kind": "product"
+  },
+  {
+   "name": "পোশাক",
+   "pct": "15",
+   "nr": false,
+   "kind": "product"
+  },
+  {
+   "name": "ঘরের জিনিস",
+   "pct": "12",
+   "nr": false,
+   "kind": "product"
+  },
+  {
+   "name": "হোটেল",
+   "pct": "8",
+   "nr": false,
+   "kind": "service",
+   "steps": [
+    [
+     168,
+     "100"
+    ],
+    [
+     72,
+     "50"
+    ]
+   ]
+  },
+  {
+   "name": "কোর্স",
+   "pct": "20",
+   "nr": false,
+   "kind": "service",
+   "steps": [
+    [
+     72,
+     "100"
+    ]
+   ]
+  },
+  {
+   "name": "জমি, ফ্ল্যাট কেনাবেচা",
+   "pct": "0",
+   "nr": false,
+   "kind": "listing",
+   "fee": "1000",
+   "open": false,
+   "days": 30
+  },
+  {
+   "name": "বাসা ভাড়া",
+   "pct": "0",
+   "nr": false,
+   "kind": "listing",
+   "fee": "300",
+   "open": false,
+   "days": 30
+  }
+ ],
+ "rflags": {
+  "customers": [
+   "সদস্য ৭২"
+  ],
+  "suppliers": [
+   "আরিফ ফ্যাশন"
+  ]
+ },
+ "vtypes": [
+  {
+   "k": "off_contact",
+   "n": "ক্রেতাকে প্ল্যাটফর্মের বাইরে ডাকা",
+   "severe": false
+  },
+  {
+   "k": "packet_card",
+   "n": "প্যাকেটে কার্ড, নম্বর বা লিংক দেওয়া",
+   "severe": false
+  },
+  {
+   "k": "off_payment",
+   "n": "বাইরে টাকা চাওয়া",
+   "severe": true
+  },
+  {
+   "k": "price_haggle",
+   "n": "দাম নিয়ে দরাদরি বা বাইরে কম দামের লোভ",
+   "severe": false
+  },
+  {
+   "k": "data_misuse",
+   "n": "ক্রেতার তথ্য অপব্যবহার",
+   "severe": true
+  },
+  {
+   "k": "secret_leak",
+   "n": "কোম্পানির গোপন তথ্য ফাঁস",
+   "severe": true
+  }
+ ],
+ "vdays": 7,
+ "defs": [
+  {
+   "key": "fund_match",
+   "label": "ম্যাচিং ও রিওয়ার্ড তহবিল",
+   "kind": "money",
+   "val": "3.3414",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "fund_level",
+   "label": "লেভেল উপহার তহবিল",
+   "kind": "money",
+   "val": "2.9909",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "fund_rank",
+   "label": "র‍্যাংক উপহার তহবিল",
+   "kind": "money",
+   "val": "0.8321",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "gpsm_rate",
+   "label": "জিপিএসএম",
+   "kind": "money",
+   "val": "2.2356",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "refer_matching",
+   "label": "রেফার ম্যাচিং",
+   "kind": "money",
+   "val": "0.30",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "straight_total",
+   "label": "স্ট্রেইট-লাইন",
+   "kind": "money",
+   "val": "0.30",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "referral_per_point",
+   "label": "রেফার কমিশন (রিপারচেজসহ)",
+   "kind": "money",
+   "val": "1.00",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "office_fund",
+   "label": "অফিস খরচ",
+   "kind": "money",
+   "val": "4.00",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "depth",
+   "label": "লেভেল গভীরতা (১০ থেকে কমানো আইনি ঝুঁকি কমানোর সুইচ)",
+   "kind": "int",
+   "val": 10,
+   "group": "প্ল্যান",
+   "lo": "1",
+   "hi": "10",
+   "legal": true,
+   "frozen": true,
+   "note": "চালুর পরে বদলানো যায় না"
+  },
+  {
+   "key": "daily_cap",
+   "label": "দৈনিক আয়ের সীমা (ম্যাচিং+রিওয়ার্ড)",
+   "kind": "money",
+   "val": "30000",
+   "group": "প্ল্যান",
+   "lo": "1000",
+   "hi": "1000000",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "hold_hours",
+   "label": "কেনার পর পেন্ডিং ঘণ্টা",
+   "kind": "int",
+   "val": 72,
+   "group": "প্ল্যান",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "week_days",
+   "label": "সাপ্তাহিক কেনার মেয়াদ (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "প্ল্যান",
+   "lo": "1",
+   "hi": "31",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "block_after_days",
+   "label": "লকের পর ব্লক হওয়ার দিন",
+   "kind": "int",
+   "val": 90,
+   "group": "প্ল্যান",
+   "lo": "7",
+   "hi": "3650",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "own_points_drop",
+   "label": "নিজের পয়েন্ট নিজের দুর্বল পায়ে ফেলা",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "multi_id_allowed",
+   "label": "এক জনের একাধিক আইডি",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "member_picks_leg",
+   "label": "সদস্য নিজে কাস্টমার এ/বি/সি বেছে নেবে",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "helper_placement",
+   "label": "ম্যাচিং-সহায়ক স্বয়ংক্রিয় বসানো (বন্ধ হলে প্রথম ফাঁকা জায়গা)",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "company_gets_gpsm",
+   "label": "কোম্পানির আইডির জিপিএসএম ভাগ (রিজার্ভে যায়)",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "lock_expiry_to_company",
+   "label": "লক মেয়াদ শেষে টাকা কোম্পানির",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "spend_commission_in_app",
+   "label": "জমা কমিশন দিয়ে অ্যাপে কেনা",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "shop_topup_enabled",
+   "label": "দোকানের প্রিপেইড টপ-আপ",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "dead_leaf_cancel_90d",
+   "label": "৯০ দিন না কিনলে নিষ্ক্রিয় আইডি বাতিল",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "min_commission",
+   "label": "প্রতি পণ্যে ন্যূনতম কোম্পানির কমিশন (টাকা, ০ = সীমা নেই)",
+   "kind": "money",
+   "val": "1",
+   "group": "প্ল্যান",
+   "lo": "0",
+   "hi": "30",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "vat_rate",
+   "label": "কমিশনের ওপর ভ্যাট (%)",
+   "kind": "money",
+   "val": "15",
+   "group": "কর",
+   "lo": "0",
+   "hi": "30",
+   "legal": true,
+   "frozen": false,
+   "note": "হিসাবরক্ষক নিশ্চিত করবেন"
+  },
+  {
+   "key": "vat_payer",
+   "label": "কমিশনের ভ্যাট কে দেয় (supplier/company)",
+   "kind": "choice",
+   "val": "supplier",
+   "group": "কর",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_enabled",
+   "label": "সদস্যের কমিশনে টিডিএস",
+   "kind": "bool",
+   "val": false,
+   "group": "কর",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_rate",
+   "label": "টিডিএস হার (%)",
+   "kind": "money",
+   "val": "0",
+   "group": "কর",
+   "lo": "0",
+   "hi": "30",
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_rate_no_tin",
+   "label": "টিডিএস হার, টিআইএন না থাকলে (%)",
+   "kind": "money",
+   "val": "0",
+   "group": "কর",
+   "lo": "0",
+   "hi": "50",
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_limit",
+   "label": "টিআইএন লাগার আয়ের সীমা (টাকা, খালি = চালু নয়)",
+   "kind": "money_or_none",
+   "val": null,
+   "group": "কর",
+   "lo": "0",
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_yellow_pct",
+   "label": "টিআইএন হলুদ সতর্কতা (%)",
+   "kind": "int",
+   "val": 80,
+   "group": "কর",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_red_pct",
+   "label": "টিআইএন লাল সতর্কতা (%)",
+   "kind": "int",
+   "val": 95,
+   "group": "কর",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "withdraw_min",
+   "label": "ন্যূনতম উত্তোলন (০ = কোনো সীমা নেই)",
+   "kind": "money",
+   "val": "0",
+   "group": "উত্তোলন",
+   "lo": "0",
+   "hi": "100000",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "new_account_wait_hours",
+   "label": "নতুন ব্যাংক/বিকাশ নম্বরে তোলা বন্ধ (ঘণ্টা)",
+   "kind": "int",
+   "val": 24,
+   "group": "উত্তোলন",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "withdraw_otp",
+   "label": "প্রতিবার তোলায় ওটিপি",
+   "kind": "bool",
+   "val": true,
+   "group": "উত্তোলন",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_payout_days",
+   "label": "সরবরাহকারীর পেমেন্ট চক্র (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "সরবরাহকারী",
+   "lo": "1",
+   "hi": "31",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_hidden_defect_claim",
+   "label": "\"ফেরত নেই\" পণ্যেও লুকানো ত্রুটিতে ছবিসহ আবেদন (৭২ ঘণ্টার মধ্যে)",
+   "kind": "bool",
+   "val": true,
+   "group": "ফেরত",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": "আইনজীবী বললে বন্ধ করা যাবে"
+  },
+  {
+   "key": "return_photo_required",
+   "label": "ফেরতের আবেদনে ছবি বাধ্যতামূলক",
+   "kind": "bool",
+   "val": true,
+   "group": "ফেরত",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_verify_hours",
+   "label": "সরবরাহকারীর যাচাইয়ের সময় (ঘণ্টা), না জানালে নিজে অনুমোদন",
+   "kind": "int",
+   "val": 48,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "240",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_flag_count",
+   "label": "বারবার ফেরতে লাল চিহ্ন: ফেরতের সংখ্যা",
+   "kind": "int",
+   "val": 3,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "50",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_flag_days",
+   "label": "বারবার ফেরতে লাল চিহ্ন: কত দিনের মধ্যে",
+   "kind": "int",
+   "val": 30,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "365",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_reject_flag_pct",
+   "label": "সরবরাহকারীর প্রত্যাখ্যান বা আপিলে হার বেশি হলে লাল চিহ্ন (%)",
+   "kind": "int",
+   "val": 30,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_flag_min_cases",
+   "label": "লাল চিহ্ন দিতে অন্তত কয়টি ফেরত দেখা হবে",
+   "kind": "int",
+   "val": 5,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "200",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "violation_reply_days",
+   "label": "নিয়ম ভাঙার নোটিশে সরবরাহকারীর জবাবের সময় (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "60",
+   "legal": true,
+   "frozen": false,
+   "note": "আইনজীবী ঠিক করবেন"
+  },
+  {
+   "key": "service_confirm_hours",
+   "label": "সেবা শেষের কত ঘণ্টা পর পয়েন্ট নিশ্চিত",
+   "kind": "int",
+   "val": 72,
+   "group": "সেবা",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "listing_days",
+   "label": "তালিকা ফির মেয়াদ (দিন)",
+   "kind": "int",
+   "val": 30,
+   "group": "সেবা",
+   "lo": "1",
+   "hi": "365",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "hold_payout_without_challan",
+   "label": "চালান না দিলে পেমেন্ট আটকানো",
+   "kind": "bool",
+   "val": true,
+   "group": "সরবরাহকারী",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  }
+ ],
+ "cap": "15.00",
+ "requests": [
+  {
+   "id": "W1",
+   "member": "সদস্য 9",
+   "account": "বিকাশ ০১৭••••3845",
+   "amount": "9.39",
+   "tds": "0"
+  },
+  {
+   "id": "W2",
+   "member": "সদস্য 27",
+   "account": "বিকাশ ০১৮••••২২০৯",
+   "amount": "120",
+   "tds": "0"
+  },
+  {
+   "id": "W3",
+   "member": "সদস্য 58",
+   "account": "ডাচ-বাংলা ব্যাংক ••••৭৭১",
+   "amount": "450",
+   "tds": "0"
+  },
+  {
+   "id": "W4",
+   "member": "সদস্য 141",
+   "account": "নগদ ০১৯••••৫০৫৫",
+   "amount": "35.50",
+   "tds": "0"
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('courses_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">{{ p.name }}</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% if p.image %}
+  <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:16px">
+  {% endif %}
+
+  <div class="card" style="padding:16px">
+    <div class="muted" style="font-size:12.5px">{{ supplier_name }}</div>
+    <strong style="font-size:18px; display:block; margin-top:4px">৳ {{ p.price }}</strong>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:14px; font-weight:700">শুরুর তারিখ বেছে নাও</div>
+    <div class="muted" style="font-size:11.5px">সবুজ = সিট খালি আছে, লাল = সিট ভর্তি হয়ে গেছে।</div>
+    <div id="cal" style="display:flex; flex-direction:column; gap:10px; margin-top:6px"></div>
+  </div>
+
+  <form method="post" action="{{ url_for('course_book', pid=p.id) }}" class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div>
+      <div class="muted" style="font-size:11px; margin-bottom:3px">শুরুর তারিখ</div>
+      <input type="date" name="start_date" id="start_date" required style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:13px">
+    </div>
+    <button class="btn" type="submit" style="padding:13px; font-size:14px">ভর্তি হও</button>
+  </form>
+
+</div>
+
+<script>
+const CAL_DATA = {{ calendar|tojson }};
+(function(){
+  const months = {};
+  CAL_DATA.forEach(function(d){
+    const ym = d.date.slice(0,7);
+    (months[ym] = months[ym] || []).push(d);
+  });
+  const root = document.getElementById('cal');
+  const startEl = document.getElementById('start_date');
+  let picked = null;
+
+  function monthLabel(ym){
+    const [y,m] = ym.split('-').map(Number);
+    const names = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    return names[m-1] + ' ' + y;
+  }
+
+  function render(){
+    root.innerHTML = '';
+    Object.keys(months).sort().forEach(function(ym){
+      const wrap = document.createElement('div');
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:12px; font-weight:600; margin-bottom:6px';
+      title.textContent = monthLabel(ym);
+      wrap.appendChild(title);
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display:grid; grid-template-columns:repeat(7, 1fr); gap:5px';
+      months[ym].forEach(function(d){
+        const day = Number(d.date.slice(8,10));
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.textContent = day;
+        let bg = 'var(--green-soft)', color = 'var(--green)';
+        if (!d.available){ bg = 'var(--red-soft)'; color = 'var(--red)'; }
+        if (picked === d.date){ bg = 'var(--accent)'; color = '#fff'; }
+        cell.style.cssText = 'aspect-ratio:1; border:none; border-radius:8px; font-size:11.5px; font-weight:600; cursor:' + (d.available ? 'pointer' : 'not-allowed') + '; background:' + bg + '; color:' + color;
+        if (!d.available) cell.disabled = true;
+        cell.addEventListener('click', function(){
+          picked = d.date;
+          startEl.value = picked;
+          render();
+        });
+        grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+      root.appendChild(wrap);
+    });
+  }
+  render();
+})();
+</script>
+{% endblock %}

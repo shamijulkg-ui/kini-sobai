@@ -1,0 +1,105 @@
+<title>অর্ডার ও ফেরত</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--fg:#2a2118;--mut:#7a6c5d;--line:#eadfce;--accent:#d9622b;--a2:#fdeadd;--ok:#2f8f5b;--bad:#d04545;--sh:0 1px 2px rgba(60,40,10,.06),0 6px 16px rgba(60,40,10,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--bad:#ff7b7b;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--bad:#ff7b7b;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+h1{margin:14px 0 2px;font-size:20px}.sub{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:8px;margin:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:3}
+.tabs button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px;cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+label{display:block;font-weight:600;font-size:14.5px;margin:10px 0 4px}
+input[type=text],input[type=tel],select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+textarea{min-height:64px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.g{background:var(--a2);color:var(--fg)}.btn.w{width:100%;margin-top:12px}.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}.row span:first-child{color:var(--mut)}
+.row b{text-align:right}
+.er{color:var(--bad);font-size:13.5px;margin-top:4px}.nt{font-size:13px;color:var(--mut)}.ok{color:var(--ok);font-weight:600}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px;display:inline-block}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}
+.st{display:flex;flex-direction:column;gap:0;margin:10px 0}.st div{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--mut)}
+.st i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;margin-top:2px}
+.st .on{color:var(--fg)}.st .on i{background:var(--ok);border-color:var(--ok);color:#fff}.st .now i{border-color:var(--accent)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+.ctl{background:var(--a2);border-radius:12px;padding:10px;margin-top:10px}.ctl .nt{margin-bottom:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts>*{flex:1;min-width:130px}
+</style>
+<div class="wrap">
+<div class="demo"><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:6px"><input type="checkbox" id="hsw" checked> অ্যাডমিন সুইচ: "ফেরত নেই" পণ্যেও লুকানো ত্রুটিতে আবেদন চালু</label>নমুনা। অর্ডার ১ হাতে পৌঁছে গেছে, তাই ওতে ফেরতের বোতাম আছে। সময় এগিয়ে দেওয়ার বোতামগুলো শুধু দেখানোর জন্য, আসল অ্যাপে নিজে থেকে চলবে।</div>
+<h1>অর্ডার ও ফেরত</h1><div class="sub">কেনা থেকে নিশ্চিত বিক্রি পর্যন্ত</div>
+<div class="tabs" id="tabs"></div><div id="main"></div>
+</div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fx=n=>bn((+n).toLocaleString('en-US'));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CART=[{n:'মিনিকেট চাল ৫ কেজি',q:1,p:450,pt:1.5,nr:true},{n:'ডিটারজেন্ট সাবান ৬টি',q:2,p:180,pt:0.6,nr:true},{n:'ছেলেদের কটন শার্ট',q:1,p:1200,pt:6,nr:false}];
+const DELIVERY=60,WIN=72;
+const HID=['hidden','প্যাকেট খোলার পর ত্রুটি পাওয়া গেছে, দরজায় ধরা পড়েনি','সরবরাহকারী বহন করে'];
+let HSW=true;
+const pf=n=>bn(Math.round(n*100)/100);
+const REASONS=[['defect','পণ্যে ত্রুটি বা ভাঙা','সরবরাহকারী বহন করে'],['wrong','ভুল পণ্য এসেছে','সরবরাহকারী বহন করে'],['mind','পছন্দ হয়নি, মত বদলেছি','আপনি বহন করেন']];
+const RT={req:'ফেরতের আবেদন, অ্যাডমিন দেখছে',pickup:'পণ্য আনতে যাচ্ছে',arrived:'সরবরাহকারী যাচাই করছে',passed:'ফেরত হয়েছে, টাকা ফেরত আসছে',rejected:'সরবরাহকারী প্রত্যাখ্যান করেছে',appeal:'আপিল, অ্যাডমিন দেখছে',upheld:'প্রত্যাখ্যান ঠিক রাখা হয়েছে, টাকা ফেরত নেই',overturned:'আপনার পক্ষে রায়, টাকা ফেরত আসছে',declined:'আবেদন নাকচ হয়েছে'};
+const RSTEP={req:0,pickup:1,arrived:2,rejected:2,appeal:2,upheld:2,declined:0,passed:3,overturned:3},RFLOW=['আবেদন','পণ্য আনা','সরবরাহকারীর যাচাই','টাকা ফেরত'],VERIFY=48;
+const FLOW=['অর্ডার হয়েছে','বিক্রেতা নিশ্চিত করেছে','পাঠানো হয়েছে','হাতে পৌঁছেছে'];
+let tab='ord',O=[{id:1,items:[{n:'ছেলেদের কটন শার্ট',q:1,p:1200,pt:6,nr:false}],total:1260,addr:'নমুনা',stage:3,hrs:10,ret:null},{id:2,items:[{n:'মিনিকেট চাল ৫ কেজি',q:1,p:450,pt:1.5,nr:true}],total:510,addr:'নমুনা',stage:2,hrs:0,ret:null},{id:3,items:[{n:'ডিটারজেন্ট সাবান ৬টি',q:2,p:180,pt:0.6,nr:true},{n:'ছেলেদের কটন শার্ট',q:1,p:1200,pt:6,nr:false}],total:1620,addr:'নমুনা',stage:3,hrs:6,ret:null}],nid=4,msg='',f={addr:'',phone:'',pay:'cod'};
+const sum=()=>CART.reduce((a,c)=>a+c.q*c.p,0),pts=o=>o.items.reduce((a,c)=>a+(c.back?0:c.q*c.pt),0);
+function tabs(){$('tabs').innerHTML=`<button class="${tab==='buy'?'on':''}" data-t="buy">কেনা</button><button class="${tab==='ord'?'on':''}" data-t="ord">আমার অর্ডার${O.length?' ('+bn(O.length)+')':''}</button>`;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg='';draw()})}
+function draw(){tabs();tab==='buy'?buy():ord()}
+function buy(){$('main').innerHTML=`<div class="card"><h2>আপনার কার্ট</h2>${CART.map(c=>`<div class="row"><span>${c.n} × ${bn(c.q)}<div class="nt" style="${c.nr?'color:#b3261e;font-weight:600':''}">${c.nr?'ফেরত নেই, রাইডারের সামনে দেখে নিন':'৭২ ঘণ্টায় ফেরত আছে'}</div></span><b>৳ ${fx(c.q*c.p)}</b></div>`).join('')}<div class="row"><span>ডেলিভারি চার্জ</span><b>৳ ${fx(DELIVERY)}</b></div><div class="row"><span>মোট দেবেন</span><b>৳ ${fx(sum()+DELIVERY)}</b></div>${CART.some(c=>c.nr)?'<div class="nt" style="color:#b3261e"><b>মনে রাখবেন:</b> "ফেরত নেই" পণ্য রাইডারের সামনে খুলে দেখে নিন। ঠিক না হলে সেখানেই নিতে অস্বীকার করুন, টাকা দিতে হবে না। নেওয়ার পর মত বদলে ফেরত হবে না।</div>':''}<div class="nt">এই কেনায় ${pf(CART.reduce((a,c)=>a+c.q*c.pt,0))} পয়েন্ট হবে। ডেলিভারি চার্জ আপনার, এতে পয়েন্ট হয় না।</div></div>
+<div class="card"><h2>কোথায় পাঠাব</h2><label>ঠিকানা</label><textarea id="ad" placeholder="বাড়ি, রাস্তা, এলাকা, জেলা">${esc(f.addr)}</textarea><label>ফোন নম্বর</label><input type="tel" id="ph" value="${esc(f.phone)}"></div>
+<div class="card"><h2>টাকা দেওয়ার উপায়</h2><label style="display:flex;gap:8px;font-weight:500"><input type="radio" name="pay" checked> ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা</label><label style="display:flex;gap:8px;font-weight:500;color:var(--mut)"><input type="radio" name="pay" disabled> বিকাশ, কার্ড (গেটওয়ে এলে চালু হবে)</label>
+<div class="er" id="er">${msg}</div><button class="btn w" id="go">অর্ডার নিশ্চিত করুন</button></div>`;
+$('ad').oninput=e=>f.addr=e.target.value;$('ph').oninput=e=>f.phone=e.target.value;
+$('go').onclick=()=>{if(!f.addr.trim())return er('ঠিকানা লিখুন');if(f.phone.replace(/[^\d০-৯]/g,'').length<11)return er('সঠিক ফোন নম্বর লিখুন');
+ O.unshift({id:nid++,items:CART.map(c=>({...c})),total:sum()+DELIVERY,addr:f.addr,stage:0,hrs:0,ret:null});tab='ord';msg='';draw()}}
+function er(m){msg=m;$('er').textContent=m}
+function ord(){$('main').innerHTML=O.length?O.map(card).join(''):'<div class="card nt">এখনো কোনো অর্ডার নেই। "কেনা" থেকে অর্ডার করুন।</div>';
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,+b.dataset.o));
+document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>ret(+b.dataset.rf))}
+function state(o){if(o.refused)return['x','দরজায় ফেরত দেওয়া হয়েছে, অর্ডার বাতিল'];if(o.ret){const s=o.ret.st;return[['passed','overturned'].includes(s)?'x':['upheld','declined'].includes(s)?'d':'p',RT[s]]}if(o.stage<3)return['p',FLOW[o.stage]];if(o.hrs>=WIN)return['d','বিক্রি নিশ্চিত'];return['p','হাতে পৌঁছেছে, ৭২ ঘণ্টা চলছে']}
+function card(o){const [k,t]=state(o);const dr=o.stage===2&&!o.refused&&o.items.some(c=>c.nr);const left=Math.max(0,WIN-o.hrs);
+return `<div class="card"><div class="row" style="border:0"><b>অর্ডার #${bn(o.id)}</b><span class="pill ${k}">${t}</span></div>
+<div class="st">${FLOW.map((s,i)=>`<div class="${i<=o.stage?'on':''} ${i===o.stage?'now':''}"><i>${i<=o.stage?'✓':''}</i>${s}</div>`).join('')}</div>
+${o.stage===3&&!o.ret?`<div class="nt">ফেরত বা নিশ্চিত হতে বাকি ${bn(left)} ঘণ্টা</div><div class="bar"><i style="width:${Math.min(100,o.hrs/WIN*100)}%"></i></div>`:''}
+${o.items.map(c=>`<div class="row"><span>${c.n} × ${bn(c.q)}${c.back?" (ফেরত)":""}<div class="nt" style="${c.nr?"color:#b3261e;font-weight:600":""}">${c.nr?"ফেরত নেই":"৭২ ঘণ্টায় ফেরত আছে"}</div></span><b>৳ ${fx(c.q*c.p)}</b></div>`).join("")}
+<div class="row" style="margin-top:8px"><span>পয়েন্ট</span><b>${o.refused||o.items.every(c=>c.back)?'বাতিল':o.stage===3&&o.hrs>=WIN&&!o.ret?pf(pts(o))+' নিশ্চিত':pf(pts(o))+' অপেক্ষমাণ'}</b></div>
+<div class="row"><span>মোট</span><b>৳ ${fx(o.total)}</b></div>
+${o.ret?`<div class="row"><span>ফেরতের জিনিস</span><b>${o.items[o.ret.i].n}</b></div><div class="row"><span>ফেরতের কারণ</span><b>${[...REASONS,HID].find(r=>r[0]===o.ret.r)[1]}</b></div><div class="row"><span>ফেরত ডেলিভারি চার্জ</span><b>${[...REASONS,HID].find(r=>r[0]===o.ret.r)[2]}</b></div>
+<div class="st" style="margin-top:8px">${RFLOW.map((s,i)=>`<div class="${i<=RSTEP[o.ret.st]?'on':''} ${i===RSTEP[o.ret.st]?'now':''}"><i>${i<RSTEP[o.ret.st]||(i===3&&RSTEP[o.ret.st]===3)?'✓':''}</i>${s}</div>`).join('')}</div>
+${o.ret.st==='arrived'?`<div class="nt">সরবরাহকারীর হাতে পৌঁছানোর পর ${bn(VERIFY)} ঘণ্টার মধ্যে যাচাই। না জানালে আবেদন নিজে থেকেই অনুমোদন হয়ে যাবে, আপনার টাকা আটকাবে না।</div>`:''}
+${o.ret.st==='rejected'?`<div class="ok" style="background:#fdecea;color:#b3261e"><b>সরবরাহকারীর কারণ:</b> ${esc(o.ret.rnote||'পণ্য ব্যবহার করা বা নষ্ট')}<div class="nt">ছবিসহ জমা দিয়েছে। আপনি একবার অ্যাডমিনের কাছে আপিল করতে পারবেন।</div></div><button class="btn w" data-a="appeal" data-o="${o.id}">আপিল করুন</button>`:''}
+${o.ret.st==='upheld'?`<div class="nt">পণ্য আপনার কাছে ফেরত যাবে, ডেলিভারি চার্জ আপনার। কেনার পয়েন্ট থাকবে।</div>`:''}
+${['passed','overturned'].includes(o.ret.st)?`<div class="ok">পণ্য যাচাই হয়েছে। এখান থেকে ৭২ ঘণ্টার মধ্যে টাকা ফেরত দেওয়া হবে।</div>`:''}`:''}
+${dr?`<div class="ok" style="background:#fdecea;color:#b3261e"><b>রাইডার এলে:</b> সবার সামনে পণ্য খুলে দেখে নিন। ঠিক না হলে নিতে অস্বীকার করুন, টাকা দিতে হবে না। নেওয়ার পর মত বদলে ফেরত নেই।</div><button class="btn g w" data-a="refuse" data-o="${o.id}">দরজায় নিতে অস্বীকার করলাম</button>`:''}${o.stage<3&&!o.refused?`<div class="nt" style="margin-top:8px">পণ্য হাতে পেলে এখানে "ফেরতের আবেদন" বোতাম আসবে।</div>`:''}${o.stage===3&&!o.ret&&o.hrs<WIN&&o.items.some(c=>!c.nr||HSW)?`<button class="btn g w" data-rf="${o.id}">ফেরতের আবেদন করুন</button>`:''}
+<div class="ctl"><div class="nt">নমুনা বোতাম, শুধু দেখানোর জন্য</div><div class="acts">${o.stage<3&&!o.refused?`<button class="btn g" data-a="next" data-o="${o.id}">পরের অবস্থায় যান</button>`:''}${o.stage===3&&!o.ret&&o.hrs<WIN?`<button class="btn g" data-a="h24" data-o="${o.id}">২৪ ঘণ্টা পার করুন</button><button class="btn g" data-a="h72" data-o="${o.id}">৭২ ঘণ্টা পার করুন</button>`:''}${o.ret&&o.ret.st==='req'?`<button class="btn g" data-a="acc" data-o="${o.id}">অ্যাডমিন অনুমোদন করল</button><button class="btn g" data-a="dec" data-o="${o.id}">অ্যাডমিন নাকচ করল</button>`:''}${o.ret&&o.ret.st==='pickup'?`<button class="btn g" data-a="arr" data-o="${o.id}">কুরিয়ার ছবি তুলে সরবরাহকারীকে দিল</button>`:''}${o.ret&&o.ret.st==='arrived'?`<button class="btn g" data-a="sok" data-o="${o.id}">সরবরাহকারী: ঠিক আছে</button><button class="btn g" data-a="srj" data-o="${o.id}">সরবরাহকারী: প্রত্যাখ্যান (ছবিসহ)</button><button class="btn g" data-a="auto" data-o="${o.id}">${bn(VERIFY)} ঘণ্টা পার, কেউ জানায়নি</button>`:''}${o.ret&&o.ret.st==='appeal'?`<button class="btn g" data-a="adc" data-o="${o.id}">অ্যাডমিন: ক্রেতার পক্ষে</button><button class="btn g" data-a="ads" data-o="${o.id}">অ্যাডমিন: সরবরাহকারীর পক্ষে</button>`:''}</div></div></div>`}
+function act(a,id){const o=O.find(x=>x.id===id);if(a==='refuse')o.refused=true;if(a==='next')o.stage++;if(a==='h24')o.hrs=Math.min(WIN,o.hrs+24);if(a==='h72')o.hrs=WIN;const fin=()=>{o.items[o.ret.i].back=true};
+if(a==='acc')o.ret.st='pickup';if(a==='dec')o.ret.st='declined';if(a==='arr')o.ret.st='arrived';
+if(a==='sok'||a==='auto'){o.ret.st='passed';fin()}
+if(a==='srj'){o.ret.st='rejected';o.ret.rnote='ব্যবহার করা, প্যাকেট নষ্ট'}
+if(a==='appeal')o.ret.st='appeal';
+if(a==='adc'){o.ret.st='overturned';fin()}if(a==='ads')o.ret.st='upheld';draw()}
+function ret(id){const o=O.find(x=>x.id===id);let ix=Math.max(0,o.items.findIndex(c=>!c.nr||HSW)),r=null,photo=false;
+const rs=()=>o.items[ix].nr?[HID]:REASONS;
+const show=()=>{if(!rs().some(x=>x[0]===r))r=rs()[0][0];const it=o.items[ix],hid=it.nr;
+$('main').innerHTML=`<div class="card"><h2>ফেরতের আবেদন, অর্ডার #${bn(id)}</h2><div class="nt">হাতে পাওয়ার ৭২ ঘণ্টার মধ্যে আবেদন করতে হয়। বাকি ${bn(WIN-o.hrs)} ঘণ্টা।</div>
+<label>কোন জিনিস</label>${o.items.map((c,k)=>{const off=c.nr&&!HSW;return `<label style="display:flex;gap:8px;font-weight:500;align-items:flex-start;${off?'opacity:.5':''}"><input type="radio" name="it" value="${k}" ${ix===k?'checked':''} ${off?'disabled':''}><span>${c.n}<div class="nt">${c.nr?(HSW?'ফেরত নেই। শুধু দরজায় ধরা পড়েনি এমন ত্রুটিতে আবেদন':'ফেরত নেই, আবেদন করা যাবে না'):'৭২ ঘণ্টায় ফেরত আছে'}</div></span></label>`}).join('')}
+<label>কারণ</label>${rs().map(x=>`<label style="display:flex;gap:8px;font-weight:500;align-items:flex-start"><input type="radio" name="rs" value="${x[0]}" ${r===x[0]?'checked':''}><span>${x[1]}<div class="nt">ফেরত ডেলিভারি চার্জ: ${x[2]}</div></span></label>`).join('')}
+<label>ছবি (বাধ্যতামূলক)</label><input type="file" accept="image/*" id="ph">
+<label>কী হয়েছে, সংক্ষেপে</label><textarea id="nt"></textarea><div class="er" id="er"></div><button class="btn w" id="sb">আবেদন জমা দিন</button><button class="btn g w" id="cn">পেছনে যান</button></div>`;
+document.querySelectorAll('[name=it]').forEach(i=>i.onchange=()=>{ix=+i.value;r=null;show()});
+document.querySelectorAll('[name=rs]').forEach(i=>i.onchange=()=>r=i.value);$('cn').onclick=draw;
+$('sb').onclick=()=>{const n=$('nt').value.trim();if(!n)return $('er').textContent='কী হয়েছে লিখুন';if(!($('ph').files&&$('ph').files.length))return $('er').textContent='ছবি যোগ করুন';o.ret={r,i:ix,note:n,st:'req'};draw()}};show()}
+$('hsw').onchange=e=>{HSW=e.target.checked;draw()};
+draw();
+</script>

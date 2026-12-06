@@ -1,0 +1,84 @@
+{% extends "admin_base.html" %}
+{% block title %}বুকিং — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:4px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">হোটেল/কোর্স বুকিং</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- awaiting confirm -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">নিশ্চিতকরণের অপেক্ষায়</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ awaiting|length }}টি</span>
+    </div>
+    <div class="muted" style="padding:6px 16px 10px; font-size:11px">সেবা/ভর্তি শেষ হওয়ার নির্ধারিত সময় পার হয়ে গেছে, কুরিয়ার/সেবার মতো অটো-ওয়েবহুক নেই — তাই হাতে নিশ্চিত করতে হবে যে গ্রাহক সেবাটা পেয়েছে।</div>
+    {% for b in awaiting %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div style="display:flex; justify-content:space-between; gap:10px">
+        <div>
+          <div style="font-weight:600; font-size:13px">{{ b.product_name }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ b.category }} · {{ b.supplier_name }} · গ্রাহক {{ b.buyer }}</div>
+        </div>
+        <strong style="font-size:14px; white-space:nowrap">৳ {{ b.price }}</strong>
+      </div>
+      <div class="muted" style="font-size:11.5px">
+        {% if b.category == 'হোটেল' %}{{ b.start_at.strftime('%d %b') }} – {{ b.end_at.strftime('%d %b %Y') }}
+        {% else %}{{ b.start_at.strftime('%d %b %Y') }}{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('admin_booking_confirm', oid=b.oid) }}">
+        <button class="btn btn-ok" type="submit" style="width:100%">নিশ্চিত করো — গ্রাহক সেবা পেয়েছে</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখন কিছু নিশ্চিত করার বাকি নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- per-product cancellation policy -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0">
+      <h2 style="font-size:15px">প্রোডাক্টের বাতিল-নিয়ম</h2>
+      <div class="muted" style="font-size:11px; margin-top:4px">সাধারণত ক্যাটাগরির ডিফল্ট নিয়ম চলে। বিশেষ চুক্তি হলে এখানে একটা নির্দিষ্ট প্রোডাক্টের জন্য আলাদা নিয়ম বসাতে পারো। তিনটা ঘর খালি রাখলে আবার ডিফল্টে ফিরে যাবে।</div>
+    </div>
+    {% for p in timed_products %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div>
+        <div style="font-weight:600; font-size:13px">{{ p.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ p.category }} · {{ p.supplier_name }}</div>
+      </div>
+      <div style="font-size:11.5px">
+        <span class="muted">ক্যাটাগরির ডিফল্ট:</span>
+        {% if p.default_steps %}
+          {% for h, pct in p.default_steps %}{{ h }} ঘণ্টা+: {{ pct }}%{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}<span class="muted">নেই</span>{% endif %}
+      </div>
+      {% if p.override_steps %}
+      <div style="font-size:11.5px; color:var(--accent); font-weight:600">
+        এই প্রোডাক্টের নিজস্ব নিয়ম চালু আছে:
+        {% for h, pct in p.override_steps %}{{ h }} ঘণ্টা+: {{ pct }}%{% if not loop.last %}, {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_product_cancel_policy', pid=p.id) }}" style="display:flex; flex-direction:column; gap:8px">
+        {% for i in range(1, 4) %}
+        <div style="display:flex; gap:8px; align-items:center">
+          <input class="field" style="flex:1" type="number" min="0" name="hours{{ i }}"
+                 value="{{ p.override_steps[i-1][0] if p.override_steps and p.override_steps|length >= i else '' }}" placeholder="ঘণ্টা আগে">
+          <span class="muted" style="font-size:12px">→</span>
+          <input class="field" style="flex:1" type="number" min="0" max="100" name="pct{{ i }}"
+                 value="{{ p.override_steps[i-1][1] if p.override_steps and p.override_steps|length >= i else '' }}" placeholder="ফেরত %">
+        </div>
+        {% endfor %}
+        <input class="field" type="text" name="reason" placeholder="কারণ/চুক্তির নোট (ঐচ্ছিক)">
+        <button class="btn" type="submit" style="background:var(--accent); color:var(--accent-ink); width:100%; padding:10px">বসাও</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখনো কোনো হোটেল/কোর্স প্রোডাক্ট অনুমোদিত নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

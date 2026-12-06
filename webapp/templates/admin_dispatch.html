@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+{% block title %}ডেলিভারি — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">ডেলিভারি ট্র্যাকিং</h1>
+  <span class="muted" style="font-size:11.5px">{{ warning_hours }} ঘণ্টার বেশি হলে হলুদ (নজরে রাখো), {{ overdue_hours }} ঘণ্টার বেশি হলে লাল (জরুরি, ফোন করো)</span>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">এখনো ডেলিভারি হয়নি</h2>
+      <span class="tag" style="background:var(--accent); color:#fff">{{ rows|length }}টি</span>
+    </div>
+    {% for r in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px; {{ 'background:var(--red-soft)' if r.alert=='red' else ('background:var(--yellow-soft)' if r.alert=='yellow' else '') }}">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <div>
+          <div style="font-size:13.5px; font-weight:600">{{ r.oid }} · {{ r.supplier_name }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ r.at.strftime('%d %b, %I:%M %p') }}{% if r.alert=='red' %} · জরুরি, ফোন করো{% elif r.alert=='yellow' %} · নজরে রাখো{% endif %}</div>
+        </div>
+        <span class="tag" style="background:{{ 'var(--red-soft)' if r.alert=='red' else ('var(--yellow-soft)' if r.alert=='yellow' else 'var(--line)') }}; color:{{ 'var(--red)' if r.alert=='red' else ('var(--yellow)' if r.alert=='yellow' else 'var(--muted-ink)') }}">{{ r.status_bn }}</span>
+      </div>
+      <div style="font-size:12.5px; line-height:1.6">
+        <div><span class="muted">ফোন:</span> {{ r.phone or '—' }}</div>
+        <div><span class="muted">ঠিকানা:</span> {{ r.full_address or '—' }}</div>
+        <div><span class="muted">থানা/জেলা:</span> {{ r.thana or '—' }}, {{ r.district or '—' }}</div>
+      </div>
+      <form method="post" action="{{ url_for('admin_dispatch_delivered', oid=r.oid) }}">
+        <button class="btn btn-ok" type="submit" style="width:100%">কাস্টমার পেয়ে গেছে — ডেলিভারি সম্পন্ন</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">সব অর্ডার ডেলিভারি হয়ে গেছে, কিছু বাকি নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

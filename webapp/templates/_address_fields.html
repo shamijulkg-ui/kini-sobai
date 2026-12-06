@@ -1,0 +1,96 @@
+{% set saved = saved_addresses|default([]) %}
+{% if saved %}
+<div class="muted" style="font-size:12px; font-weight:600">সেভ করা ঠিকানা</div>
+<div style="display:flex; flex-direction:column; gap:6px">
+  {% for a in saved %}
+  <button type="button" class="saved-addr-btn{{ ' addr-selected' if loop.first }}"
+          data-phone="{{ a.phone }}" data-full="{{ a.full }}" data-thana="{{ a.thana }}"
+          data-district="{{ a.district }}" data-lat="{{ a.lat or '' }}" data-lng="{{ a.lng or '' }}"
+          style="text-align:left; padding:10px 12px; border-radius:10px; background:var(--surface); cursor:pointer; border:1px solid {{ 'var(--accent)' if loop.first else 'var(--line)' }}">
+    <div style="font-size:12.5px; font-weight:700">{{ a.label }}</div>
+    <div class="muted" style="font-size:11px">{{ a.full }}{{ (', ' + a.thana) if a.thana }}</div>
+  </button>
+  {% endfor %}
+  <button type="button" class="new-addr-toggle" style="text-align:left; padding:10px 12px; border-radius:10px; border:1px dashed var(--line); background:none; color:var(--accent); font-weight:600; cursor:pointer">+ নতুন ঠিকানা লিখো</button>
+</div>
+{% endif %}
+
+<!-- সেভ করা ঠিকানা থাকলে এটাই সাবমিট হয় (হিডেন ফিল্ড) — "নতুন ঠিকানা" বেছে নিলে disabled হয়ে যায়,
+     যাতে ম্যানুয়াল ফিল্ডের সাথে একই নামে দুইবার সাবমিট না হয় -->
+<input type="hidden" name="addr_phone" class="addr-hidden-phone" value="{{ saved[0].phone if saved else '' }}" {{ 'disabled' if not saved }}>
+<input type="hidden" name="addr_full" class="addr-hidden-full" value="{{ saved[0].full if saved else '' }}" {{ 'disabled' if not saved }}>
+<input type="hidden" name="addr_thana" class="addr-hidden-thana" value="{{ saved[0].thana if saved else '' }}" {{ 'disabled' if not saved }}>
+<input type="hidden" name="addr_district" class="addr-hidden-district" value="{{ saved[0].district if saved else '' }}" {{ 'disabled' if not saved }}>
+<input type="hidden" name="addr_lat" class="addr-hidden-lat" value="{{ saved[0].lat if saved else '' }}" {{ 'disabled' if not saved }}>
+<input type="hidden" name="addr_lng" class="addr-hidden-lng" value="{{ saved[0].lng if saved else '' }}" {{ 'disabled' if not saved }}>
+
+<div class="addr-manual-fields" style="display:{{ 'none' if saved else 'flex' }}; flex-direction:column; gap:10px">
+  <input class="field" name="addr_phone" placeholder="ডেলিভারির ফোন নম্বর" {% if not saved %}required{% else %}disabled{% endif %}>
+  <textarea class="field" name="addr_full" placeholder="পূর্ণ ঠিকানা (বাড়ি/রোড/এলাকা)" rows="2" style="resize:vertical" {% if not saved %}required{% else %}disabled{% endif %}></textarea>
+  <div style="display:flex; gap:8px">
+    <input class="field" name="addr_thana" placeholder="থানা" {{ 'disabled' if saved }}>
+    <input class="field" name="addr_district" placeholder="জেলা" {{ 'disabled' if saved }}>
+  </div>
+  <button type="button" onclick="useMyLocation(this)"
+          style="padding:10px; font-size:12px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--accent); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg>
+    বর্তমান লোকেশন ব্যবহার করো
+  </button>
+  <div class="loc-status muted" style="font-size:11px; display:none"></div>
+  <label style="display:flex; align-items:center; gap:6px; font-size:12px">
+    <input type="checkbox" class="addr-save-check" name="addr_save" value="1"> এই ঠিকানা সেভ করে রাখো
+  </label>
+  <input class="field addr-label-input" name="addr_label" placeholder="ঠিকানার নাম (যেমন: বাসা, অফিস)" style="display:none">
+</div>
+
+<script>
+if (!window.__addrPickerInit) {
+  window.__addrPickerInit = true;
+
+  function useSavedAddress(form, btn){
+    form.querySelectorAll('.saved-addr-btn').forEach(function(b){ b.classList.remove('addr-selected'); b.style.borderColor = 'var(--line)'; });
+    btn.classList.add('addr-selected'); btn.style.borderColor = 'var(--accent)';
+    ['phone', 'full', 'thana', 'district', 'lat', 'lng'].forEach(function(key){
+      var hid = form.querySelector('.addr-hidden-' + key);
+      if (hid) { hid.disabled = false; hid.value = btn.dataset[key]; }
+    });
+    var manual = form.querySelector('.addr-manual-fields');
+    if (manual) {
+      manual.style.display = 'none';
+      manual.querySelectorAll('input, textarea').forEach(function(f){ f.disabled = true; f.required = false; });
+    }
+    var toggle = form.querySelector('.new-addr-toggle');
+    if (toggle) toggle.style.display = '';
+  }
+
+  function useNewAddress(form){
+    form.querySelectorAll('.saved-addr-btn').forEach(function(b){ b.classList.remove('addr-selected'); b.style.borderColor = 'var(--line)'; });
+    ['phone', 'full', 'thana', 'district', 'lat', 'lng'].forEach(function(key){
+      var hid = form.querySelector('.addr-hidden-' + key);
+      if (hid) hid.disabled = true;
+    });
+    var manual = form.querySelector('.addr-manual-fields');
+    manual.style.display = 'flex';
+    var phone = manual.querySelector('[name=addr_phone]'), full = manual.querySelector('[name=addr_full]');
+    manual.querySelectorAll('input, textarea').forEach(function(f){ f.disabled = false; });
+    if (phone) phone.required = true;
+    if (full) full.required = true;
+    var toggle = form.querySelector('.new-addr-toggle');
+    if (toggle) toggle.style.display = 'none';
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.saved-addr-btn');
+    if (btn) { e.preventDefault(); useSavedAddress(btn.closest('form'), btn); return; }
+    var toggle = e.target.closest('.new-addr-toggle');
+    if (toggle) { e.preventDefault(); useNewAddress(toggle.closest('form')); return; }
+  });
+  document.addEventListener('change', function(e){
+    if (e.target.classList.contains('addr-save-check')) {
+      var form = e.target.closest('form');
+      var label = form.querySelector('.addr-label-input');
+      if (label) label.style.display = e.target.checked ? '' : 'none';
+    }
+  });
+}
+</script>

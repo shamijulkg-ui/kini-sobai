@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} — রিভিউ{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_products') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">{{ p.name }} — রিভিউ</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:12px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if not reviews %}
+  <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">এই প্রোডাক্টে এখনো কোনো রিভিউ নেই।</div>
+  {% endif %}
+
+  {% for r in reviews %}
+  <div class="card" style="padding:14px; display:flex; flex-direction:column; gap:8px">
+    <div style="font-size:14px">{{ '★' * r.stars }}{{ '☆' * (5 - r.stars) }}</div>
+    {% if r.comment %}<div style="font-size:13px">{{ r.comment }}</div>{% endif %}
+    {% if r.photos %}
+    <div style="display:flex; gap:6px">
+      {% for ph in r.photos %}
+      <img src="{{ url_for('static', filename='uploads/reviews/' + ph) }}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--line)">
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if r.reply %}
+    <div style="background:var(--bg); border-radius:10px; padding:10px 12px; margin-top:4px">
+      <div class="muted" style="font-size:11px; font-weight:600; margin-bottom:3px">তোমার রিপ্লাই</div>
+      <div style="font-size:12.5px">{{ r.reply }}</div>
+    </div>
+    {% endif %}
+
+    <details {{ 'open' if not r.reply }}>
+      <summary class="muted" style="font-size:12px; cursor:pointer; list-style:none">{{ 'রিপ্লাই এডিট করো' if r.reply else 'রিপ্লাই দাও' }}</summary>
+      <form method="post" style="display:flex; flex-direction:column; gap:8px; margin-top:8px">
+        <input type="hidden" name="rid" value="{{ r.id }}">
+        <textarea class="field" name="reply" rows="2" placeholder="কাস্টমারকে কী বলতে চাও..." style="resize:vertical">{{ r.reply or '' }}</textarea>
+        <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; align-self:flex-start" type="submit">জমা দাও</button>
+      </form>
+    </details>
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

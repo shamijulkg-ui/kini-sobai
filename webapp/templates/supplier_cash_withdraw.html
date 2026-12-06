@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}মেম্বারের ক্যাশ উইথড্র — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">মেম্বারের ক্যাশ উইথড্র</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if not cash_shop_enabled %}
+  <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">এই সুবিধা এখন বন্ধ আছে।</div>
+  {% else %}
+  <div class="card" style="padding:14px 16px; font-size:12.5px; color:var(--muted-ink)">
+    মেম্বার তোমাকে তার আইডি আর অ্যাপে দেখানো ৪-সংখ্যার কোড বলবে। নিচে বসিয়ে মিলিয়ে দেখো, তারপর তাকে ক্যাশ দাও। নিশ্চিত করলে সাথে সাথে তোমার হিসাবে সমপরিমাণ টাকা + একটা বোনাস ক্রেডিট হয়ে যাবে — তোমার আসল কোনো ক্ষতি হয় না।
+  </div>
+
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px">
+    <form method="post" style="display:flex; flex-direction:column; gap:10px">
+      <input class="field" name="mid" placeholder="মেম্বারের আইডি" required>
+      <input class="field" name="otp" placeholder="৪ সংখ্যার কোড" inputmode="numeric" maxlength="4" required>
+      <button class="btn btn-ok" type="submit">মিলিয়ে ক্যাশ দেওয়া নিশ্চিত করো</button>
+    </form>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

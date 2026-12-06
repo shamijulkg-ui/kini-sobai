@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}দোকান — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">সব প্রোডাক্ট</h1>
+  {% if not logged_in_mid %}
+  <a href="{{ url_for('login') }}" style="font-size:12.5px; color:var(--accent); font-weight:600">আগে থেকে সদস্য? লগইন করো →</a>
+  {% endif %}
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:18px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px">
+    {% for p in products %}
+    <div class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column">
+      <div style="aspect-ratio:1; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:30px; color:var(--muted-ink)">{{ p.name[0] }}</div>
+      <div style="padding:12px; display:flex; flex-direction:column; gap:4px">
+        <div style="font-size:13px; font-weight:600">{{ p.name }}</div>
+        <div class="muted" style="font-size:11px">{{ p.supplier_name }} · {{ p.category }}</div>
+        <strong style="font-size:15px; margin-top:2px">৳ {{ p.price }}</strong>
+        <button type="button" onclick="document.getElementById('buy-{{ p.id }}').showModal()"
+                class="btn" style="padding:9px; font-size:12.5px; border-radius:10px; margin-top:6px">কিনো</button>
+        <dialog id="buy-{{ p.id }}" style="border:none; border-radius:16px; padding:0; max-width:340px; width:88vw">
+          <form method="post" action="{{ url_for('shop_buy', pid=p.id) }}" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+            <div style="font-size:14px; font-weight:700">{{ p.name }} কিনছো</div>
+            {% if not logged_in_mid %}
+            <input class="field" name="name" placeholder="তোমার নাম" required>
+            <input class="field" name="phone" placeholder="মোবাইল নম্বর" required>
+            {% endif %}
+            {% include "_address_fields.html" %}
+            <button class="btn" type="submit" style="padding:12px; font-size:13.5px">নিশ্চিত করো</button>
+            <button type="button" onclick="document.getElementById('buy-{{ p.id }}').close()"
+                    style="background:none; border:none; color:var(--muted-ink); font-size:12px; padding:4px">বাতিল</button>
+          </form>
+        </dialog>
+      </div>
+    </div>
+    {% else %}
+    <div class="muted" style="font-size:13px; grid-column:1/-1">এখনো কোনো প্রোডাক্ট নেই</div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}ধন্যবাদ — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:22px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px">
+    <div style="width:52px; height:52px; border-radius:50%; background:var(--green-soft); display:flex; align-items:center; justify-content:center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <div style="font-size:16px; font-weight:700">কেনা হয়ে গেছে!</div>
+    <div class="muted" style="font-size:13px">পয়েন্ট শীঘ্রই যোগ হবে।</div>
+  </div>
+
+  {% if is_new %}
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:8px">
+    <div style="font-size:13.5px">তোমার নতুন আইডি: <strong>{{ mid }}</strong></div>
+    <div class="muted" style="font-size:11.5px">পরে যেকোনো সময় এই আইডি দিয়ে লগইন করতে পারবে।</div>
+  </div>
+
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:14px; font-weight:600">চাইলে এখনই পূর্ণ সদস্য হয়ে যাও</div>
+    <div class="muted" style="font-size:11.5px">পূর্ণ সদস্য হলে নিজের কাস্টমার-নেটওয়ার্ক তৈরি ও টাকা তোলার সুযোগ পাবে। এখন না চাইলে পরেও করতে পারবে।</div>
+    <form method="post" action="{{ url_for('share_activate_now') }}" style="display:flex; flex-direction:column; gap:8px">
+      <input class="field" name="division" placeholder="বিভাগ" required>
+      <input class="field" name="district" placeholder="জেলা" required>
+      <input class="field" name="upazila" placeholder="উপজেলা/এলাকা" required>
+      <input class="field" name="thana" placeholder="থানা" required>
+      <input class="field" name="address" placeholder="মহল্লা/বিস্তারিত ঠিকানা" required>
+      <input class="field" name="nid" placeholder="এনআইডি নম্বর (ভোটার আইডির সাথে মিলিয়ে)" required>
+      <button class="btn" type="submit" style="background:var(--green); color:#fff">পূর্ণ সদস্য হও</button>
+    </form>
+    <a href="{{ url_for('main_page') }}" style="text-align:center; font-size:12.5px; color:var(--muted-ink); margin-top:4px">এখন না, পরে করবো</a>
+  </div>
+  {% else %}
+  <a href="{{ url_for('main_page') }}" class="btn" style="text-align:center; display:block">হোমে ফিরে যাও</a>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}আমার দৈনিক বকেয়া — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">আমার দৈনিক বকেয়া</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <div class="card" style="padding:16px; font-size:12.5px; color:var(--muted-ink)">
+    প্রতিদিন রাতে আগের দিনের কমিশন বকেয়া বন্ধ হয়ে যায় (লাল — "বাকি আছে")। পরদিন দুপুর ১২টার মধ্যে বিকাশ/নগদ/ব্যাংকে টাকা পাঠিয়ে ট্রানজেকশন নম্বর বা স্ক্রিনশট জমা দাও — সময়মতো না দিলে নতুন বিক্রি সাময়িকভাবে বন্ধ হয়ে যাবে।
+  </div>
+
+  {% if locked %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13px">নতুন বিক্রি এখন বন্ধ আছে — নিচের বকেয়ার প্রমাণ জমা দিলে আবার খুলে যাবে।</div>
+  {% endif %}
+
+  {% if not dues %}
+  <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">কোনো বকেয়া নেই।</div>
+  {% endif %}
+
+  {% for d in dues %}
+  <div class="card" style="padding:14px 16px; display:flex; flex-direction:column; gap:8px">
+    <div style="display:flex; align-items:center; justify-content:space-between">
+      <strong style="font-size:13.5px">{{ d.day }}</strong>
+      <span class="tag" style="background:{{ 'var(--green-soft)' if d.status=='matched' else ('var(--yellow-soft)' if d.status=='proof_submitted' else 'var(--red-soft)') }}; color:{{ 'var(--green)' if d.status=='matched' else ('var(--yellow)' if d.status=='proof_submitted' else 'var(--red)') }}">{{ d.status_bn }}</span>
+    </div>
+    <div class="muted" style="font-size:12.5px">বকেয়া কমিশন: ৳{{ d.amount }}</div>
+
+    {% if d.status in ('due', 'mismatch_amount', 'mismatch_notfound') %}
+    <form method="post" action="{{ url_for('supplier_dues_submit_proof', day=d.day) }}" enctype="multipart/form-data"
+          style="display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding-top:10px; margin-top:4px">
+      <select class="field" name="method" required>
+        <option value="">পেমেন্ট মাধ্যম বেছে নাও</option>
+        <option value="bkash">বিকাশ</option>
+        <option value="nagad">নগদ</option>
+        <option value="bank">ব্যাংক</option>
+      </select>
+      <input class="field" name="amount" type="number" step="0.01" min="0.01" placeholder="যত টাকা পাঠিয়েছো (৳)" value="{{ d.amount }}" required>
+      <input class="field" name="trxid" placeholder="ট্রানজেকশন নম্বর (থাকলে)">
+      <input class="field" type="file" name="photo" accept="image/*">
+      <span class="muted" style="font-size:11px">ট্রানজেকশন নম্বর অথবা স্ক্রিনশট — অন্তত একটা দিতে হবে</span>
+      <button class="btn" type="submit" style="padding:11px; font-size:13px">প্রমাণ জমা দাও</button>
+    </form>
+    {% elif d.status == 'proof_submitted' %}
+    <div class="muted" style="font-size:11.5px">জমা দেওয়া: {{ d.proof_method }}{% if d.proof_trxid %} · ট্রানজেকশন {{ d.proof_trxid }}{% endif %}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

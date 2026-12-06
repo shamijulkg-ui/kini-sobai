@@ -1,0 +1,105 @@
+{% extends "admin_base.html" %}
+{% block title %}পার্টনার বকেয়া — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; gap:10px">
+    <a href="{{ url_for('admin_suppliers') }}" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 style="font-size:18px">ফিজিক্যাল পার্টনার — বকেয়া</h1>
+  </div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:10px; background:linear-gradient(160deg, var(--accent), #1C3254); border-color:transparent; color:#fff">
+    <div style="font-size:12px; opacity:.85">আজকের মোট বকেয়া (সব পার্টনার)</div>
+    <div style="font-family:'Tiro Bangla',serif; font-size:26px">৳ {{ total_owed }}</div>
+    <div style="font-size:12px; opacity:.9">{{ owed_list|length }} জন পার্টনারের বকেয়া আছে</div>
+  </div>
+
+  {% if locked %}
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">লকড — সীমা পার হয়েছে</h2>
+      <span class="tag" style="background:var(--red-soft); color:var(--red)">{{ locked|length }}টি</span>
+    </div>
+    {% for p in locked %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; gap:12px">
+        <div class="avatar" style="background:var(--red-soft); color:var(--red)">{{ p.name[0] }}</div>
+        <div style="flex:1">
+          <div style="font-size:13.5px; font-weight:600">{{ p.name }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">বকেয়া ৳ {{ p.owed }} · সীমা ৳ {{ owed_limit }} · নতুন বিক্রি বন্ধ</div>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin_partner_mark_paid', shop=p.id) }}" style="display:flex; gap:8px">
+        <input type="hidden" name="amount" value="{{ p.owed }}">
+        <button class="btn btn-ok" type="submit" style="flex:1">পুরো বকেয়া পরিশোধ হয়েছে মার্ক করো</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">বকেয়ার তালিকা</h2></div>
+    {% for p in owed_list %}
+    <div class="row">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ p.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">আজকের বকেয়া</div>
+      </div>
+      <form method="post" action="{{ url_for('admin_partner_mark_paid', shop=p.id) }}" style="display:flex; align-items:center; gap:10px">
+        <strong style="font-size:13.5px">৳ {{ p.owed }}</strong>
+        <input type="hidden" name="amount" value="{{ p.owed }}">
+        <button class="btn btn-ok" type="submit">পরিশোধ</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো পার্টনারের বকেয়া নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- ---------- সেটলমেন্ট মোড ও টপ-আপ (২৯ নভেম্বর) ---------- -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">সেটলমেন্ট মোড ও {{ fee_label }}</h2>
+      <span class="muted" style="font-size:11px">{{ partners|length }}টি পার্টনার</span>
+    </div>
+    {% if not topup_enabled %}
+    <div class="row"><span class="muted" style="font-size:12px">{{ fee_label }} সিস্টেম এখনো অ্যাডমিন সেটিংসে বন্ধ আছে — চালু করলে পার্টনারদের {{ fee_label }} মোডে বসানো যাবে।</span></div>
+    {% endif %}
+    {% for p in partners %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <div style="font-size:13.5px; font-weight:600">{{ p.name }}</div>
+        <span class="tag" style="font-size:11px; padding:3px 9px; border-radius:999px; background:var(--card-bg2, #eee)">{{ p.mode_bn }}</span>
+      </div>
+      <form method="post" action="{{ url_for('admin_partner_set_mode', shop=p.id) }}" style="display:flex; gap:8px">
+        <select name="mode" class="field" style="flex:1">
+          <option value="daily_due" {{ 'selected' if p.mode == 'daily_due' else '' }}>দৈনিক বকেয়া</option>
+          <option value="topup" {{ 'selected' if p.mode == 'topup' else '' }} {{ 'disabled' if not topup_enabled else '' }}>{{ fee_label }} (প্রিপেইড)</option>
+          <option value="gateway" {{ 'selected' if p.mode == 'gateway' else '' }} {{ 'disabled' if not gateway_enabled else '' }}>গেটওয়ে</option>
+        </select>
+        <button class="btn" type="submit">মোড বদলাও</button>
+      </form>
+      {% if p.mode == 'topup' %}
+      <div style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px">
+        <span class="muted">বর্তমান ব্যালেন্স</span>
+        <strong>৳{{ p.balance }}</strong>
+      </div>
+      <a href="{{ url_for('admin_partner_ledger', shop=p.id) }}" style="font-size:11.5px; color:var(--accent); text-decoration:none">লেনদেনের ইতিহাস দেখো (ক্যাটাগরি/কমিশন/ভ্যাটসহ) ›</a>
+      <form method="post" action="{{ url_for('admin_partner_topup', shop=p.id) }}" style="display:flex; gap:8px">
+        <input class="field" name="amount" placeholder="রিচার্জের টাকা" inputmode="decimal" style="flex:1" required>
+        <input class="field" name="note" placeholder="বিকাশ TrxID/নোট (ঐচ্ছিক)" style="flex:1">
+        <button class="btn btn-ok" type="submit">রিচার্জ যোগ করো</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো অনুমোদিত ফিজিক্যাল পার্টনার নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

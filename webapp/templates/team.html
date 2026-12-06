@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}টিম — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">টিম</h1>
+  {% set status_label = {'green':'এই সপ্তাহ সক্রিয়','yellow':'সতর্কতা','red':'লকড','blocked':'ব্লকড','company':'কোম্পানি'}[v.status] %}
+  {% set status_bg = {'green':'var(--green-soft)','yellow':'var(--yellow-soft)','red':'var(--red-soft)','blocked':'var(--red-soft)','company':'var(--bg)'}[v.status] %}
+  {% set status_fg = {'green':'var(--green)','yellow':'var(--yellow)','red':'var(--red)','blocked':'var(--red)','company':'var(--accent)'}[v.status] %}
+  <span style="font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; background:{{ status_bg }}; color:{{ status_fg }}">{{ status_label }}</span>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- rank card -->
+  <div class="card" style="padding:22px; display:flex; flex-direction:column; gap:14px; background:linear-gradient(160deg, var(--accent), #8A3A24); border-color:transparent; color:#fff">
+    <div style="display:flex; align-items:center; gap:14px">
+      <div style="width:54px; height:54px; border-radius:16px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:22px">{{ v.rank.no }}</div>
+      <div>
+        <div style="font-size:12px; opacity:.85">বর্তমান র‍্যাংক</div>
+        <div style="font-family:'Tiro Bangla',serif; font-size:20px; margin-top:1px">{{ ('র‍্যাংক ' ~ v.rank.no ~ ': ' ~ v.rank.name) if v.rank.name else 'নতুন সদস্য' }}</div>
+      </div>
+    </div>
+    <div>
+      <div style="height:9px; border-radius:999px; background:rgba(255,255,255,.25); overflow:hidden"><div style="width:{{ v.rank.pct }}%; height:100%; background:#fff"></div></div>
+      <div style="font-size:12px; opacity:.9; margin-top:7px">আর {{ v.rank.need - v.rank.have }} জন টপ-ম্যাচার হলেই পরের র‍্যাংক</div>
+    </div>
+  </div>
+
+  <!-- level progress (game-style steps) -->
+  {% set cur_level = (v.levels | selectattr('pct', '<', 100) | first) or v.levels[-1] %}
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:14px">
+    <div style="display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">লেভেল অগ্রগতি</h2>
+      <span class="muted" style="font-size:12px">লেভেল {{ cur_level.level }} · {{ cur_level.pct }}%</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px">
+      {% for lv in v.levels[:6] %}
+      <div style="width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;
+        {% if lv.pct == 100 %}background:var(--green); color:#fff
+        {% elif lv.level == cur_level.level %}background:var(--accent); color:#fff; box-shadow:0 0 0 4px var(--yellow-soft)
+        {% else %}background:var(--level-track); color:var(--muted-ink){% endif %}">{{ lv.level if not loop.last else (lv.level ~ '+') }}</div>
+      {% if not loop.last %}<div style="flex:1; height:3px; background:{{ 'var(--green)' if lv.pct == 100 else 'var(--level-track)' }}"></div>{% endif %}
+      {% endfor %}
+    </div>
+    <div style="height:9px; border-radius:999px; background:var(--level-track); overflow:hidden"><div style="width:{{ cur_level.pct }}%; height:100%; background:var(--level-fill)"></div></div>
+    <div class="muted" style="font-size:12px">এই লেভেলে {{ cur_level.have }}/{{ cur_level.total }} সম্পূর্ণ</div>
+  </div>
+
+  <!-- customer network (A/B/C) -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 18px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">কাস্টমার নেটওয়ার্ক</h2>
+      <span class="muted" style="font-size:12px">টার্গেট: প্রতি পক্ষে {{ v.target.matched + 1 }} পয়েন্ট</span>
+    </div>
+    {% for label in ['কাস্টমার এ','কাস্টমার বি','কাস্টমার সি'] %}
+    {% set have = v.target.legs[loop.index0] %}
+    {% set need = v.target.need[loop.index0] %}
+    {% set total = have + need %}
+    {% set pct = 100 if total == 0 else (100 * have // total) %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div style="display:flex; justify-content:space-between; font-size:13px"><span>{{ label }}</span><span class="muted">{{ have }} / {{ total }} পয়েন্ট</span></div>
+      <div style="height:9px; border-radius:999px; background:var(--level-track); overflow:hidden"><div style="width:{{ pct }}%; height:100%; background:{{ 'var(--green)' if pct==100 else 'var(--accent)' }}"></div></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- direct referrals -->
+  <div class="card" style="overflow:hidden">
+    <div class="row">
+      <div>
+        <div>সরাসরি যুক্ত করা কাস্টমার</div>
+        <div class="muted" style="font-size:12px; margin-top:2px">তোমার নিজের রেফারে যোগ হওয়া কাস্টমার</div>
+      </div>
+      <strong style="font-size:18px; font-family:'Tiro Bangla',serif">{{ direct_count }} জন</strong>
+    </div>
+    <div class="row">
+      <div>
+        <div>মোট কাস্টমার সংখ্যা</div>
+        <div class="muted" style="font-size:12px; margin-top:2px">তোমার নিচে থাকা সব কাস্টমার (সব স্তর মিলিয়ে)</div>
+      </div>
+      <strong style="font-size:18px; font-family:'Tiro Bangla',serif">{{ team_count }} জন</strong>
+    </div>
+  </div>
+
+  <!-- supplier referral: shops/establishments this member registered in their own area -->
+  {% if referred_shops %}
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 18px 0">
+      <h2 style="font-size:15px">আমার রেফার করা সাপ্লায়ার</h2>
+      <div class="muted" style="font-size:12px; margin-top:2px">যেসব দোকান/প্রতিষ্ঠান তুমি রেজিস্টার করিয়েছ</div>
+    </div>
+    {% for shop in referred_shops %}
+    <div class="row">
+      <div>
+        <div>{{ shop.name }}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px">
+          {% if shop.active %}প্রতি পয়েন্টে {{ shop.rate }} টাকা কমিশন{% else %}কমিশন বন্ধ হয়ে গেছে{% endif %}
+        </div>
+      </div>
+      <span style="font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px;
+        background:{{ 'var(--green-soft)' if shop.active else 'var(--red-soft)' }};
+        color:{{ 'var(--green)' if shop.active else 'var(--red)' }}">{{ 'সক্রিয়' if shop.active else 'বন্ধ' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

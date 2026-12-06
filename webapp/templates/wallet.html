@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}ওয়ালেট — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">ওয়ালেট</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:18px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- সারাংশ -->
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:16px">
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px">
+      <div>
+        <div class="muted" style="font-size:12px">নিশ্চিত ব্যালেন্স</div>
+        <div style="font-size:22px; font-weight:700">৳ {{ v.confirmed }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">পেন্ডিং পয়েন্ট</div>
+        <div style="font-size:18px; font-weight:600">{{ v.pending_points }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">আজকের আয়</div>
+        <div style="font-size:18px; font-weight:600">৳ {{ v.today }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">মোট আয়</div>
+        <div style="font-size:18px; font-weight:600">৳ {{ v.total_income }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">তোলার যোগ্য</div>
+        <div style="font-size:18px; font-weight:700; color:var(--green)">৳ {{ v.withdrawable }}</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">টিআইএন অবস্থা</div>
+        <div style="font-size:14px; font-weight:600">{{ v.tin_status }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- বিকাশ/ব্যাংক অ্যাকাউন্ট -->
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:14px">
+    <h2 style="font-size:15px">বিকাশ/ব্যাংক অ্যাকাউন্ট</h2>
+    {% for a in v.accounts %}
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line)">
+      <span style="font-size:13.5px">{{ a.account }}</span>
+      <span style="font-size:11.5px; font-weight:600; color:{{ 'var(--green)' if a.usable else 'var(--yellow)' }}">{{ 'তোলার জন্য প্রস্তুত' if a.usable else 'অপেক্ষায়' }}</span>
+    </div>
+    {% else %}
+    <p class="muted" style="font-size:13px; margin:0">এখনো কোনো অ্যাকাউন্ট যোগ করা হয়নি — তোলার আগে একটা যোগ করতে হবে</p>
+    {% endfor %}
+
+    {% if not otp_add_sent %}
+    <form method="post" action="{{ url_for('wallet_account_otp') }}">
+      <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line)" type="submit">নতুন অ্যাকাউন্ট যোগ করতে কোড পাঠাও</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('wallet_account_add') }}" style="display:flex; flex-direction:column; gap:10px">
+      <input class="field" name="account" placeholder="যেমন: বিকাশ ০১৭xxxxxxxx" required>
+      <input class="field" name="otp" placeholder="পাঠানো কোড লেখো" required>
+      <button class="btn" type="submit">অ্যাকাউন্ট যোগ করো</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- টাকা তোলার আবেদন -->
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:14px">
+    <h2 style="font-size:15px">টাকা তোলার আবেদন</h2>
+    {% if v.accounts|length == 0 and not cash_office_enabled and not cash_shop_enabled %}
+    <p class="muted" style="font-size:13px; margin:0">তোলার আগে ওপরে একটা অ্যাকাউন্ট যোগ করো।</p>
+    {% elif v.withdrawable|float <= 0 %}
+    <p class="muted" style="font-size:13px; margin:0">এখন তোলার মতো ব্যালেন্স নেই।</p>
+    {% elif not otp_wd_sent %}
+    <form method="post" action="{{ url_for('wallet_withdraw_otp') }}">
+      <button class="btn" type="submit">তোলার জন্য কোড পাঠাও</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('wallet_withdraw') }}" style="display:flex; flex-direction:column; gap:10px" id="wd-form">
+      {% if cash_office_enabled or cash_shop_enabled %}
+      <select class="field" name="method" id="wd-method" onchange="
+        document.getElementById('wd-account-row').hidden = (this.value !== 'account');
+        document.getElementById('wd-shop-row').hidden = (this.value !== 'cash_shop');
+      ">
+        {% if v.accounts|length > 0 %}<option value="account">বিকাশ/ব্যাংক — সেন্ড মানি</option>{% endif %}
+        {% if cash_office_enabled %}<option value="cash_office">অফিস থেকে ক্যাশ</option>{% endif %}
+        {% if cash_shop_enabled %}<option value="cash_shop">পার্টনার দোকান থেকে ক্যাশ</option>{% endif %}
+      </select>
+      {% endif %}
+      <div id="wd-account-row" {% if v.accounts|length == 0 %}hidden{% endif %}>
+        <select class="field" name="account">
+          {% for a in v.accounts if a.usable %}
+          <option value="{{ a.account }}">{{ a.account }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div id="wd-shop-row" hidden>
+        <select class="field" name="shop">
+          {% for sh in shop_list %}
+          <option value="{{ sh.id }}">{{ sh.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <input class="field" name="amount" type="number" min="1" step="1" placeholder="৳ কত তুলবে" required>
+      <input class="field" name="otp" placeholder="পাঠানো কোড লেখো" required>
+      <button class="btn" type="submit">তোলার আবেদন জমা দাও</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- তোলার হিস্টোরি -->
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px">
+    <h2 style="font-size:15px">তোলার হিস্টোরি</h2>
+    {% for w in v.withdrawals %}
+    {% set st = {'pending':('পেন্ডিং','var(--yellow)'),'paid':('পরিশোধ হয়েছে','var(--green)'),'rejected':('বাতিল','var(--red)')}[w.status] %}
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line)">
+      <div>
+        <div style="font-size:13px; font-weight:600">৳ {{ w.amount }}</div>
+        <div class="muted" style="font-size:11px">{{ w.day }}{% if w.net %} · নিট ৳ {{ w.net }}{% endif %}
+          {% if w.method == 'cash_office' %} · অফিস ক্যাশ{% elif w.method == 'cash_shop' %} · দোকান ক্যাশ{% endif %}
+        </div>
+        {% if w.pickup_otp %}
+        <div style="font-size:12.5px; font-weight:700; margin-top:3px">দোকানে দেখানোর কোড: {{ w.pickup_otp }}</div>
+        {% endif %}
+      </div>
+      <span style="font-size:11.5px; font-weight:600; color:{{ st[1] }}">{{ st[0] }}</span>
+    </div>
+    {% else %}
+    <p class="muted" style="font-size:13px; margin:0">এখনো কোনো আবেদন নেই</p>
+    {% endfor %}
+  </div>
+
+  <!-- সাম্প্রতিক হিসাব -->
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px">
+    <h2 style="font-size:15px">সাম্প্রতিক হিসাব</h2>
+    {% for r in v.recent %}
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line)">
+      <div>
+        <div style="font-size:13px">{{ r.kind }}{% if r.n > 1 %} ({{ r.n }}টা){% endif %}</div>
+        <div class="muted" style="font-size:11px">{{ r.day }}</div>
+      </div>
+      <strong style="font-size:13px; color:{{ 'var(--green)' if r.amount|float >= 0 else 'var(--red)' }}">৳ {{ r.amount }}</strong>
+    </div>
+    {% else %}
+    <p class="muted" style="font-size:13px; margin:0">এখনো কোনো হিসাব নেই</p>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

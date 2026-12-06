@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}আমার হিসাব — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: দোকানদারের সারসংক্ষেপ পাতা — মোট বিক্রি, কোম্পানির কমিশন কাটা, গ্রস প্রফিট (ক্রয়মূল্য
+     বসানো থাকলে), নিট লাভ, বর্তমান ব্যালেন্স/বকেয়া — একসাথে। ফেরত হওয়া বিক্রি সব জায়গা থেকেই বাদ। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:19px">আমার হিসাব</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:14px">
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">মোট বিক্রি</span>
+      <strong style="font-size:17px">৳ {{ total_sales }}</strong>
+    </div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">কোম্পানির কমিশন (+ভ্যাট) কাটা</span>
+      <strong style="font-size:17px; color:var(--red)">৳ {{ commission_cut }}</strong>
+    </div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">দোকানের গ্রস প্রফিট</span>
+      <strong style="font-size:17px">৳ {{ gross_profit }}</strong>
+    </div>
+    <div style="height:1px; background:var(--line)"></div>
+    <div class="row" style="padding:0">
+      <span style="font-size:14px; font-weight:700">নিট লাভ</span>
+      <strong style="font-size:19px; color:{{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }}">৳ {{ net_profit }}</strong>
+    </div>
+  </div>
+
+  {% if items_missing_cost %}
+  <div class="card" style="padding:14px; background:var(--yellow-soft); border-color:transparent; color:var(--yellow); font-size:12.5px">
+    {{ items_missing_cost }}টা বিক্রি-লাইনে ক্রয়মূল্য বসানো নেই, তাই সেগুলো "গ্রস প্রফিট"-এর হিসাবে ধরা হয়নি (মোট বিক্রিতে ধরা হয়েছে)। "আমার প্রোডাক্ট" পাতা থেকে ক্রয়মূল্য বসিয়ে দিলে হিসাব আরও নির্ভুল হবে।
+  </div>
+  {% endif %}
+
+  <div class="card" style="padding:16px; display:flex; align-items:center; justify-content:space-between">
+    <span style="font-size:13.5px">{{ balance_label }}</span>
+    <strong style="font-size:17px">৳ {{ balance }}</strong>
+  </div>
+
+  <div class="muted" style="font-size:11.5px; text-align:center">এই হিসাব শুধু তোমার দোকানের নিজের ভেতরের বিক্রির (POS) — এখান থেকে শুধু তোমার দেখা ক্রয়মূল্য আর কোম্পানির কাটা কমিশনের ওপর ভিত্তি করে বানানো, হিসাবরক্ষকের চূড়ান্ত হিসাবের বিকল্প না।</div>
+
+</div>
+{% endblock %}

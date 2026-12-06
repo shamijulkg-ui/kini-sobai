@@ -1,0 +1,82 @@
+<title>সরবরাহকারীর হিসাব</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--fg:#1d2a22;--mut:#66756b;--line:#dde5de;--accent:#2f7d57;--a2:#e3f1e8;--bad:#d04545;--warn:#b98100;--sh:0 1px 2px rgba(20,40,30,.06),0 6px 16px rgba(20,40,30,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--warn:#f0bd2e;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--warn:#f0bd2e;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+h1{margin:14px 0 2px;font-size:20px}.sub{color:var(--mut);font-size:14px}
+.role{display:flex;gap:8px;margin:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:3}
+.role button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px;cursor:pointer}
+.role button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:var(--a2);border-radius:12px;padding:10px 12px;min-width:0}.m span{font-size:13px;color:var(--mut)}.m b{display:block;font-size:19px}
+.m.h b{color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}.row>div{min-width:0}
+.nt{font-size:13px;color:var(--mut)}.er{color:var(--bad);font-size:13.5px}.ok{color:var(--accent);font-weight:600}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.g{background:var(--a2);color:var(--fg)}.btn.w{width:100%;margin-top:10px}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px;display:inline-block;white-space:nowrap}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}.pill.n{background:var(--a2);color:var(--mut)}
+input[type=text]{font:inherit;width:90px;padding:7px 9px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);text-align:right}
+select{font:inherit;padding:7px 9px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line)}.sw i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{left:23px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}td.r,th.r{text-align:right}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা তথ্য। বিক্রেতার হিসাব ও আপনার বৃহস্পতিবারের পাঠানোর তালিকা এক জায়গায়।</div>
+<h1>সরবরাহকারীর হিসাব</h1><div class="sub" id="who"></div>
+<div class="role" id="role"></div><div id="main"></div>
+</div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fx=n=>bn((+n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}));
+const $=id=>document.getElementById(id);
+const DAYS=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const CFG={vat:15,charge:10,day:4};
+// st: ok = ৭২ ঘণ্টা শেষ, pend = ৭২ ঘণ্টা চলছে (h = বাকি ঘণ্টা), ret = ফেরতের আবেদন চলছে
+const SUP=[
+{n:'আরিফ ফ্যাশন',acct:'ডাচ-বাংলা ব্যাংক ••••৭৭১',challan:false,orders:[
+ {id:101,item:'ছেলেদের কটন শার্ট',p:1200,r:15,st:'ok'},{id:102,item:'ছেলেদের কটন শার্ট',p:1200,r:15,st:'ok'},{id:103,item:'শাড়ি',p:2500,r:15,st:'ok'},
+ {id:104,item:'পাঞ্জাবি',p:1800,r:15,st:'pend',h:30},{id:105,item:'শাড়ি',p:2500,r:15,st:'pend',h:60},{id:106,item:'ছেলেদের কটন শার্ট',p:1200,r:15,st:'ret'}]},
+{n:'সিলেট টি হাউস',acct:'বিকাশ ০১৭••••৩৮৪৫',challan:true,orders:[{id:201,item:'চা পাতা ৫০০ গ্রাম',p:320,r:10,st:'ok'},{id:202,item:'চা পাতা ৫০০ গ্রাম',p:320,r:10,st:'ok'},{id:203,item:'চা পাতা ১ কেজি',p:620,r:10,st:'pend',h:20}]},
+{n:'সী ভিউ হোটেল',acct:'ইসলামী ব্যাংক ••••৪১২',challan:true,orders:[{id:301,item:'ডাবল রুম, ২ রাত',p:7000,r:8,st:'ok'},{id:302,item:'ডাবল রুম, ৩ রাত',p:10500,r:8,st:'svc',note:'থাকা চলছে, শেষ হলে ৭২ ঘণ্টা পর'},{id:303,item:'ডাবল রুম, ১ রাত (৪ দিন আগে বাতিল, অর্ধেক ফেরত)',p:1750,r:8,st:'ok',note:'৩৫০০ টাকার অর্ধেক ফেরত গেছে, বাকি আপনার'}]}];
+let role='s',paid={};
+const calc=o=>{const c=o.p*o.r/100,v=c*CFG.vat/100;return{c,v,net:o.p-c-v}};
+// প্রতিটি অর্ডারের অবস্থা: paid, thu (এই বৃহস্পতিবার), hold, next (পরের সপ্তাহ), wait
+function cls(s,o){if(paid[s.n]&&o._p)return'paid';if(o.st==='ret')return'hold-ret';if(o.st==='svc')return'next';const thu=o.st==='ok'||(o.st==='pend'&&o.h<=46);if(!thu)return'next';if(!s.challan)return'hold-ch';return'thu'}
+function sums(s){const r={thu:0,hold:0,next:0,paid:0,list:[]};s.orders.forEach(o=>{const k=cls(s,o),n=calc(o).net;r.list.push([o,k,n]);if(k==='thu')r.thu+=n,r.cnt=(r.cnt||0)+1;else if(k.startsWith('hold'))r.hold+=n;else if(k==='next')r.next+=n;else r.paid+=n});return r}
+function head(){$('who').textContent=role==='s'?'আপনি এখন সরবরাহকারী, '+SUP[0].n:'আপনি এখন অ্যাডমিন';
+$('role').innerHTML=`<button class="${role==='s'?'on':''}" data-r="s">সরবরাহকারীর হিসাব</button><button class="${role==='a'?'on':''}" data-r="a">অ্যাডমিন, পাঠানো</button>`;
+document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>{role=b.dataset.r;draw()})}
+function draw(){head();role==='s'?sup():adm()}
+const lab={thu:['d','এই '+DAYS[CFG.day]+'ে পাবেন'],next:['n','পরের সপ্তাহে'],'hold-ch':['x','আটকে, ভ্যাট চালান বাকি'],'hold-ret':['x','আটকে, ফেরতের আবেদন'],paid:['d','পাঠানো হয়েছে']};
+function sup(){const s=SUP[0],t=sums(s);
+$('main').innerHTML=`<div class="card"><h2>আপনার হিসাব</h2><div class="grid"><div class="m"><span>এই ${DAYS[CFG.day]}ে পাবেন</span><b>৳ ${fx(t.thu)}</b></div><div class="m h"><span>আটকে আছে</span><b>৳ ${fx(t.hold)}</b></div><div class="m"><span>পরের সপ্তাহে</span><b>৳ ${fx(t.next)}</b></div><div class="m"><span>পাঠানো হয়েছে</span><b>৳ ${fx(t.paid)}</b></div></div>
+<div class="nt" style="margin-top:8px">টাকা যাবে ${s.acct} হিসাবে। পাঠানোর চার্জ ৳ ${fx(CFG.charge)} পাওনা থেকে কাটা হবে।${t.thu>0?` এই বার হাতে পাবেন <b>৳ ${fx(Math.max(0,t.thu-CFG.charge))}</b> (৳ ${fx(t.thu)} − চার্জ ৳ ${fx(CFG.charge)})।`:''}</div></div>
+<div class="card"><h2>ভ্যাট চালান</h2><div class="row"><div>এই সপ্তাহের চালান জমা দিয়েছি<div class="nt">জমা না দিলে এই সপ্তাহের টাকা আটকে থাকে</div></div><label class="sw"><input type="checkbox" id="ch" ${s.challan?'checked':''}><i></i></label></div></div>
+<div class="card"><h2>অর্ডারের হিসাব</h2><div class="tw"><table><tr><th>অর্ডার</th><th class="r">বিক্রি</th><th class="r">আমাদের অংশ</th><th class="r">ভ্যাট</th><th class="r">আপনি পাবেন</th><th>অবস্থা</th></tr>${t.list.map(([o,k,n])=>{const c=calc(o);return `<tr><td>#${bn(o.id)} ${o.item}${o.note?`<div class="nt">${o.note}</div>`:''}</td><td class="r">${fx(o.p)}</td><td class="r">${fx(c.c)}</td><td class="r">${fx(c.v)}</td><td class="r"><b>${fx(n)}</b></td><td><span class="pill ${(lab[k]||lab[k.split('-')[0]])[0]}">${(lab[k]||[0,'অপেক্ষায়'])[1]}${o.st==='pend'&&k!=='paid'?', ৭২ ঘণ্টায় বাকি '+bn(o.h)+' ঘণ্টা':''}</span></td></tr>`}).join('')}</table></div>
+<div class="nt" style="margin-top:8px">আমাদের অংশ বিক্রয় দামের ওপর ক্যাটাগরির হারে। ভ্যাট ${bn(CFG.vat)}% শুধু আমাদের অংশের ওপর। পণ্যের নিজের ভ্যাট আপনার, আপনি সরকারকে দেবেন।</div></div>`;
+$('ch').onchange=e=>{s.challan=e.target.checked;draw()}}
+function adm(){const rows=SUP.map(s=>({s,t:sums(s)}));const tot=rows.reduce((a,r)=>a+(r.t.thu>0?r.t.thu-CFG.charge:0),0);
+$('main').innerHTML=`<div class="card"><h2>নিয়ম, সেটিং</h2>
+<div class="row"><span>পাঠানোর বার</span><select id="dy">${[0,1,2,3,4].map(i=>`<option value="${i}" ${CFG.day===i?'selected':''}>${DAYS[i]}</option>`).join('')}</select></div>
+<div class="row"><span>পাঠানোর চার্জ, প্রতি বার, ৳</span><input type="text" id="cg" value="${CFG.charge}" inputmode="decimal"></div>
+<div class="row"><span>আমাদের অংশের ওপর ভ্যাট, %</span><input type="text" id="vt" value="${CFG.vat}" inputmode="decimal"></div>
+<div class="er" id="er"></div><div class="nt">শুক্র ও শনিবার ব্যাংক বন্ধ, তাই তালিকায় নেই। সরকারি ছুটি পড়লে পরের ব্যাংক খোলা দিনে।</div></div>
+<div class="card"><h2>এই ${DAYS[CFG.day]}ের পাঠানোর তালিকা</h2><div class="nt">যাদের টাকা আটকে আছে তারা এখানে আসে না। মোট পাঠাতে হবে ৳ ${fx(tot)}।</div>`+
+rows.map(({s,t})=>{const ready=t.thu>0;const done=paid[s.n];return `<div class="row"><div><b>${s.n}</b><div class="nt">${s.acct}</div>${t.hold>0?`<div class="er">আটকে ৳ ${fx(t.hold)}</div>`:''}</div><div style="text-align:right">${ready?`<div>৳ ${fx(t.thu)} − চার্জ ৳ ${fx(CFG.charge)}</div><b>পাঠাবেন ৳ ${fx(t.thu-CFG.charge)}</b><div><button class="btn" data-p="${s.n}" style="margin-top:6px;padding:6px 12px">পাঠানো হয়েছে</button></div>`:done?'<span class="pill d">পাঠানো হয়েছে</span>':'<span class="pill n">এই বার কিছু নেই</span>'}</div></div>`}).join('')+'</div>';
+$('dy').onchange=e=>{CFG.day=+e.target.value;lab.thu[1]='এই '+DAYS[CFG.day]+'ে পাবেন';draw()};
+$('cg').onchange=e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return $('er').textContent='চার্জ ঠিক নয়';CFG.charge=v;draw()};
+$('vt').onchange=e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0||v>100)return $('er').textContent='ভ্যাট ০ থেকে ১০০ এর মধ্যে হতে হবে';CFG.vat=v;draw()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const s=SUP.find(x=>x.n===b.dataset.p);s.orders.forEach(o=>{const k=cls(s,o);if(k==='thu')o._p=true});paid[s.n]=true;draw()})}
+draw();
+</script>

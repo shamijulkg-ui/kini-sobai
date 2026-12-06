@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}রসিদ — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_pos') if shop_view else url_for('my_receipts_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">রসিদ</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:4px">
+    <strong style="font-size:15px">{{ shop_name }}</strong>
+    <span class="muted" style="font-size:12px">{{ r.at.strftime('%d %B %Y, %I:%M %p') }}</span>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    {% for it in r.items %}
+    <div class="row" style="align-items:center; gap:12px">
+      {% if it.image %}
+      <img src="{{ url_for('static', filename='uploads/products/' + it.image) }}" alt="" style="width:44px; height:44px; border-radius:12px; object-fit:cover; flex-shrink:0">
+      {% else %}
+      <div style="width:44px; height:44px; border-radius:12px; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:17px; color:var(--muted-ink); flex-shrink:0">{{ it.name[0] }}</div>
+      {% endif %}
+      <div style="flex:1; min-width:0">
+        <div style="font-size:13.5px; font-weight:600">{{ it.name }}</div>
+        <div class="muted" style="font-size:11.5px">{{ it.qty }} x ৳{{ it.price }}</div>
+      </div>
+      <strong style="font-size:13.5px">৳ {{ (it.qty * it.price)|round(2) }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; align-items:center; justify-content:space-between">
+    <span style="font-size:14px; font-weight:700">মোট বিল</span>
+    <span style="font-size:19px; font-weight:700">৳ {{ r.total }}</span>
+  </div>
+
+  {% if not shop_view and total_points is defined and total_points > 0 %}
+  <div class="card" style="padding:16px; background:var(--green-soft); border-color:transparent; color:var(--green); display:flex; align-items:center; justify-content:space-between">
+    <span style="font-size:13.5px; font-weight:600">এই কেনাকাটায় পয়েন্ট পেয়েছো</span>
+    <span style="font-size:16px; font-weight:700">{{ total_points }}</span>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

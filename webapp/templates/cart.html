@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}কার্ট — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: একাধিক প্রোডাক্ট (বিভিন্ন সাপ্লায়ারেরও হতে পারে) একসাথে কার্টে রেখে এক-ঠিকানায় চেকআউট। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('market_page') }}" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">🛒 কার্ট</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% if not rows %}
+  <div class="card" style="padding:18px; text-align:center">
+    <span class="muted" style="font-size:13px">কার্ট খালি।</span>
+  </div>
+  <a href="{{ url_for('market_page') }}" class="btn" style="padding:12px; text-align:center; text-decoration:none; font-size:13.5px">মার্কেটে যাও</a>
+  {% else %}
+
+  <div class="card" style="overflow:hidden">
+    {% for r in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:6px">
+      <div style="display:flex; align-items:center; gap:10px">
+        {% if r.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + r.image) }}" alt="" style="width:46px; height:46px; border-radius:10px; object-fit:cover; flex-shrink:0">
+        {% else %}
+        <div style="width:46px; height:46px; border-radius:10px; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:16px; color:var(--muted-ink); flex-shrink:0">{{ r.name[0] }}</div>
+        {% endif %}
+        <div style="flex:1; min-width:0">
+          <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ r.name }}</div>
+          <div class="muted" style="font-size:11px">{{ r.supplier_name }}</div>
+        </div>
+        <form method="post" action="{{ url_for('remove_from_cart_page', pid=r.pid) }}">
+          <button type="submit" style="background:none; border:none; color:var(--red); font-size:12px; cursor:pointer; padding:4px">মুছো</button>
+        </form>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <form method="post" action="{{ url_for('update_cart_page', pid=r.pid) }}" style="display:flex; align-items:center; gap:6px">
+          <input class="field" name="qty" type="number" min="1" {% if r.stock is not none %}max="{{ r.stock }}"{% endif %}
+                 value="{{ r.qty }}" style="width:62px; padding:8px; text-align:center" onchange="this.form.submit()">
+          {% if r.unit %}<span class="muted" style="font-size:11px">{{ r.unit }}</span>{% endif %}
+        </form>
+        <strong style="font-size:14px">৳ {{ r.subtotal }}</strong>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; align-items:center; justify-content:space-between">
+    <span style="font-size:13.5px; font-weight:600">মোট</span>
+    <strong style="font-size:17px">৳ {{ total }}</strong>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:13.5px; font-weight:700">ডেলিভারির ঠিকানা</div>
+    <form method="post" action="{{ url_for('cart_checkout_page') }}" style="display:flex; flex-direction:column; gap:10px">
+      {% include "_address_fields.html" %}
+      <button class="btn" type="submit" style="padding:13px; font-size:14px">চেকআউট করো</button>
+    </form>
+  </div>
+
+  {% endif %}
+</div>
+{% endblock %}

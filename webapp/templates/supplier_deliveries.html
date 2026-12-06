@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}রাইডার-ডেলিভারি অর্ডার — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">রাইডার-ডেলিভারি অর্ডার</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <a href="{{ url_for('supplier_phone_order_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none; background:var(--accent); color:var(--accent-ink)">
+    <span style="font-size:14px; font-weight:700">ফোনে আসা অর্ডার লিখে রাইডার পাঠাও</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <div class="card" style="overflow:hidden">
+    {% for r in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <div>
+          <div style="font-size:13.5px; font-weight:600">{{ r.items_text }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">মোট: ৳{{ r.product_total }}</div>
+        </div>
+        <span class="tag" style="background:var(--yellow-soft); color:var(--yellow); font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap">{{ r.status_bn }}</span>
+      </div>
+      {% if r.status == 'pending_shop' %}
+      <form method="post" action="{{ url_for('supplier_mark_delivery_ready', oid=r.oid) }}">
+        <button class="btn" type="submit" style="width:100%">অর্ডার রেডি — রাইডারকে ডাকা হলো</button>
+      </form>
+      {% elif r.status == 'ready_for_pickup' %}
+      <span class="muted" style="font-size:11.5px; text-align:center">রাইডারের পিকআপের অপেক্ষায়</span>
+      {% else %}
+      <span class="muted" style="font-size:11.5px; text-align:center">রাইডারের কাছে হস্তান্তর হয়ে গেছে</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখনো কোনো রাইডার-ডেলিভারি অর্ডার নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

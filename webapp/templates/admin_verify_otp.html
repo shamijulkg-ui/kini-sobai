@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}অ্যাডমিন OTP — কিনি সবাই{% endblock %}
+{% block content %}
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:10px">
+    <div style="width:56px; height:56px; border-radius:16px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink); font-family:'Tiro Bangla',serif; font-size:24px">অ</div>
+    <h1 style="font-size:22px">OTP যাচাই</h1>
+    <span class="muted" style="font-size:13px">পাঠানো কোড লেখো</span>
+  </div>
+
+  {% if error %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" class="card" style="padding:20px; display:flex; flex-direction:column; gap:14px">
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">OTP কোড</label>
+      <input class="field" name="otp" autofocus>
+    </div>
+    <button class="btn" type="submit">ঢোকো</button>
+  </form>
+</div>
+{% endblock %}

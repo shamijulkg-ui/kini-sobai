@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ sup.name }} — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  {% if show_nav %}<a href="{{ url_for('market_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>{% endif %}
+  <div>
+    <h1 style="font-size:17px">{{ sup.name }}</h1>
+    {% if supplier_avg_stars %}
+    <div class="muted" style="font-size:12px">⭐ {{ supplier_avg_stars }} ({{ supplier_review_count }}টা রিভিউ)</div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% if sup.shop_photo %}
+  <img src="{{ url_for('static', filename='uploads/shop_photos/' + sup.shop_photo) }}" alt="" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:16px">
+  {% endif %}
+  {% if sup.shop_video %}
+  <video src="{{ url_for('static', filename='uploads/shop_videos/' + sup.shop_video) }}" controls style="width:100%; border-radius:16px"></video>
+  {% endif %}
+
+  <div class="card" style="padding:16px; font-size:12.5px; color:var(--muted-ink)">
+    এটা {{ sup.name }}-এর নিজস্ব দোকান। দোকানে গিয়ে সরাসরি কিনতে হলে অ্যাক্টিভ মেম্বার হতে হবে — দোকানদার নিজের ফোনে বিল করে দেবেন, পয়েন্ট সাথে সাথেই তোমার আইডিতে যোগ হয়ে যাবে। এখানে অনলাইনেও অর্ডার করা যায়।
+  </div>
+
+  {% if is_member and can_rider_deliver %}
+  <form method="post" action="{{ url_for('physical_shop_order_delivery', sid=sup.id) }}" style="display:flex; flex-direction:column; gap:14px">
+  {% endif %}
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+    {% for p in products %}
+    <div class="card" style="padding:12px; display:flex; flex-direction:column; gap:4px">
+      {% if p.image %}
+      <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px">
+      {% endif %}
+      <div style="font-size:13px; font-weight:600">{{ p.name }}</div>
+      <strong style="font-size:14px">৳ {{ p.price }}</strong>
+      <div class="muted" style="font-size:10.5px">পয়েন্ট: {{ p.points }}</div>
+      {% if is_member and can_rider_deliver %}
+      <input class="field" type="number" min="0" name="qty_{{ p.id }}" placeholder="পরিমাণ" style="margin-top:4px; padding:8px; font-size:12.5px">
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="muted" style="font-size:13px; grid-column:1 / -1">এখনো কোনো প্রোডাক্ট যোগ করা হয়নি।</div>
+    {% endfor %}
+  </div>
+
+  {% if is_member and can_rider_deliver %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px">
+    <h2 style="font-size:14px">রাইডার দিয়ে বাসায় আনাও</h2>
+    {% include "_address_fields.html" %}
+    <button class="btn" type="submit">অর্ডার করো</button>
+  </div>
+  </form>
+  {% elif is_member and not can_rider_deliver %}
+  <div class="card" style="padding:14px; font-size:12px; color:var(--muted-ink); text-align:center">এই দোকানের লোকেশন এখনো সেট করা নেই, তাই রাইডার-ডেলিভারি নেওয়া যাচ্ছে না।</div>
+  {% endif %}
+
+</div>
+{% endblock %}

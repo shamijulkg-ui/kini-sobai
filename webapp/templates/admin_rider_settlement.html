@@ -1,0 +1,61 @@
+{% extends "admin_base.html" %}
+{% block title %}রাইডারের দৈনিক নগদ হিসাব — অ্যাডমিন{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('admin_riders_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">রাইডারের দৈনিক নগদ হিসাব মেলানো</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <!-- স্টেটমেন্ট আপলোড -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">আসল স্টেটমেন্ট আপলোড/পেস্ট করো</h2></div>
+    <div class="muted" style="font-size:11.5px; padding:4px 16px 0">এক লাইনে একটা লেনদেন: ট্রানজেকশন নম্বর, টাকা — যেমন TRX12345, 150। এক্সেল থেকে কপি করে পেস্ট করলেও চলবে, অথবা .csv ফাইল আপলোড করো।</div>
+    <form method="post" action="{{ url_for('admin_rider_settlement_upload') }}" enctype="multipart/form-data"
+          class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <textarea class="field" name="statement_text" rows="5" placeholder="TRX12345, 150&#10;TRX12346, 320"></textarea>
+      <input class="field" type="file" name="statement_file" accept=".csv,text/csv,text/plain">
+      <button class="btn btn-ok" type="submit">মিলিয়ে দেখো</button>
+    </form>
+  </div>
+
+  {% if last_results %}
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">সর্বশেষ মিলানোর ফলাফল</h2></div>
+    {% for r in last_results %}
+    <div class="row">
+      <span style="font-size:12.5px">{{ r.rider or r.trxid }}{% if r.day %} · {{ r.day }}{% endif %}</span>
+      <span class="tag" style="background:{{ 'var(--green-soft)' if r.tag=='matched' else 'var(--red-soft)' }}; color:{{ 'var(--green)' if r.tag=='matched' else 'var(--red)' }}">{{ r.tag_bn }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- সব রাইডারের বকেয়া তালিকা -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">সব রাইডারের দৈনিক বকেয়া</h2></div>
+    {% for r in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:4px">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <span style="font-size:13px; font-weight:600">{{ r.rider_name }} ({{ r.rider }})</span>
+        <span class="tag" style="background:{{ 'var(--green-soft)' if r.status=='matched' else ('var(--yellow-soft)' if r.status=='proof_submitted' else 'var(--red-soft)') }}; color:{{ 'var(--green)' if r.status=='matched' else ('var(--yellow)' if r.status=='proof_submitted' else 'var(--red)') }}">{{ r.status_bn }}</span>
+      </div>
+      <div class="muted" style="font-size:11.5px">{{ r.day }} · ৳{{ r.amount }}{% if r.proof_trxid %} · ট্রানজেকশন {{ r.proof_trxid }} ({{ r.proof_method }}){% endif %}</div>
+      {% if r.proof_photo %}<a href="{{ url_for('static', filename='uploads/settlement_proofs/' + r.proof_photo) }}" style="font-size:11px; color:var(--accent)">স্ক্রিনশট দেখো ›</a>{% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো বকেয়া নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}বারকোড লেবেল — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: প্রোডাক্টের নিজস্ব বারকোড-লেবেল, দোকানদার নিজের প্রিন্টারে প্রিন্ট করে প্যাকেটের গায়ে
+     লাগাবে। লেবেলে থাকে: আমাদের নাম/ডোমেইন + দোকানের নাম + প্রোডাক্টের নাম + এমআরপি + বারকোড। -->
+<div class="noprint" style="position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; gap:12px">
+    <a href="{{ url_for('supplier_products') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+    <h1 style="font-size:19px">বারকোড লেবেল</h1>
+  </div>
+  <button class="btn" style="padding:9px 16px; font-size:13px" onclick="window.print()">প্রিন্ট করো</button>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 40px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="muted noprint" style="font-size:12.5px; text-align:center; max-width:360px">
+    এই লেবেলটা প্রিন্ট করে কেটে প্যাকেটের গায়ে লাগিয়ে দাও — এরপর বিক্রির সময় এই বারকোড স্ক্যান করলেই প্রোডাক্টটা চেনা যাবে।
+  </div>
+
+  <div id="label" style="background:#fff; color:#111; border:1px solid #bbb; border-radius:4px; width:320px; padding:14px 10px; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif">
+    <div style="font-size:11px; font-weight:700; letter-spacing:.3px">কিনি সবাই &middot; kinishobai.com</div>
+    <div style="font-size:12px; font-weight:600; text-align:center">{{ sup.name if sup else '' }}</div>
+    <div style="height:1px; width:100%; background:#ccc; margin:2px 0"></div>
+    <div style="font-size:13px; font-weight:700; text-align:center">{{ p.name }}</div>
+    <div style="font-size:12px">এমআরপি: ৳ {{ p.price }}</div>
+
+    <!-- বারকোডের বার — bars হচ্ছে ৯৫টা '0'/'1' অক্ষরের স্ট্রিং, প্রতিটা অক্ষর ২পিক্সেল চওড়া একটা বার/ফাঁকা -->
+    <div style="display:flex; align-items:flex-end; height:70px; margin-top:4px">
+      {% for bit in bars %}
+      <div style="width:2px; height:100%; background:{{ '#000' if bit == '1' else 'transparent' }}"></div>
+      {% endfor %}
+    </div>
+    <div style="font-size:12px; letter-spacing:3px; font-family:monospace">{{ p.barcode }}</div>
+  </div>
+
+</div>
+
+<style>
+  @media print {
+    .noprint { display: none !important; }
+    body { background: #fff !important; }
+    #label { border: none !important; width: 100% !important; }
+  }
+</style>
+{% endblock %}

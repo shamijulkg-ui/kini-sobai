@@ -1,0 +1,30 @@
+{% extends "admin_base.html" %}
+{% block title %}কাস্টমার-সাপ্লায়ার চ্যাট — অ্যাডমিন{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('admin_suppliers') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">কাস্টমার-সাপ্লায়ার চ্যাট</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="muted" style="font-size:11.5px; padding:0 4px">শুধু নজরদারির জন্য — এখান থেকে উত্তর দেওয়া যায় না।</div>
+
+  <div class="card" style="overflow:hidden">
+    {% for r in rows %}
+    <a href="{{ url_for('admin_product_chat_thread', mid=r.mid, sid=r.sid) }}" class="row" style="text-decoration:none; color:inherit; flex-direction:column; align-items:stretch; gap:4px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <span style="font-size:13px; font-weight:600">কাস্টমার {{ r.mid }} ↔ {{ r.supplier_name }}</span>
+        <span class="muted" style="font-size:11px">{{ r.count }}টা বার্তা</span>
+      </div>
+      <div class="muted" style="font-size:12.5px">{{ r.last_text[:60] }}{{ '…' if r.last_text|length > 60 }}</div>
+      <div class="muted" style="font-size:11px">{{ r.last_at.strftime('%d %b, %I:%M %p') }}</div>
+    </a>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো চ্যাট নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

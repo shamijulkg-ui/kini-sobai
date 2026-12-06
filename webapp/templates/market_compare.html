@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}প্রোডাক্ট তুলনা — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: দুই-তিনটা প্রোডাক্ট পাশাপাশি তুলনা — দাম/পয়েন্ট/রেটিং/স্টক। URL-এর ?ids=P1,P2 থেকে
+     পড়ে দেখায়, কোনো নতুন ডেটাবেস/স্টেট নেই। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('market_page') }}" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">প্রোডাক্ট তুলনা</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if products|length < 2 %}
+  <div class="card" style="padding:18px; text-align:center">
+    <span class="muted" style="font-size:13px">তুলনা করার জন্য অন্তত দুটো প্রোডাক্ট বাছতে হবে। মার্কেট পেজে ফিরে গিয়ে প্রোডাক্টের "তুলনায় যোগ করো" চেকবক্সে টিক দাও।</span>
+  </div>
+  {% else %}
+  <div style="overflow-x:auto">
+    <div style="display:grid; grid-template-columns:repeat({{ products|length }}, minmax(150px,1fr)); gap:10px; min-width:{{ products|length * 160 }}px">
+      {% for p in products %}
+      <div class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column">
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="aspect-ratio:1; width:100%; object-fit:cover">
+        {% else %}
+        <div style="aspect-ratio:1; background:var(--level-track); display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:26px; color:var(--muted-ink)">{{ p.name[0] }}</div>
+        {% endif %}
+        <div style="padding:10px; display:flex; flex-direction:column; gap:3px">
+          <a href="{{ url_for('product_detail', pid=p.id) }}" style="font-size:12.5px; font-weight:700; color:inherit; text-decoration:none">{{ p.name }}</a>
+          <div class="muted" style="font-size:10.5px">{{ p.supplier_name }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-top:10px; overflow:hidden">
+      <div class="row" style="display:grid; grid-template-columns:90px repeat({{ products|length }}, minmax(150px,1fr)); gap:10px; min-width:{{ 90 + products|length * 160 }}px">
+        <div class="muted" style="font-size:11.5px; font-weight:600">দাম</div>
+        {% for p in products %}<div style="font-size:14px; font-weight:700">৳ {{ p.price }}</div>{% endfor %}
+      </div>
+      <div class="row" style="display:grid; grid-template-columns:90px repeat({{ products|length }}, minmax(150px,1fr)); gap:10px; min-width:{{ 90 + products|length * 160 }}px">
+        <div class="muted" style="font-size:11.5px; font-weight:600">পয়েন্ট</div>
+        {% for p in products %}<div style="font-size:13px">{{ p.points }}</div>{% endfor %}
+      </div>
+      <div class="row" style="display:grid; grid-template-columns:90px repeat({{ products|length }}, minmax(150px,1fr)); gap:10px; min-width:{{ 90 + products|length * 160 }}px">
+        <div class="muted" style="font-size:11.5px; font-weight:600">রেটিং</div>
+        {% for p in products %}
+        <div style="font-size:13px">{% if p.avg_stars %}⭐ {{ p.avg_stars }} ({{ p.review_count }}){% else %}<span class="muted">নেই</span>{% endif %}</div>
+        {% endfor %}
+      </div>
+      <div class="row" style="display:grid; grid-template-columns:90px repeat({{ products|length }}, minmax(150px,1fr)); gap:10px; min-width:{{ 90 + products|length * 160 }}px">
+        <div class="muted" style="font-size:11.5px; font-weight:600">মজুদ</div>
+        {% for p in products %}
+        <div style="font-size:13px">{% if p.stock is none %}<span class="muted">সীমাহীন</span>{% elif p.stock > 0 %}{{ p.stock }}{% if p.unit %} {{ p.unit }}{% endif %}{% else %}<span style="color:var(--red)">স্টক নেই</span>{% endif %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

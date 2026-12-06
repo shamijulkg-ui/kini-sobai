@@ -1,0 +1,91 @@
+<title>বিক্রেতা আবেদন</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--fg:#1d2a22;--mut:#66756b;--line:#dde5de;--accent:#2f7d57;--a2:#e3f1e8;--bad:#d04545;--sh:0 1px 2px rgba(20,40,30,.06),0 6px 16px rgba(20,40,30,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--fg:#e8f1ea;--mut:#9db0a3;--line:#2a3a31;--accent:#55c08a;--a2:#1d3328;--bad:#ff7b7b;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+h1{margin:14px 0 2px;font-size:20px}.sub{color:var(--mut);font-size:14px}
+.role{display:flex;gap:8px;margin:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:3}
+.role button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px;cursor:pointer}
+.role button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cnt{background:var(--bad);color:#fff;border-radius:9px;padding:0 7px;font-size:12px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+label{display:block;font-weight:600;font-size:14.5px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=file],select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.g{background:var(--a2);color:var(--fg)}.btn.r{background:var(--bad)}.btn.w{width:100%;margin-top:12px}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}.row>div{min-width:0}
+.seg{display:flex;gap:8px}.seg button{flex:1;font:inherit;font-weight:600;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px;cursor:pointer}.seg button.on{border-color:var(--accent);background:var(--a2)}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px;display:inline-block}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}
+.er{color:var(--bad);font-size:13.5px;margin-top:4px}.nt{font-size:13px;color:var(--mut)}.ok{color:var(--accent);font-weight:600}
+.th{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--a2);flex:none}
+.docs{display:flex;gap:8px;flex-wrap:wrap}.docs figure{margin:0;text-align:center;font-size:12px;color:var(--mut)}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line)}.sw i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{left:23px}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.acts>*{flex:1;min-width:110px}
+.ct{max-height:150px;overflow:auto;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ct li{margin:3px 0}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা। বিক্রেতার আবেদন ও আপনার যাচাইয়ের পুরো ধারা এক জায়গায়।</div>
+<h1>বিক্রেতা হওয়ার আবেদন</h1><div class="sub" id="who"></div>
+<div class="role" id="role"></div><div id="main"></div>
+</div>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DOCS=[
+{k:'nid_f',n:'এনআইডি, সামনের দিক',w:'all',on:true},{k:'nid_b',n:'এনআইডি, পেছনের দিক',w:'all',on:true},{k:'photo',n:'নিজের ছবি',w:'all',on:true},
+{k:'acct',n:'নিজের নামের বিকাশ বা ব্যাংক হিসাবের প্রমাণ',w:'all',on:true},
+{k:'trade',n:'ট্রেড লাইসেন্স',w:'biz',on:true},{k:'tin',n:'টিআইএন সনদ',w:'biz',on:true},{k:'vat',n:'ভ্যাট নিবন্ধন',w:'biz',on:true},{k:'shop',n:'দোকান বা গুদামের ছবি',w:'biz',on:true},
+{k:'lic',n:'বিশেষ অনুমতি বা সনদ (হোটেল, খাবার, শিক্ষক)',w:'special',on:false}];
+const S={limit:50000,after:true};
+const CONTRACT=['কমিশনের হার ও ভ্যাট চুক্তি অনুযায়ী','পণ্যের মান ও ফেরতের নিয়ম মানতে হবে','বিক্রির টাকা ৭২ ঘণ্টার পরে সপ্তাহে একবার নিজের নামের হিসাবে, চার্জ কেটে','প্রতি সপ্তাহে ভ্যাট চালান আপলোড, নইলে টাকা আটকে থাকবে','নকল বা নিষিদ্ধ পণ্য বিক্রি করা যাবে না','নিয়ম ভাঙলে পণ্য বন্ধ বা টাকা আটকানো যেতে পারে','৩০ দিনের নোটিশে চুক্তি শেষ করা যাবে','বিক্রেতার তথ্য গোপন থাকবে, ক্লায়েন্টকে দেখানো হবে না'];
+let role='s',A=[],nid=1,form={type:'small',name:'',phone:'',addr:'',files:{},special:false,tick:false,otp:'',sent:false},msg='';
+const need=(t,sp)=>DOCS.filter(d=>d.on&&(d.w==='all'||(d.w==='biz'&&t==='biz')||(d.w==='special'&&sp)));
+function head(){$('who').textContent=role==='s'?'আপনি এখন আবেদনকারী বিক্রেতা':'আপনি এখন অ্যাডমিন';const n=A.filter(a=>a.st==='p').length;
+$('role').innerHTML=`<button class="${role==='s'?'on':''}" data-r="s">আবেদন</button><button class="${role==='a'?'on':''}" data-r="a">অ্যাডমিন${n?`<span class="cnt">${bn(n)}</span>`:''}</button>`;
+document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>{role=b.dataset.r;msg='';draw()})}
+function draw(){head();role==='s'?apply():admin()}
+function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,300/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)}
+function apply(){const L=need(form.type,form.special);
+$('main').innerHTML=`<div class="card"><h2>১. আপনি কে?</h2><div class="seg"><button data-t="small" class="${form.type==='small'?'on':''}">ছোট বা ব্যক্তি বিক্রেতা</button><button data-t="biz" class="${form.type==='biz'?'on':''}">নিবন্ধিত ব্যবসা</button></div>
+<label><input type="checkbox" id="sp" ${form.special?'checked':''}> হোটেল, খাবার, কোর্স বা শিক্ষকতার সেবা দেব</label></div>
+<div class="card"><h2>২. আপনার তথ্য</h2><label>নাম (এনআইডির মতো)</label><input type="text" id="nm" value="${esc(form.name)}"><label>ফোন নম্বর</label><input type="tel" id="ph" value="${esc(form.phone)}" placeholder="০১৭XXXXXXXX"><label>ঠিকানা</label><textarea id="ad">${esc(form.addr)}</textarea></div>
+<div class="card"><h2>৩. কাগজের ছবি</h2>${L.map(d=>`<label>${d.n}</label>${form.files[d.k]?`<div class="row"><img class="th" src="${form.files[d.k]}" alt=""><span class="ok">দেওয়া হয়েছে</span></div>`:''}<input type="file" accept="image/*" data-f="${d.k}">`).join('')}
+${form.type==='small'&&S.after?`<div class="nt" style="margin-top:8px">আপনার মোট বিক্রি ৳ ${bn(S.limit.toLocaleString('en-US'))} পার হলে ট্রেড লাইসেন্স ও টিআইএন চাওয়া হবে।</div>`:''}</div>
+<div class="card"><h2>৪. চুক্তি</h2><ul class="ct">${CONTRACT.map(c=>`<li>${c}</li>`).join('')}</ul><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="tk" ${form.tick?'checked':''}> আমি চুক্তি পড়েছি ও মানছি</label>
+${form.sent?`<label>ওটিপি (নমুনায় ১২৩৪)</label><input type="text" id="otp" inputmode="numeric" value="${esc(form.otp)}">`:`<button class="btn g w" id="send">ওটিপি পাঠান</button>`}
+<div class="er" id="er">${msg}</div><button class="btn w" id="go">আবেদন জমা দিন</button></div>
+<div class="card"><h2>আমার আবেদন</h2>${A.length?A.map(a=>`<div class="row"><div><b>${esc(a.name)}</b><div class="nt">${a.type==='biz'?'নিবন্ধিত ব্যবসা':'ছোট বিক্রেতা'}${a.st==='x'?'<div class="er">ফেরত, কারণ: '+esc(a.why)+'</div>':''}</div></div><span class="pill ${a.st==='p'?'p':a.st==='d'?'d':'x'}">${a.st==='p'?'যাচাই চলছে':a.st==='d'?'অনুমোদিত':'ফেরত'}</span></div>`).join(''):'<div class="nt">এখনো আবেদন করেননি।</div>'}</div>`;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{form.type=b.dataset.t;draw()});
+$('sp').onchange=e=>{form.special=e.target.checked;draw()};
+$('nm').oninput=e=>form.name=e.target.value;$('ph').oninput=e=>form.phone=e.target.value;$('ad').oninput=e=>form.addr=e.target.value;$('tk').onchange=e=>form.tick=e.target.checked;
+document.querySelectorAll('[data-f]').forEach(i=>i.onchange=e=>{const f=e.target.files[0];if(f)shrink(f,u=>{form.files[i.dataset.f]=u;draw()})});
+if(form.sent)$('otp').oninput=e=>form.otp=e.target.value;else $('send').onclick=()=>{if(!/^01\d{9}$/.test(form.phone.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))))return er('সঠিক ফোন নম্বর লিখুন');form.sent=true;draw()};
+$('go').onclick=()=>{const f=form;if(!f.name.trim())return er('নাম লিখুন');if(!f.addr.trim())return er('ঠিকানা লিখুন');const miss=L.filter(d=>!f.files[d.k]);if(miss.length)return er('কাগজ বাকি: '+miss.map(d=>d.n).join(', '));
+ if(!f.tick)return er('চুক্তিতে টিক দিন');if(!f.sent||f.otp!=='1234')return er('ওটিপি সঠিক নয়');
+ A.unshift({id:nid++,type:f.type,name:f.name.trim(),phone:f.phone,addr:f.addr,files:{...f.files},need:L.map(d=>d.n),st:'p',callnote:''});form={type:'small',name:'',phone:'',addr:'',files:{},special:false,tick:false,otp:'',sent:false};msg='';draw()}}
+function er(m){msg=m;$('er').textContent=m}
+function admin(){const P=A.filter(a=>a.st==='p');let h=`<div class="card"><h2>কী কাগজ চাওয়া হবে</h2>`+DOCS.map((d,i)=>`<div class="row"><div>${d.n}<div class="nt">${d.w==='all'?'সবার জন্য':d.w==='biz'?'নিবন্ধিত ব্যবসা':'বিশেষ সেবা'}</div></div><label class="sw"><input type="checkbox" data-d="${i}" ${d.on?'checked':''}><i></i></label></div>`).join('')+
+`<div class="row"><div>ছোট বিক্রেতার বিক্রি সীমা পার হলে বাকি কাগজ চাওয়া<div class="nt">সীমা ৳ ${bn(S.limit.toLocaleString('en-US'))}, নমুনা</div></div><label class="sw"><input type="checkbox" id="af" ${S.after?'checked':''}><i></i></label></div></div>
+<div class="card"><h2>যাচাইয়ের অপেক্ষায় ${P.length?`<span class="cnt">${bn(P.length)}</span>`:''}</h2>`+(P.length?P.map(a=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(a.name)}</b> <span class="nt">${a.type==='biz'?'নিবন্ধিত ব্যবসা':'ছোট বিক্রেতা'}</span><div class="nt">ফোন ${esc(a.phone)}, ${esc(a.addr)}</div><div class="docs" style="margin-top:6px">${Object.entries(a.files).map(([k,u])=>`<figure><img class="th" src="${u}" alt="">${esc(DOCS.find(d=>d.k===k).n.split(',')[0])}</figure>`).join('')}</div>
+<label>ফোনে কথা বলে নোট</label><input type="text" id="cn_${a.id}" placeholder="যেমন কথা বলেছি, ঠিকানা মিলেছে"><div class="er" id="z_${a.id}"></div>
+<div class="acts"><button class="btn" data-ok="${a.id}">অনুমোদন</button><button class="btn r" data-no="${a.id}">ফেরত</button></div></div>`).join(''):'<div class="nt">অপেক্ষায় কিছু নেই</div>')+`</div>
+<div class="card"><h2>অনুমোদিত বিক্রেতা</h2>${A.filter(a=>a.st==='d').map(a=>`<div class="row"><div>${esc(a.name)}<div class="nt">${esc(a.callnote)}</div></div><span class="pill d">চালু</span></div>`).join('')||'<div class="nt">এখনো নেই</div>'}</div>`;
+$('main').innerHTML=h;
+document.querySelectorAll('[data-d]').forEach(i=>i.onchange=()=>{DOCS[+i.dataset.d].on=i.checked});$('af').onchange=e=>S.after=e.target.checked;
+document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id==b.dataset.ok);const n=$('cn_'+a.id).value.trim();if(!n)return $('z_'+a.id).textContent='ফোনে কথা বলার নোট লিখুন';a.callnote=n;a.st='d';draw()});
+document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{const a=A.find(x=>x.id==b.dataset.no);const n=$('cn_'+a.id).value.trim();if(!n)return $('z_'+a.id).textContent='নোট বা কারণ লিখুন';a.why=n;a.st='x';draw()})}
+draw();
+</script>

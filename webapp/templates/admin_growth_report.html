@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}
+{% block title %}গ্রোথ রিপোর্ট — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ৩ ডিসেম্বর: অ্যাডমিনের গ্রোথ রিপোর্ট পাতা — আজ/সপ্তাহ/মাস/বছর ট্যাব (ক্যালেন্ডার-তারিখ ভিত্তিক,
+     রোলিং উইন্ডো না), প্রতিটায় মেম্বার সংখ্যা, অনলাইন+ইন-স্টোর মিলিয়ে মোট বিক্রি (ট্রেন্ডসহ), টপ-সেলিং
+     দোকান/প্রোডাক্ট, কোম্পানির কমিশন ইনকাম। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:10px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">গ্রোথ রিপোর্ট</h1>
+  <div class="scrollx">
+    {% for p, label in [('day','আজ'), ('week','এই সপ্তাহে'), ('month','এই মাসে'), ('year','এই বছরে')] %}
+    <a href="{{ url_for('admin_growth_report', period=p) }}"><span class="chip" style="{{ 'background:var(--accent); color:var(--accent-ink); font-weight:600' if period==p else 'background:var(--surface); border:1px solid var(--line); color:var(--ink)' }}">{{ label }}</span></a>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- মেম্বার -->
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div class="secthead">মেম্বার</div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">মোট মেম্বার</span>
+      <strong style="font-size:17px">{{ total_members }}</strong>
+    </div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">নতুন যোগ দিয়েছে ({{ period_label }})</span>
+      <strong style="font-size:17px; color:var(--green)">+{{ new_members }}</strong>
+    </div>
+  </div>
+
+  <!-- বিক্রি ও কমিশন -->
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div class="secthead">বিক্রি ও কমিশন ({{ period_label }}, অনলাইন + ইন-স্টোর মিলিয়ে)</div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">মোট বিক্রি</span>
+      <span style="display:flex; align-items:center; gap:8px">
+        <strong style="font-size:17px">৳ {{ total_sales }}</strong>
+        {% if trend_pct is not none %}
+        <span class="tag" style="background:{{ 'var(--green-soft)' if trend_pct >= 0 else 'var(--red-soft)' }}; color:{{ 'var(--green)' if trend_pct >= 0 else 'var(--red)' }}">{{ '+' if trend_pct >= 0 else '' }}{{ trend_pct }}%</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="row" style="padding:0">
+      <span style="font-size:13.5px">কোম্পানির কমিশন ইনকাম</span>
+      <strong style="font-size:17px">৳ {{ commission_income }}</strong>
+    </div>
+  </div>
+  {% if trend_pct is not none %}
+  <div class="muted" style="font-size:11px; margin-top:-8px">তুলনা: ঠিক আগের সমান সময়কালের (আগের {{ period_label.replace('এই ','').replace('আজ','দিন') }}) সাথে</div>
+  {% endif %}
+
+  <!-- টপ-সেলিং দোকান -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">টপ-সেলিং দোকান ({{ period_label }})</h2></div>
+    {% for row in top_suppliers %}
+    <div class="row">
+      <span style="font-size:13.5px">{{ loop.index }}. {{ row.name }}</span>
+      <strong style="font-size:13.5px">৳ {{ row.amount }}</strong>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এই সময়ে কোনো বিক্রি হয়নি</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- টপ-সেলিং প্রোডাক্ট -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 10px">
+      <h2 style="font-size:15px">টপ-সেলিং প্রোডাক্ট ({{ period_label }})</h2>
+      <div class="muted" style="font-size:11px; margin-top:4px">এটা শুধু অনলাইন অর্ডারের হিসাব — দোকানে সরাসরি (POS) বিক্রি প্রোডাক্ট ধরে না, শুধু দোকান-ভিত্তিক (উপরের তালিকায় আছে)।</div>
+    </div>
+    {% for row in top_products %}
+    <div class="row">
+      <span style="font-size:13.5px">{{ loop.index }}. {{ row.name }}</span>
+      <strong style="font-size:13.5px">৳ {{ row.amount }}</strong>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এই সময়ে কোনো অনলাইন বিক্রি হয়নি</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

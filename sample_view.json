@@ -1,0 +1,244 @@
+{
+ "id": "নমুনা সদস্য",
+ "status": "green",
+ "active": true,
+ "confirmed": "18.86",
+ "pending_points": "1",
+ "points": {
+  "total": "3.45",
+  "in_tree": 3,
+  "part": "0.45",
+  "to_next": "0.55",
+  "week": "1.45"
+ },
+ "today": "0",
+ "total_income": "33.86",
+ "total_withdrawn": "15",
+ "accounts": [
+  {
+   "account": "বিকাশ ০১৭••••৫৬৭৮",
+   "usable": true,
+   "usable_from": "2026-11-06T12:00:00"
+  },
+  {
+   "account": "ডাচ-বাংলা ব্যাংক ••••৪২১",
+   "usable": false,
+   "usable_from": "2026-11-24T21:00:00"
+  }
+ ],
+ "days_left": 5,
+ "withdrawable": "18.86",
+ "target": {
+  "legs": [
+   2,
+   2,
+   1
+  ],
+  "matched": 1,
+  "need": [
+   0,
+   0,
+   1
+  ]
+ },
+ "levels": [
+  {
+   "level": 1,
+   "have": 3,
+   "total": 3,
+   "pct": 100,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 2,
+   "have": 8,
+   "total": 9,
+   "pct": 88,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 3,
+   "have": 24,
+   "total": 27,
+   "pct": 88,
+   "gift": "30",
+   "done": false
+  },
+  {
+   "level": 4,
+   "have": 63,
+   "total": 81,
+   "pct": 77,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 5,
+   "have": 0,
+   "total": 243,
+   "pct": 0,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 6,
+   "have": 0,
+   "total": 729,
+   "pct": 0,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 7,
+   "have": 0,
+   "total": 2187,
+   "pct": 0,
+   "gift": "3000",
+   "done": false
+  },
+  {
+   "level": 8,
+   "have": 0,
+   "total": 6561,
+   "pct": 0,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 9,
+   "have": 0,
+   "total": 19683,
+   "pct": 0,
+   "gift": null,
+   "done": false
+  },
+  {
+   "level": 10,
+   "have": 0,
+   "total": 59049,
+   "pct": 0,
+   "gift": "30000",
+   "done": false
+  }
+ ],
+ "rank": {
+  "no": 0,
+  "name": null,
+  "next_no": 1,
+  "next_name": "যাত্রা",
+  "have": 0,
+  "need": 4,
+  "pct": 0
+ },
+ "top_matcher": false,
+ "recent": [
+  {
+   "day": "2026-11-22",
+   "kind": "জিপিএসএম",
+   "code": "gpsm",
+   "amount": "0.11",
+   "n": 1
+  },
+  {
+   "day": "2026-11-21",
+   "kind": "স্ট্রেট লাইন",
+   "code": "straight",
+   "amount": "0.15",
+   "n": 5
+  },
+  {
+   "day": "2026-11-21",
+   "kind": "টার্গেট কমিশন",
+   "code": "matching",
+   "amount": "3",
+   "n": 3
+  },
+  {
+   "day": "2026-11-21",
+   "kind": "রেফার টার্গেট কমিশন",
+   "code": "refer_matching",
+   "amount": "0.30",
+   "n": 1
+  },
+  {
+   "day": "2026-11-20",
+   "kind": "স্ট্রেট লাইন",
+   "code": "straight",
+   "amount": "0.12",
+   "n": 4
+  },
+  {
+   "day": "2026-11-20",
+   "kind": "টার্গেট কমিশন",
+   "code": "matching",
+   "amount": "2",
+   "n": 2
+  },
+  {
+   "day": "2026-11-19",
+   "kind": "স্ট্রেট লাইন",
+   "code": "straight",
+   "amount": "0.21",
+   "n": 7
+  },
+  {
+   "day": "2026-11-19",
+   "kind": "টার্গেট কমিশন",
+   "code": "matching",
+   "amount": "3",
+   "n": 3
+  },
+  {
+   "day": "2026-11-18",
+   "kind": "স্ট্রেট লাইন",
+   "code": "straight",
+   "amount": "0.12",
+   "n": 4
+  },
+  {
+   "day": "2026-11-18",
+   "kind": "টার্গেট কমিশন",
+   "code": "matching",
+   "amount": "1",
+   "n": 1
+  },
+  {
+   "day": "2026-11-17",
+   "kind": "রেফার কমিশন",
+   "code": "referral",
+   "amount": "1.00",
+   "n": 1
+  },
+  {
+   "day": "2026-11-17",
+   "kind": "স্ট্রেট লাইন",
+   "code": "straight",
+   "amount": "0.21",
+   "n": 7
+  }
+ ],
+ "withdrawals": [
+  {
+   "id": "W2",
+   "day": "2026-11-23",
+   "amount": "5",
+   "charge": "0",
+   "tds": "0",
+   "net": null,
+   "account": "বিকাশ ০১৭••••৫৬৭৮",
+   "status": "pending"
+  },
+  {
+   "id": "W1",
+   "day": "2026-11-22",
+   "amount": "10",
+   "charge": "0.20",
+   "tds": "0",
+   "net": "9.80",
+   "account": "বিকাশ ০১৭••••৫৬৭৮",
+   "status": "paid"
+  }
+ ]
+}

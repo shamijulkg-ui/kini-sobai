@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}আমার অর্ডার — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:10px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; justify-content:space-between">
+    <h1 style="font-size:19px">{{ sup.name }}</h1>
+    <a href="{{ url_for('supplier_logout') }}" style="font-size:12.5px; color:var(--muted-ink)">লগআউট</a>
+  </div>
+  <span class="muted" style="font-size:11.5px">নতুন বুকিং এখানেই দেখা যাবে — কাস্টমারের নাম/পূর্ণ ঠিকানা এখানে দেখানো হয় না, গোপনীয়তার জন্য</span>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <a href="{{ url_for('supplier_products') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:600">আমার প্রোডাক্ট</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <a href="{{ url_for('supplier_sales_report') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:600">বিক্রি-বিশ্লেষণ</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <a href="{{ url_for('supplier_notifications_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px">
+      নোটিফিকেশন
+      {% if supplier_notif_unread_count %}
+      <span style="min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--red); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">{{ supplier_notif_unread_count }}</span>
+      {% endif %}
+    </span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <a href="{{ url_for('supplier_help_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:600">সাহায্য ও যোগাযোগ</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <a href="{{ url_for('supplier_chats_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:600">কাস্টমারের প্রশ্ন</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  {% if sup.physical %}
+  <a href="{{ url_for('supplier_deliveries_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">রাইডার-ডেলিভারি অর্ডার</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% endif %}
+
+  {% if sup.physical %}
+  <a href="{{ url_for('supplier_pos') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none; background:var(--accent); color:var(--accent-ink)">
+    <span style="font-size:14px; font-weight:700">দোকানে বিক্রি — বিল তৈরি করো</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  <a href="{{ url_for('supplier_margin_proposal') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">মার্জিন প্রস্তাব জমা দাও</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  <a href="{{ url_for('supplier_shop_media_page') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">দোকানের ছবি/ভিডিও</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% if sup.settlement_mode == 'topup' %}
+  <a href="{{ url_for('supplier_topup') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">আমার {{ fee_label }} ব্যালেন্স</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% else %}
+  <a href="{{ url_for('supplier_dues') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">আমার দৈনিক বকেয়া</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% endif %}
+  <a href="{{ url_for('supplier_account_summary') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">আমার হিসাব</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% if cash_shop_enabled %}
+  <a href="{{ url_for('supplier_cash_withdraw') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">মেম্বারের ক্যাশ উইথড্র</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% endif %}
+  {% endif %}
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">বুকিং তালিকা</h2>
+      <span class="muted" style="font-size:11px">{{ rows|length }}টি বাকি</span>
+    </div>
+    {% for r in rows %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <div>
+          <div style="font-size:13.5px; font-weight:600">{{ r.product }} {% if r.qty %}× {{ r.qty }}{% endif %}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">কোড: {{ r.code }} · {{ r.thana }}, {{ r.district }}</div>
+        </div>
+        <span class="tag" style="background:var(--yellow-soft); color:var(--yellow); font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px">{{ r.status_bn }}</span>
+      </div>
+      {% if r.status == 'pending' %}
+      <form method="post" action="{{ url_for('supplier_mark_ready', oid=r.oid) }}">
+        <button class="btn" type="submit" style="width:100%">প্রোডাক্ট রেডি — কুরিয়ারের অপেক্ষায়</button>
+      </form>
+      {% elif r.status == 'ready' %}
+      <form method="post" action="{{ url_for('supplier_mark_picked_up', oid=r.oid) }}">
+        <button class="btn" type="submit" style="width:100%">কুরিয়ার নিয়ে গেছে</button>
+      </form>
+      {% else %}
+      <span class="muted" style="font-size:11.5px; text-align:center">কুরিয়ারের কাছে হস্তান্তর হয়ে গেছে — কাস্টমারের কাছে ডেলিভারির অপেক্ষায়</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখনো কোনো নতুন বুকিং নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+<title>কিনি সবাই সদস্য পাতা</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--fg:#14203a;--mut:#5b6784;--line:#dfe4ef;--accent:#2b5aa3;--accent2:#e8eefb;--ok:#1f9d63;--warn:#e0a100;--bad:#d64545;--track:#e6eaf3;--shadow:0 1px 2px rgba(20,32,58,.06),0 6px 18px rgba(20,32,58,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--fg:#e8edf8;--mut:#9aa7c4;--line:#27324f;--accent:#7ea6ee;--accent2:#1c2a4b;--ok:#3ec98a;--warn:#f0bd2e;--bad:#ff7b7b;--track:#27324f;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--fg:#e8edf8;--mut:#9aa7c4;--line:#27324f;--accent:#7ea6ee;--accent2:#1c2a4b;--ok:#3ec98a;--warn:#f0bd2e;--bad:#ff7b7b;--track:#27324f;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+.wrap{max-width:520px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--accent2);color:var(--mut);font-size:13px;text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
+h1{font-size:20px;margin:0;font-weight:700}
+.sub{color:var(--mut);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:600;font-size:14px;border:2px solid currentColor}
+.chip.g{color:var(--ok)}.chip.y{color:var(--warn)}.chip.r{color:var(--bad)}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:17px;font-weight:700}
+.big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mini{background:var(--accent2);border-radius:12px;padding:10px 12px;min-width:0}
+.mini b{display:block;font-size:19px}.mini span{font-size:13px;color:var(--mut)}
+.bar{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .8s}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.mut{color:var(--mut)}
+.baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.bk{border:2px solid var(--line);border-radius:14px;padding:10px 6px}
+.bk svg{width:64px;height:56px}
+.bk b{display:block}.bk small{color:var(--mut)}
+.bk.full{border-color:var(--ok)}
+.lv{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.lv:last-child{border:0}
+.lv .n{width:30px;height:30px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lv.done .n{background:var(--ok);color:#fff}
+.gift{font-size:12px;border:1.5px dashed var(--warn);color:var(--warn);border-radius:8px;padding:1px 7px;white-space:nowrap}
+.pct{font-size:13px;color:var(--mut);min-width:40px;text-align:right}
+.rank{display:flex;gap:12px;align-items:center}
+.badge{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:24px;flex:none;background:linear-gradient(145deg,#1d2a4d,#2f78b5)}
+.steps{display:flex;gap:4px;margin-top:12px}
+.steps i{flex:1;height:8px;border-radius:99px;background:var(--track)}
+.steps i.on{background:var(--accent)}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dh{margin-top:12px;font-weight:700;font-size:14px;color:var(--accent)}.rec:last-child{border:0}.rec .a{font-weight:600}.neg{color:var(--bad)}
+button{font:inherit;border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:12px}
+button.ghost{background:var(--accent2);color:var(--fg)}
+.mini.bal{background:var(--accent);color:#fff}.mini.bal span{color:#dfe8fb}
+.ov[hidden]{display:none}
+.ov{position:fixed;inset:0;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px max(22px,env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.stp{display:flex;gap:6px;margin:8px 0 14px}.stp i{flex:1;height:5px;border-radius:9px;background:var(--track)}.stp i.on{background:var(--accent)}
+input.f{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.opt{display:flex;gap:10px;align-items:center;padding:12px;border:2px solid var(--line);border-radius:12px;margin-top:8px}
+.opt.sel{border-color:var(--accent);background:var(--accent2)}.opt.off{opacity:.55}
+.st{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px}
+.st.p{background:#fff3cf;color:#8a6200}.st.d{background:#d9f5e6;color:#14764a}.st.x{background:#fde1e1;color:#a42a2a}
+.tag{font-size:12px;color:var(--mut)}
+button[disabled]{background:var(--track);color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+footer{margin-top:18px;font-size:12.5px;color:var(--mut);line-height:1.6}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা তথ্য, আসল কোনো সদস্য বা টাকা নয়</div>
+<header><div><h1>কিনি সবাই</h1><div class="sub" id="who"></div></div><span class="chip" id="st"></span></header>
+
+<section class="card"><h2>আমার হিসাব</h2>
+<div class="grid">
+<div class="mini"><span>আজকের আয়</span><b id="today"></b></div>
+<div class="mini"><span>মোট আয়</span><b id="tot"></b></div>
+<div class="mini"><span>মোট তোলা</span><b id="took"></b></div>
+<div class="mini bal"><span>ব্যালেন্স</span><b id="conf"></b></div>
+<div class="mini" style="grid-column:1/-1"><span>অপেক্ষমাণ কেনা (৭২ ঘণ্টা পর গোনা শুরু)</span><b id="pend"></b></div></div>
+<button id="wbtn"></button><div class="note" id="wnote"></div></section>
+
+<section class="card"><h2>আমার পয়েন্ট</h2>
+<div class="grid"><div class="mini"><span>মোট জমা পয়েন্ট</span><b id="ptot"></b></div><div class="mini"><span>গত ৭ দিনে</span><b id="pweek"></b></div></div>
+<div class="row" style="margin-top:12px"><span id="pnext"></span><span class="pct" id="pnp"></span></div><div class="bar"><i id="pbar"></i></div>
+<div class="note" id="pnote"></div></section>
+
+<section class="card"><h2>এই সপ্তাহের কেনা</h2>
+<div class="row"><span id="wk"></span><span class="mut">সপ্তাহে অন্তত ১ পয়েন্ট</span></div>
+<div class="bar"><i id="wkbar"></i></div></section>
+
+<section class="card"><h2>পরের টার্গেট</h2>
+<div class="sub" style="margin-bottom:10px">তিন কাস্টমারেই অন্তত ১ পয়েন্ট হলে একটা টার্গেট পূরণ</div>
+<div class="baskets" id="bks"></div>
+<div class="note" id="tneed"></div></section>
+
+<section class="card"><h2>লেভেল</h2><div id="lvs"></div>
+<div class="note">বাক্সের উপহারগুলো প্ল্যানের নিয়ম হিসেবে উদাহরণ। নিজের আয় নির্ভর করে কেনাবেচার ওপর, নিশ্চিত নয়।</div></section>
+
+<section class="card"><h2>র‍্যাংক</h2>
+<div class="rank"><div class="badge" id="rb"></div><div><b id="rn"></b><div class="sub" id="rs"></div></div></div>
+<div class="row" style="margin-top:12px"><span id="rp"></span><span class="pct" id="rpp"></span></div>
+<div class="bar"><i id="rbar"></i></div><div class="steps" id="steps"></div></section>
+
+<section class="card"><h2>সাম্প্রতিক হিসাব</h2><div id="rec"></div></section>
+
+<section class="card" id="wsec"><h2>টাকা তোলার রিপোর্ট</h2><div id="wlist"></div></section>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+
+<footer>এখানে দেখানো সংখ্যা আপনার নিজের কেনা আর নিজের লেনদেনের হিসাব। প্ল্যানের উদাহরণ কোনো আয়ের প্রতিশ্রুতি নয়। একজন সদস্যের টার্গেট কমিশন ও রিওয়ার্ড মিলিয়ে দৈনিক আয়ের সর্বোচ্চ সীমা ৳ ৩০,০০০। কমিশন কেনার ৭২ ঘণ্টা পর, ফেরত না এলে গোনা হয়। দৈনিক হিসাব রাত ১২টায় বন্ধ হয়।</footer>
+</div>
+<script>
+const V=/*DATA*/null;
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const tk=x=>'৳ '+bn((+x).toLocaleString('en-US',{maximumFractionDigits:2}));
+const $=id=>document.getElementById(id);
+const ST={green:['g','এই সপ্তাহে সক্রিয়'],yellow:['y','মেয়াদ শেষ হচ্ছে'],red:['r','লক, কিনলে খুলবে'],blocked:['r','ব্লক'],inactive:['y','এখনো কেনেনি'],company:['g','কোম্পানি']};
+const [c,t]=ST[V.status]||ST.inactive;
+$('st').className='chip '+c;$('st').innerHTML='<i class="dot"></i>'+t;
+$('who').textContent=V.id;
+$('today').textContent=tk(V.today);$('tot').textContent=tk(V.total_income);$('took').textContent=tk(V.total_withdrawn);$('conf').textContent=tk(V.confirmed);
+const pt=x=>bn(+(+x).toFixed(2));
+$('pend').textContent=pt(V.pending_points)+' পয়েন্ট';
+const P=V.points;$('ptot').textContent=pt(P.total);$('pweek').textContent=pt(P.week)+' (লাগে ১)';
+$('pnext').textContent=V.active?'পরের পূর্ণ পয়েন্টে '+pt(P.to_next)+' বাকি':'সক্রিয় হতে '+pt(P.to_next)+' পয়েন্ট বাকি';
+$('pnp').textContent=bn(Math.round(+P.part*100))+'%';$('pbar').style.width=Math.round(+P.part*100)+'%';
+$('pnote').textContent='ছোট কেনার পয়েন্ট জমে। পূর্ণ ১ পয়েন্ট হলে তা আপনার টার্গেট ও লেভেলে ঢোকে। সপ্তাহে ১ পয়েন্ট জমলেই সক্রিয় থাকবেন। রেফার কমিশন ভগ্নাংশেও পাওয়া যায়।';
+const ok=V.status==='green'||V.status==='yellow';
+$('wbtn').textContent='টাকা তুলুন';$('wbtn').disabled=!ok||+V.withdrawable<=0;
+$('wnote').textContent=ok?'প্রতিবার তোলায় ওটিপি লাগবে। টাকা শুধু আপনার এনআইডির নামের ব্যাংক বা বিকাশে যাবে।':'আগে ১ পয়েন্ট কিনুন, তাহলে আপনার জমা টাকা সবই তোলার জন্য খুলে যাবে। টাকা আপনার নামেই আছে।';
+const dl=V.days_left==null?0:Math.max(0,V.days_left);
+$('wk').textContent=V.days_left==null?'এখনো কেনেননি':'আর '+bn(dl)+' দিন সবুজ';
+$('wkbar').style.width=Math.round(dl/7*100)+'%';
+const L=['এ','বি','সি'];
+const bsk=(f)=>`<svg viewBox="0 0 64 56"><path d="M8 24h48l-5 26a4 4 0 0 1-4 3H17a4 4 0 0 1-4-3z" fill="${f?'var(--ok)':'var(--track)'}" opacity="${f?.9:1}"/><path d="M20 24c0-12 24-12 24 0" fill="none" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/>${f?'<circle cx="26" cy="18" r="6" fill="#ff9f1c"/><circle cx="38" cy="19" r="6" fill="#e5484d"/>':''}</svg>`;
+$('bks').innerHTML=V.target.legs.map((v,i)=>{const have=v-V.target.matched;const f=have>=1;return `<div class="bk ${f?'full':''}">${bsk(f)}<b>কাস্টমার ${L[i]}</b><small>${f?'পূর্ণ':'খালি'} · জমা ${bn(v)}</small></div>`}).join('');
+const nd=V.target.need;const miss=nd.map((n,i)=>n>0?`কাস্টমার ${L[i]}-তে ${bn(n)} পয়েন্ট`:'').filter(Boolean);
+$('tneed').textContent=miss.length?'পরের টার্গেটে লাগবে: '+miss.join(', ')+'। এ পর্যন্ত পূরণ '+bn(V.target.matched)+'টি।':'তিনটাই পূর্ণ, পরের টার্গেট পূরণ হয়ে যাবে। এ পর্যন্ত '+bn(V.target.matched)+'টি।';
+$('lvs').innerHTML=V.levels.map(l=>`<div class="lv ${l.done?'done':''}"><div class="n">${bn(l.level)}</div><div><div class="bar"><i style="width:${l.pct}%"></i></div></div><div style="display:flex;gap:8px;align-items:center">${l.gift?`<span class="gift">${l.done?'পূর্ণ':'উপহার'}</span>`:''}<span class="pct">${bn(l.pct)}%</span></div></div>`).join('');
+const R=V.rank;
+$('rb').textContent=bn(R.no||R.next_no);
+$('rn').textContent=R.no?`র‍্যাংক ${bn(R.no)}: ${R.name}`:'এখনো র‍্যাংক পাননি';
+$('rs').textContent=`পরের: র‍্যাংক ${bn(R.next_no)} ${R.next_name}`;
+$('rp').textContent=`${bn(R.have)} / ${bn(R.need)} টপ-ম্যাচার`;$('rpp').textContent=bn(R.pct)+'%';
+$('rbar').style.width=R.pct+'%';
+$('steps').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<R.no?'on':''}"></i>`).join('');
+const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const dd=s=>{const p=s.split('-');return bn(+p[2])+' '+MN[+p[1]-1]};
+const days=[...new Set(V.recent.map(r=>r.day))];
+$('rec').innerHTML=days.length?days.map(d=>`<div class="dh">${dd(d)}</div>`+V.recent.filter(r=>r.day===d).map(r=>`<div class="rec"><div>${r.kind}</div><div class="a ${+r.amount<0?'neg':''}">${(+r.amount<0?'− ':'+ ')+tk(Math.abs(r.amount))}</div></div>`).join('')).join(''):'<div class="sub">এখনো কোনো হিসাব নেই</div>';
+const STT={pending:['p','অপেক্ষমাণ'],paid:['d','পাঠানো হয়েছে'],rejected:['x','ফেরত']};
+function drawW(){$('wlist').innerHTML=V.withdrawals.length?V.withdrawals.map(w=>{const s=STT[w.status];return `<div class="rec"><div>${w.account||'—'}<div class="sub">${dd(w.day)}</div>${w.status==='paid'?`<div class="tag">${+w.tds>0?'টিডিএস '+tk(w.tds)+' · ':''}চার্জ ${tk(w.charge)} · হাতে পেলেন ${tk(w.net)}</div>`:''}</div><div style="text-align:right"><div class="a">${tk(w.amount)}</div><span class="st ${s[0]}">${s[1]}</span></div></div>`}).join(''):'<div class="sub">এখনো কোনো আবেদন নেই</div>'}
+drawW();
+function refresh(){$('conf').textContent=tk(V.confirmed);$('took').textContent=tk(V.total_withdrawn);$('tot').textContent=tk(V.total_income);$('wbtn').disabled=!ok||+V.confirmed<=0;drawW()}
+let W={step:1,amt:'',acc:null};
+function sheet(){const st=n=>`<div class="stp">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;let x='';
+ if(W.step===1){x=`<h3>কত টাকা তুলবেন?</h3>${st(1)}<input class="f" id="amt" inputmode="decimal" placeholder="যেমন ৫" value="${W.amt}"><div class="note">আপনার ব্যালেন্স ${tk(V.confirmed)}। ব্যাংক বা বিকাশের চার্জ পাঠানোর সময় কাটা হবে।</div><button id="all" class="ghost">সব টাকা</button><button id="n1">পরের ধাপ</button><div id="er" class="note" style="color:var(--bad)"></div>`}
+ if(W.step===2){x=`<h3>কোন হিসাবে পাঠাব?</h3>${st(2)}${V.accounts.map((a,i)=>`<div class="opt ${W.acc===i?'sel':''} ${a.usable?'':'off'}" data-i="${i}"><div><b>${a.account}</b><div class="tag">${a.usable?'যাচাই হয়েছে, আপনার এনআইডির নাম মিলেছে':'নতুন হিসাব, ২৪ ঘণ্টা পরে খুলবে'}</div></div></div>`).join('')}<button id="n2">পরের ধাপ</button><div id="er" class="note" style="color:var(--bad)"></div>`}
+ if(W.step===3){x=`<h3>ওটিপি দিন</h3>${st(3)}<div class="note">আপনার নিবন্ধিত মোবাইলে ৬ অঙ্কের একটা কোড গেছে। <b>নমুনায় কোড: ১২৩৪৫৬</b></div><input class="f" id="otp" inputmode="numeric" maxlength="6" placeholder="••••••"><button id="n3">টাকা তোলার আবেদন করুন</button><div id="er" class="note" style="color:var(--bad)"></div>`}
+ if(W.step===4){x=`<h3>আবেদন জমা হয়েছে</h3>${st(4)}<div class="note">${tk(W.amt)} আজ রাতের মধ্যে ${V.accounts[W.acc].account} নম্বরে পাঠানো হবে। চার্জ কেটে বাকিটা পাবেন। অবস্থা নিচের রিপোর্টে দেখুন।</div><button id="cl">ঠিক আছে</button>`}
+ $('sheet').innerHTML=x;
+ const er=m=>{$('er').textContent=m};
+ if(W.step===1){$('all').onclick=()=>{$('amt').value=V.confirmed};$('n1').onclick=()=>{const v=parseFloat($('amt').value);if(!(v>0))return er('টাকার অঙ্ক লিখুন');if(v>+V.confirmed)return er('ব্যালেন্সের বেশি তোলা যায় না');W.amt=v;W.step=2;sheet()}}
+ if(W.step===2){document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const i=+o.dataset.i;if(!V.accounts[i].usable)return er('এই হিসাব ২৪ ঘণ্টা পরে ব্যবহার করা যাবে');W.acc=i;sheet()});$('n2').onclick=()=>{if(W.acc==null)return er('একটা হিসাব বেছে নিন');W.step=3;sheet()}}
+ if(W.step===3){$('n3').onclick=()=>{if($('otp').value!=='123456')return er('কোড মেলেনি');V.confirmed=String(+V.confirmed-W.amt);V.total_withdrawn=String(+V.total_withdrawn+W.amt);V.withdrawals.unshift({id:'W',day:'2026-11-24',amount:String(W.amt),charge:'0',net:null,account:V.accounts[W.acc].account,status:'pending'});W.step=4;refresh();sheet()}}
+ if(W.step===4){$('cl').onclick=()=>{$('ov').hidden=true}}}
+$('wbtn').onclick=()=>{W={step:1,amt:'',acc:null};$('ov').hidden=false;sheet()};
+$('ov').onclick=e=>{if(e.target===$('ov'))$('ov').hidden=true};
+</script>

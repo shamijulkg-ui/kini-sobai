@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}দোকানে বিক্রি — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">দোকানে বিক্রি</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% if locked %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13px">
+    নতুন বিক্রি নেওয়া যাচ্ছে না — বকেয়া সীমার বেশি হয়ে গেছে, অথবা আগের দিনের বকেয়ার প্রমাণ সময়মতো জমা হয়নি।
+    <a href="{{ url_for('supplier_dues') }}" style="color:var(--red); font-weight:700">আমার বকেয়া পাতায় যাও ›</a>
+  </div>
+  {% else %}
+  <div class="card" style="padding:12px 16px; font-size:12.5px; color:var(--muted-ink); display:flex; align-items:center; justify-content:space-between">
+    <span>আজকের বকেয়া কমিশন: ৳{{ owed }}</span>
+    <a href="{{ url_for('supplier_dues') }}" style="color:var(--accent); font-size:11.5px; text-decoration:none">আমার বকেয়া ›</a>
+  </div>
+  {% endif %}
+
+  {% if not products %}
+  <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">এখনো কোনো প্রোডাক্ট যোগ করা হয়নি — আগে "আমার প্রোডাক্ট" থেকে প্রোডাক্ট যোগ করো।</div>
+  {% else %}
+  <form method="post" action="{{ url_for('supplier_pos_submit') }}" id="pos-form" style="display:flex; flex-direction:column; gap:14px">
+    <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+      <label style="font-size:12.5px; font-weight:600">কাস্টমারের আইডি</label>
+      <input class="field" name="customer" placeholder="অ্যাক্টিভ মেম্বারের আইডি লিখো" required {{ 'disabled' if locked }}>
+      <span class="muted" style="font-size:11px">দোকানে সরাসরি শুধু অ্যাক্টিভ মেম্বাররাই কিনতে পারবে — কাস্টমার তার প্রোফাইল থেকে নিজের আইডি দেখাবে, সেটাই এখানে লিখো।</span>
+    </div>
+
+    {% if not locked %}
+    <button type="button" id="pos-scan-btn" class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; gap:8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4a1 1 0 0 1 1-1h3M3 17v3a1 1 0 0 0 1 1h3M21 7V4a1 1 0 0 0-1-1h-3M21 17v3a1 1 0 0 1-1 1h-3M7 12h10"/></svg>
+      বারকোড স্ক্যান করো
+    </button>
+    {% endif %}
+
+    <div class="card" style="overflow:hidden">
+      <div style="padding:16px 16px 0"><h2 style="font-size:14px">প্রোডাক্ট বেছে পরিমাণ লিখো</h2></div>
+      {% for p in products %}
+      <div class="row" id="prow_{{ p.id }}" style="align-items:center; justify-content:space-between; gap:10px">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0">
+          {% if p.image %}
+          <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt=""
+               style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex-shrink:0">
+          {% endif %}
+          <div style="min-width:0">
+            <div style="font-size:13px; font-weight:600">{{ p.name }}</div>
+            <div class="muted" style="font-size:11.5px">৳ {{ p.price }}</div>
+          </div>
+        </div>
+        <input type="number" class="field pos-qty" id="qty_{{ p.id }}" style="width:70px; text-align:center" name="qty_{{ p.id }}"
+               data-price="{{ p.price }}" data-name="{{ p.name }}"
+               data-image="{% if p.image %}{{ url_for('static', filename='uploads/products/' + p.image) }}{% endif %}"
+               value="0" min="0" {{ 'disabled' if locked }}>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if sup.commission_mode == 'product' %}
+    <div class="card" id="pos-cart-check" style="padding:16px; display:none; flex-direction:column; gap:10px; border:2px solid var(--accent)">
+      <div style="font-size:12.5px; font-weight:700; color:var(--accent)">কাস্টমারকে স্ক্রিনটা দেখাও — মিলিয়ে নিক</div>
+      <div id="pos-cart-items" style="display:flex; flex-direction:column; gap:10px"></div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="padding:16px; display:flex; align-items:center; justify-content:space-between">
+      <span style="font-size:13.5px; font-weight:600">মোট বিল</span>
+      <span id="pos-total" style="font-size:18px; font-weight:700">৳ 0</span>
+    </div>
+
+    <button class="btn" type="submit" style="padding:13px; font-size:14px" {{ 'disabled' if locked }}>বিল সাবমিট করো</button>
+  </form>
+  {% endif %}
+
+</div>
+
+<!-- ৩ ডিসেম্বর: ক্যামেরা-বারকোড-স্ক্যান মোডাল — কোম্পানির নিজস্ব বারকোড থাকা পণ্যে (চিপস/বিস্কুট ইত্যাদি)
+     স্ক্যান করে সরাসরি তালিকায় প্রোডাক্ট খুঁজে বসিয়ে দেয়; তালিকা থেকে ট্যাপ করার পুরনো পদ্ধতিও অপরিবর্তিত থাকে। -->
+<div id="scan-modal" hidden style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.85); display:none; flex-direction:column">
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:16px max(16px, env(safe-area-inset-left,0px)) 10px max(16px, env(safe-area-inset-right,0px))">
+    <span style="color:#fff; font-size:14px; font-weight:600">বারকোড স্ক্যান করো</span>
+    <button type="button" id="scan-close" style="background:none; border:none; color:#fff; font-size:22px; line-height:1">×</button>
+  </div>
+  <div id="scan-reader" style="flex:1"></div>
+  <div id="scan-status" style="color:#fff; text-align:center; font-size:13px; padding:10px 16px 16px"></div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function(){
+  const btn = document.getElementById('pos-scan-btn');
+  const modal = document.getElementById('scan-modal');
+  const closeBtn = document.getElementById('scan-close');
+  const statusEl = document.getElementById('scan-status');
+  if (!btn) return;
+  let qrScanner = null;
+  function stop(){
+    if (qrScanner) { qrScanner.stop().catch(function(){}).then(function(){ qrScanner.clear(); }); qrScanner = null; }
+    modal.hidden = true;
+    modal.style.display = 'none';
+  }
+  function onDecoded(text){
+    statusEl.textContent = 'খোঁজা হচ্ছে...';
+    fetch('{{ url_for("supplier_pos_scan") }}?barcode=' + encodeURIComponent(text))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (!data.found) {
+          statusEl.textContent = 'এই বারকোডের কোনো প্রোডাক্ট পাওয়া যায়নি — আগে প্রোডাক্টে বারকোড বসাও, অথবা তালিকা থেকে ট্যাপ করে বিক্রি চালিয়ে যাও।';
+          return;
+        }
+        const input = document.getElementById('qty_' + data.pid);
+        if (input) {
+          input.value = (Number(input.value) || 0) + 1;
+          input.dispatchEvent(new Event('input'));
+          const row = document.getElementById('prow_' + data.pid);
+          if (row) { row.scrollIntoView({behavior:'smooth', block:'center'}); row.style.background = 'var(--green-soft)'; setTimeout(function(){ row.style.background = ''; }, 1200); }
+        }
+        stop();
+      })
+      .catch(function(){ statusEl.textContent = 'সমস্যা হয়েছে, আবার চেষ্টা করো।'; });
+  }
+  btn.addEventListener('click', function(){
+    modal.hidden = false;
+    modal.style.display = 'flex';
+    statusEl.textContent = 'বারকোডের দিকে ক্যামেরা ধরো';
+    try {
+      qrScanner = new Html5Qrcode('scan-reader');
+      qrScanner.start({ facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 260, height: 160 } },
+        onDecoded, function(){});
+    } catch (e) {
+      statusEl.textContent = 'ক্যামেরা চালু করা যায়নি — ব্রাউজারকে ক্যামেরার অনুমতি দাও।';
+    }
+  });
+  closeBtn.addEventListener('click', stop);
+})();
+</script>
+
+<script>
+// শুধু চোখে দেখানোর জন্য যোগফল — আসল হিসাব সার্ভারেই হয়
+(function(){
+  const inputs = document.querySelectorAll('.pos-qty');
+  const total = document.getElementById('pos-total');
+  const cartBox = document.getElementById('pos-cart-check');
+  const cartItems = document.getElementById('pos-cart-items');
+  function refresh(){
+    let sum = 0;
+    let anySelected = false;
+    if (cartItems) cartItems.innerHTML = '';
+    inputs.forEach(function(i){
+      const price = Number(i.dataset.price) || 0;
+      const qty = Number(i.value) || 0;
+      sum += price * qty;
+      if (qty > 0) {
+        anySelected = true;
+        if (cartItems) {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; gap:10px';
+          const img = i.dataset.image
+            ? '<img src="' + i.dataset.image + '" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex-shrink:0">'
+            : '<div style="width:48px; height:48px; border-radius:8px; background:var(--line); flex-shrink:0"></div>';
+          row.innerHTML = img + '<div><div style="font-size:13px; font-weight:600">' + i.dataset.name +
+            '</div><div class="muted" style="font-size:11.5px">পরিমাণ: ' + qty + '</div></div>';
+          cartItems.appendChild(row);
+        }
+      }
+    });
+    total.textContent = '৳ ' + sum;
+    if (cartBox) cartBox.style.display = anySelected ? 'flex' : 'none';
+  }
+  inputs.forEach(function(i){ i.addEventListener('input', refresh); });
+  refresh();
+})();
+</script>
+{% endblock %}

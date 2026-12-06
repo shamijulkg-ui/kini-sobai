@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}কয়েন কিভাবে পাবে — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('profile_page') }}" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">কয়েন কিভাবে পাবে</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">১. কেনাকাটায় কয়েন</div>
+    <div class="muted" style="font-size:13px">প্রতিটা কেনাকাটায় স্বয়ংক্রিয়ভাবে কয়েন জমা হয়। এই কয়েন {{ info.purchase_expiry_days }} দিন পর্যন্ত ব্যবহার করা যায়।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">২. রোজ ভিজিট করে কয়েন</div>
+    <div class="muted" style="font-size:13px">অ্যাপে এসে "ভিজিট করে কয়েন নাও" বাটনে চাপলে {{ info.visit_amount }} কয়েন পাবে, দিনে সর্বোচ্চ {{ info.visit_max_per_day }} বার (দিনে মোট সর্বোচ্চ {{ info.daily_cap }} কয়েন)। এই কয়েনের মেয়াদ মাত্র {{ info.visit_expiry_hours }} ঘণ্টা, তাই তাড়াতাড়ি ব্যবহার করে ফেলো।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">৩. বন্ধুকে শেয়ার করে কয়েন</div>
+    <div class="muted" style="font-size:13px">মার্কেটে কোনো প্রোডাক্টে "শেয়ার করো" চাপলে একটা লিংক পাবে। কেউ সেই লিংক দিয়ে প্রথমবার কিনলে, তুমিও কিছু কয়েন পাবে (একবারই, সেই নতুন কাস্টমারের জীবনের প্রথম অর্ডারে)।</div>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:6px">
+    <div style="font-weight:700; font-size:14px">কয়েন কোথায় ব্যবহার করবে</div>
+    <div class="muted" style="font-size:13px">চেকআউটের সময় "কয়েন দিয়ে ছাড় নেবে?" ঘরে কত কয়েন ব্যবহার করবে লিখে দিলেই বিলের উপর ছাড় পাবে। ১০০ কয়েন = ১ টাকা।</div>
+  </div>
+
+</div>
+{% endblock %}

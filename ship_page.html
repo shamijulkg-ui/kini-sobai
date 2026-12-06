@@ -1,0 +1,136 @@
+<title>অর্ডার পাঠানো ও চ্যাট</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--fg:#2a2118;--mut:#7a6c5d;--line:#eadfce;--accent:#d9622b;--a2:#fdeadd;--ok:#2f8f5b;--bad:#d04545;--sh:0 1px 2px rgba(60,40,10,.06),0 6px 16px rgba(60,40,10,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--bad:#ff7b7b;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--bad:#ff7b7b;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+h1{margin:14px 0 2px;font-size:20px}.sub{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:8px;margin:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:3}
+.tabs button{flex:1;font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px;cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+label{display:block;font-weight:600;font-size:14.5px;margin:10px 0 4px}
+input[type=text],input[type=tel],select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+textarea{min-height:64px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.g{background:var(--a2);color:var(--fg)}.btn.w{width:100%;margin-top:12px}.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}.row span:first-child{color:var(--mut)}
+.row b{text-align:right}
+.er{color:var(--bad);font-size:13.5px;margin-top:4px}.nt{font-size:13px;color:var(--mut)}.ok{color:var(--ok);font-weight:600}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px;display:inline-block}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}
+.st{display:flex;flex-direction:column;gap:0;margin:10px 0}.st div{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--mut)}
+.st i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;margin-top:2px}
+.st .on{color:var(--fg)}.st .on i{background:var(--ok);border-color:var(--ok);color:#fff}.st .now i{border-color:var(--accent)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+.ctl{background:var(--a2);border-radius:12px;padding:10px;margin-top:10px}.ctl .nt{margin-bottom:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts>*{flex:1;min-width:130px}
+.qr{display:inline-block;background:#fff;padding:6px;border-radius:8px;line-height:0}
+.lbl{border:2px dashed var(--mut);border-radius:12px;padding:14px;background:#fff;color:#111;text-align:center}
+.lbl .cd{font-size:34px;font-weight:700;letter-spacing:6px;margin:6px 0}
+.chat{display:flex;flex-direction:column;gap:6px;margin:8px 0}.msg{max-width:82%;padding:7px 11px;border-radius:14px;font-size:15px;word-break:break-word}
+.msg.c{align-self:flex-start;background:var(--a2)}.msg.s{align-self:flex-end;background:var(--accent);color:#fff}.msg small{display:block;font-size:11px;opacity:.75}
+.warn{background:#fde1e1;color:#a42a2a;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:8px}
+.sec{background:#e8f4ff;color:#14507a;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:8px}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা পাতা। নাম, ঠিকানা সব বানানো। কিউআর কোড নমুনা, আসলটা সাইটে চালু হলে স্ক্যান হবে।</div>
+<h1>অর্ডার পাঠানো ও চ্যাট</h1><div class="sub">সরবরাহকারী, লেবেল, কুরিয়ার, চ্যাট</div>
+<div class="tabs" id="tabs"></div><div id="main"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST=['নিশ্চিত, প্যাক করুন','প্যাক হয়েছে, কুরিয়ারের অপেক্ষায়','কুরিয়ার নিয়েছে','কুরিয়ারের গুদামে','ডেলিভারি হয়েছে, ৭২ ঘণ্টা চলছে'];
+// শুধু কুরিয়ার পাতায় ব্যবহার হয়। সরবরাহকারীর পাতার কোডে এটা নেই।
+const CUST={1041:{n:'নমুনা ক্রেতা ক',ph:'কোম্পানির ঢাকা নম্বরে কল (আসল নম্বর লুকানো)',ad:'নমুনা ঠিকানা: বাড়ি ১২, রাস্তা ৩, মিরপুর, ঢাকা'},1042:{n:'নমুনা ক্রেতা খ',ph:'কোম্পানির ঢাকা নম্বরে কল (আসল নম্বর লুকানো)',ad:'নমুনা ঠিকানা: বাড়ি ৭, উত্তর খুলশী, চট্টগ্রাম'},1043:{n:'নমুনা ক্রেতা গ',ph:'কোম্পানির ঢাকা নম্বরে কল (আসল নম্বর লুকানো)',ad:'নমুনা ঠিকানা: ২৩ আম্বরখানা, সিলেট'}};
+const AREA={1041:'মিরপুর, ঢাকা',1042:'খুলশী, চট্টগ্রাম',1043:'কোতোয়ালি, সিলেট'};
+const O=[{id:1041,items:[['মিনিকেট চাল ৫ কেজি',2]],code:'48291537',st:0,how:'self'},{id:1042,items:[['সয়াবিন তেল ৫ লিটার',1],['মসুর ডাল ২ কেজি',1]],code:'73026481',st:0,how:'pickup'},{id:1043,items:[['সিলেটের চা পাতা ৫০০ গ্রাম',3]],code:'16503829',st:1,how:'pickup'}];
+let tab='sup',selL=1041,cs='',cmsg='';
+const TABS=[['sup','সরবরাহকারী'],['lab','লেবেল'],['cou','কুরিয়ার'],['cht','চ্যাট']];
+function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="${k}">${n}</button>`).join('');document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()})}
+function draw(){tabs();({sup,lab,cou,cht})[tab]()}
+const pill=o=>`<span class="pill ${o.st>=4?'d':o.st>=1?'p':'x'}">${ST[o.st]}</span>`;
+function sup(){$('main').innerHTML=`<div class="card"><h2>আপনার আজকের অর্ডার</h2><div class="sec">ক্রেতার নাম, ফোন, ঠিকানা আপনি দেখতে পান না। ক্রেতার নিরাপত্তার জন্য এটা কোম্পানির নিয়ম। কুরিয়ার এসব কোম্পানির মাধ্যমে পায়।</div></div>`+
+O.map(o=>`<div class="card"><div class="row" style="border:0"><b>অর্ডার #${bn(o.id)}</b>${pill(o)}</div>${o.items.map(i=>`<div class="row"><span>${i[0]}</span><b>× ${bn(i[1])}</b></div>`).join('')}
+<label>কুরিয়ারে কীভাবে দেবেন</label><select data-h="${o.id}" ${o.st>=2?'disabled':''}><option value="self" ${o.how==='self'?'selected':''}>আমি নিজে কুরিয়ারে জমা দেব</option><option value="pickup" ${o.how==='pickup'?'selected':''}>কুরিয়ার এসে নিয়ে যাক</option></select>
+${o.st===0?`<button class="btn w" data-l="${o.id}">লেবেল দেখুন ও প্যাক করুন</button>`:o.st===1?`<button class="btn g w" data-l="${o.id}">লেবেল আবার দেখুন</button>`:''}</div>`).join('')+
+`<div class="card"><h2>প্যাকেটের নিয়ম</h2><div class="nt">প্যাকেটের ভেতরে বা বাইরে নিজের ফোন নম্বর, ভিজিটিং কার্ড, ফেসবুক পেজ, লিংক বা কোনো সংকেত দেওয়া নিষেধ। ক্রেতা অভিযোগ করলে বা ফেরত পণ্যে ধরা পড়লে প্রথমবার সতর্কতা, তারপর পেমেন্ট আটক, বারবার হলে সরবরাহকারী বন্ধ।</div></div>`;
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{selL=+b.dataset.l;const o=O.find(x=>x.id===selL);if(o.st===0)o.st=1;tab='lab';draw()});
+document.querySelectorAll('[data-h]').forEach(s=>s.onchange=()=>{O.find(x=>x.id===+s.dataset.h).how=s.value})}
+function qrDraw(el,txt){el.innerHTML='';if(window.QRCode){try{new QRCode(el,{text:txt,width:110,height:110});return}catch(e){}}
+ // নমুনা ছবি: আসল কিউআর নয়, শুধু দেখানোর জন্য
+ let h=0;for(const c of txt)h=(h*31+c.charCodeAt(0))>>>0;const n=21,z=5;let s='';
+ const fnd=(x,y)=>[[0,0],[14,0],[0,14]].some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7);
+ const fon=(x,y)=>[[0,0],[14,0],[0,14]].some(([a,b])=>{const u=x-a,v=y-b;return u>=0&&u<7&&v>=0&&v<7&&(u===0||v===0||u===6||v===6||(u>1&&u<5&&v>1&&v<5))});
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){h=(h*1103515245+12345)>>>0;const on=fnd(x,y)?fon(x,y):((h>>>16)&1)===1;if(on)s+=`<rect x="${x*z}" y="${y*z}" width="${z}" height="${z}"/>`}
+ el.innerHTML=`<svg width="110" height="110" viewBox="0 0 ${n*z} ${n*z}" fill="#000">${s}</svg>`}
+function lab(){const o=O.find(x=>x.id===selL);
+$('main').innerHTML=`<div class="card"><h2>লেবেল, অর্ডার #${bn(o.id)}</h2><div class="lbl"><div style="font-weight:700">কিনি সবাই</div><div class="qr" id="qr"></div><div style="font-size:13px">অর্ডার #${bn(o.id)} · প্যাকেট ${bn(o.items.reduce((a,i)=>a+i[1],0))}টি পণ্য</div><div style="font-weight:600;margin-top:4px">${AREA[o.id]}</div><div class="cd" style="font-size:26px;letter-spacing:3px">${bn(o.code)}</div><div style="font-size:12px;color:#555">শুধু থানা আর জেলা। নাম, ফোন, বাড়ির ঠিকানা লেবেলে নেই। লগইন করা রাইডার স্ক্যান করলে দেখবে।</div></div>
+<div class="nt" style="margin-top:8px">এই লেবেল প্যাকেটের গায়ে লাগান। প্রিন্টার না থাকলে ওপরের ৮ অঙ্কের কোডটা প্যাকেটের গায়ে হাতে লিখুন। আসল সাইটে এখানে ছাপার বোতাম আসবে।</div>
+<div class="row"><span>দেওয়ার উপায়</span><b>${o.how==='self'?'আপনি নিজে জমা দেবেন':'কুরিয়ার এসে নেবে'}</b></div><div class="row"><span>অবস্থা</span><b>${ST[o.st]}</b></div></div>
+<div class="card"><h2>অন্য অর্ডারের লেবেল</h2><div class="acts">${O.map(x=>`<button class="btn g" data-o="${x.id}">#${bn(x.id)}</button>`).join('')}</div></div>`;
+qrDraw($('qr'),'KS|'+o.id+'|'+o.code);document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{selL=+b.dataset.o;draw()})}
+let viewer='rd',fails=0,SLOG=[];const VW={rd:'রাইডার রফিক (কুরিয়ারে লগইন করা)',sp:'সরবরাহকারী',un:'অচেনা কেউ (লগইন নেই)'};
+const nowT=()=>new Date().toLocaleTimeString('bn-BD');
+function cou(){const locked=fails>=5;const o=viewer==='rd'&&!locked?O.find(x=>x.code===cs):null;
+$('main').innerHTML=`<div class="card"><h2>লেবেল স্ক্যান</h2><div class="nt">আসল অ্যাপে ক্যামেরা খুলে কিউআর স্ক্যান হবে। নমুনায় কোড লিখুন বা নিচের বোতাম চাপুন। আগে বাছুন কে স্ক্যান করছেন।</div>
+<label>কে স্ক্যান করছেন</label>${Object.entries(VW).map(([k,n])=>`<label style="display:flex;gap:8px;font-weight:500"><input type="radio" name="vw" value="${k}" ${viewer===k?'checked':''}> ${n}</label>`).join('')}
+<label>কোড (৮ অঙ্ক)</label><input type="text" id="cd" inputmode="numeric" value="${cs}" placeholder="যেমন ৪৮২৯১৫৩৭"><button class="btn w" id="go">দেখুন</button><div class="er" id="er">${locked?'বেশি ভুল কোড দেওয়া হয়েছে, এই ডিভাইস আটকে গেছে। অ্যাডমিনকে জানানো হয়েছে।':cmsg}</div>
+<div class="nt" style="margin-top:8px">নমুনা স্ক্যান: ${O.map(x=>`<button class="btn g" style="padding:5px 10px;margin:2px" data-s="${x.code}">#${bn(x.id)}</button>`).join('')}</div></div>`+
+(viewer!=='rd'&&cs&&O.some(x=>x.code===cs)?`<div class="card"><div class="warn"><b>কুরিয়ারের লগইন লাগবে।</b> এই লেবেল থেকে ঠিকানা বা ক্রেতার তথ্য দেখানো যায় না। আপনার চেষ্টা খাতায় লেখা হয়েছে।</div></div>`:'')+
+(o?`<div class="card"><div class="row" style="border:0"><b>অর্ডার #${bn(o.id)}</b>${pill(o)}</div><div class="sec">এই তথ্য শুধু লগইন করা রাইডার দেখে। ডেলিভারি হয়ে গেলে আর দেখা যায় না।</div>
+${o.st>=4?'<div class="warn">ডেলিভারি হয়ে গেছে, তথ্য আর দেখানো যায় না।</div>':`<div class="row"><span>ক্রেতা</span><b>${CUST[o.id].n}</b></div><div class="row"><span>ফোন</span><b>${CUST[o.id].ph}</b></div><div class="row"><span>ঠিকানা</span><b>${CUST[o.id].ad}</b></div><div class="row"><span>পণ্য</span><b>${bn(o.items.reduce((a,i)=>a+i[1],0))}টি</b></div><div class="row"><span>টাকা</span><b>ক্যাশ অন ডেলিভারি</b></div>`}
+${o.st===0?'<div class="warn">সরবরাহকারী এখনও প্যাক করেননি।</div>':o.st===1?'<button class="btn w" data-a="1">পণ্য নিলাম</button>':o.st===2?'<button class="btn w" data-a="1">গুদামে পৌঁছেছে</button>':o.st===3?'<button class="btn w" data-a="1">ডেলিভারি হয়েছে, ক্রেতা নিয়েছেন</button>':'<div class="ok" style="margin-top:8px">ডেলিভারি হয়েছে। ক্রেতার ৭২ ঘণ্টার গণনা শুরু।</div>'}</div>`:'')+
+`<div class="card"><h2>স্ক্যানের খাতা</h2>${SLOG.length?SLOG.slice().reverse().map(l=>`<div class="row"><span>${l.t} · ${l.w}</span><b style="color:${l.ok?'var(--ok)':'var(--bad)'}">${l.r}</b></div>`).join(''):'<div class="nt">এখনও কোনো স্ক্যান নেই। কে, কখন, কোন পার্সেল, সব লেখা থাকবে।</div>'}</div>`;
+document.querySelectorAll('[name=vw]').forEach(r=>r.onchange=()=>{viewer=r.value;cmsg='';cou()});
+const look=v=>{const raw=v.trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));const hit=O.find(x=>x.code===raw);
+ if(!hit){fails++;SLOG.push({t:nowT(),w:VW[viewer].split(' (')[0],r:'ভুল কোড',ok:false});cmsg='এই কোডে কোনো অর্ডার নেই';cs=''}
+ else if(viewer!=='rd'){SLOG.push({t:nowT(),w:VW[viewer].split(' (')[0],r:'অর্ডার #'+bn(hit.id)+': আটকানো হয়েছে',ok:false});cmsg='';cs=raw}
+ else{fails=0;SLOG.push({t:nowT(),w:'রাইডার রফিক',r:'অর্ডার #'+bn(hit.id)+': দেখেছেন',ok:true});cmsg='';cs=raw}cou()};
+$('go').onclick=()=>look($('cd').value);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>look(b.dataset.s));
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{o.st++;SLOG.push({t:nowT(),w:'রাইডার রফিক',r:'অর্ডার #'+bn(o.id)+': '+ST[o.st],ok:true});cou()})}
+// ---- চ্যাট: যোগাযোগের তথ্য ঢেকে দেওয়া (chatfilter.py-র সমান) ----
+const BNS='০১২৩৪৫৬৭৮৯',nf=s=>s.normalize('NFC');
+const W0={'শূন্য':0,'জিরো':0,'এক':1,'দুই':2,'তিন':3,'চার':4,'পাঁচ':5,'পাচ':5,'ছয়':6,'সাত':7,'আট':8,'নয়':9,zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+const WORDS={};Object.keys(W0).forEach(k=>WORDS[nf(k)]=String(W0[k]));
+const APPS=['হোয়াটসঅ্যাপ','হোয়াটস অ্যাপ','whatsapp','ইমো','imo','মেসেঞ্জার','messenger','টেলিগ্রাম','telegram','ফেসবুক পেজ','facebook','ইনবক্স','ফোন করুন','কল দিন','নম্বর দিন','নাম্বার দিন','বিকাশ নম্বর','সরাসরি অর্ডার','বাইরে লেনদেন'].map(nf);
+const RE_EMAIL=/[\p{L}\p{N}_.+-]+\s*(?:@|এট|\[at\]|\(at\))\s*[\p{L}\p{N}_-]+\s*(?:\.|ডট|\[dot\])\s*[\p{L}\p{N}_]+/giu,RE_URL=/(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|net|org|bd|co|me|link)\b/gi,RE_H=/(?<![\p{L}\p{N}_])@[\p{L}\p{N}_]{3,}/gu;
+function mask(text,minD=6){text=nf(text);const t=text.replace(/[০-৯]/g,d=>BNS.indexOf(d)).toLowerCase();let hits=0,sp=[],cur=null;
+ for(const m of t.matchAll(/\d|[\u0980-\u09ff]+|[a-z]+|\S/g)){const w=m[0],s=m.index,e=s+w.length,d=/^\d$/.test(w)?w:WORDS[w];
+  if(d!==undefined){if(!cur)cur=[s,e,0];cur[1]=e;cur[2]+=d.length}else if(cur&&w.length===1&&'-.,()+'.includes(w)){}else if(cur){if(cur[2]>=minD){sp.push([cur[0],cur[1]]);hits++}cur=null}}
+ if(cur&&cur[2]>=minD){sp.push([cur[0],cur[1]]);hits++}
+ for(const rx of [RE_EMAIL,RE_URL,RE_H])for(const m of text.matchAll(rx)){sp.push([m.index,m.index+m[0].length]);hits++}
+ const low=text.toLowerCase();for(const a of APPS){let i=low.indexOf(a);while(i!==-1){sp.push([i,i+a.length]);hits++;i=low.indexOf(a,i+a.length)}}
+ if(!sp.length)return[text,0];sp.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mg=[sp[0].slice()];for(const [s,e] of sp.slice(1)){if(s<=mg[mg.length-1][1])mg[mg.length-1][1]=Math.max(mg[mg.length-1][1],e);else mg.push([s,e])}
+ let out='',last=0;for(const [s,e] of mg){out+=text.slice(last,s)+'••••';last=e}return[out+text.slice(last),hits]}
+const PRICE=['দাম কমিয়ে','দাম কমাব','দাম কমাই','কম দামে দেব','কমে দেব','ডিসকাউন্ট','discount','দরদাম','বাইরে কম','সরাসরি দিলে','কম দামে পাবেন','আলাদা দামে','দামে ছাড়'].map(nf);
+const priceTalk=s=>{const l=nf(s).toLowerCase();return PRICE.some(p=>l.includes(p))};
+window.mask=mask;window.priceTalk=priceTalk;
+let MSG=[{w:'c',t:'শার্টটা কি এল সাইজ আছে?'},{w:'s',t:'জি, এল সাইজ আছে।'}],strikes={c:0,s:0},who='c',alert1='';
+function cht(){const fl=strikes.c>=3||strikes.s>=3;
+$('main').innerHTML=`<div class="card"><h2>চ্যাট, অর্ডার #১০৪১</h2><div class="sec">চ্যাট শুধু পণ্যের বিবরণ নিয়ে। ক্রেতা আগে প্রশ্ন করলে তবেই সরবরাহকারী উত্তর দিতে পারে। দাম কোম্পানি ঠিক করে, দাম নিয়ে দরাদরি নেই। চ্যাট কোম্পানির মাধ্যমে চলে, কেউ কারও নম্বর দেখে না। অ্যাডমিন সন্দেহ হলে চ্যাট দেখতে পারে, এটা শর্তাবলিতে লেখা থাকবে।</div>
+<div class="chat">${MSG.map(m=>`<div class="msg ${m.w}"><small>${m.w==='c'?'ক্রেতা':'সরবরাহকারী'}</small>${esc(m.t)}${m.hit?'<small>যোগাযোগের তথ্য ঢেকে দেওয়া হয়েছে</small>':''}</div>`).join('')}</div>
+${alert1?`<div class="warn">${alert1}</div>`:''}${fl?'<div class="warn"><b>অ্যাডমিনকে জানানো হয়েছে।</b> বারবার যোগাযোগের তথ্য পাঠানোর চেষ্টা ধরা পড়েছে।</div>':''}
+<label>কে লিখছেন (নমুনায় বাছুন)</label><div class="acts"><button class="btn ${who==='c'?'':'g'}" data-w="c">ক্রেতা</button><button class="btn ${who==='s'?'':'g'}" data-w="s">সরবরাহকারী</button></div>
+<label>বার্তা</label><input type="text" id="mt" placeholder="যেমন: আমার নম্বর ০১৭১২৩৪৫৬৭৮ বা বাইরে কম দামে দেব"><button class="btn w" id="sd">পাঠান</button>
+<div class="nt" style="margin-top:6px">ক্রেতা ${bn(strikes.c)}, সরবরাহকারী ${bn(strikes.s)} বার চেষ্টা করেছেন। ৩ বারে অ্যাডমিনের কাছে লাল চিহ্ন যায়।</div></div>`;
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{who=b.dataset.w;alert1='';cht()});
+$('sd').onclick=()=>{const v=$('mt').value.trim();if(!v)return;
+ if(who==='s'&&!MSG.some(m=>m.w==='c')){alert1='ক্রেতা আগে প্রশ্ন না করলে আপনি লিখতে পারবেন না।';return cht()}
+ let [m,h]=mask(v);alert1='';
+ if(who==='s'&&priceTalk(v)){m='••••';h++;alert1='দাম শুধু কোম্পানির সিস্টেমে ঠিক হয়, দাম নিয়ে কথা বলা যায় না।'}
+ else if(who==='c'&&priceTalk(v))alert1='দাম কোম্পানির সিস্টেমে ঠিক করা, সরবরাহকারীর সঙ্গে দরদাম হয় না।';
+ else if(h>0)alert1='যোগাযোগের তথ্য পাঠানো যায় না, ঢেকে দেওয়া হয়েছে। কিছু জানার থাকলে এখানেই লিখুন, কোম্পানি সব দিক দেখে।';
+ if(h>0)strikes[who]++;MSG.push({w:who,t:m,hit:h>0});cht()}}
+draw();
+</script>

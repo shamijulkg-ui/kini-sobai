@@ -1,0 +1,380 @@
+{% extends "admin_base.html" %}
+{% block title %}সাপ্লায়ার ব্যবস্থাপনা — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; justify-content:space-between">
+    <h1 style="font-size:19px">সাপ্লায়ার ব্যবস্থাপনা</h1>
+    <span class="tag" style="background:var(--accent); color:var(--accent-ink)">অ্যাডমিন</span>
+  </div>
+  <div class="scrollx">
+    <span class="chip" style="background:var(--accent); color:var(--accent-ink); font-weight:600">সব ({{ suppliers|length }})</span>
+    <span class="chip" style="background:var(--yellow-soft); color:var(--yellow)">অনুমোদনের অপেক্ষায় ({{ pending|length }})</span>
+    <span class="chip" style="background:var(--green-soft); color:var(--green)">সক্রিয় ({{ approved|length }})</span>
+  </div>
+  <a href="{{ url_for('admin_reviews') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">সব রিভিউ দেখো/মুছো ›</a>
+  <a href="{{ url_for('admin_margin_proposals') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">দোকানদারদের মার্জিন প্রস্তাব দেখো ›</a>
+  <a href="{{ url_for('admin_settlement') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">দৈনিক নগদ হিসাব মেলাও ›</a>
+  <a href="{{ url_for('admin_support') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">সদস্য/দোকানদারের বার্তা দেখো ›</a>
+  <a href="{{ url_for('admin_product_chats') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">কাস্টমার-সাপ্লায়ার চ্যাট দেখো ›</a>
+  <a href="{{ url_for('admin_notify_page') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">নোটিফিকেশন/ঘোষণা পাঠাও ›</a>
+  <a href="{{ url_for('admin_riders_page') }}" class="chip" style="background:var(--surface); border:1px solid var(--line); text-decoration:none; color:var(--ink)">রাইডার ব্যবস্থাপনা ›</a>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- pending applications -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">নতুন আবেদন</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ pending|length }}টি পেন্ডিং</span>
+    </div>
+    {% for s in pending %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; gap:12px">
+        <div class="avatar" style="background:var(--yellow-soft); color:var(--yellow)">{{ s.name[0] }}</div>
+        <div style="flex:1">
+          <div style="font-size:13.5px; font-weight:600">{{ s.name }} ({{ 'ব্যবসা' if s.kind=='business' else 'ব্যক্তি' }})</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ s.id }} · {{ 'সম্মতি দেওয়া আছে' if s.consented else 'সম্মতি এখনো বাকি' }}</div>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin_supplier_approve', sid=s.id) }}">
+        <button class="btn btn-ok" type="submit" style="width:100%">অনুমোদন</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো পেন্ডিং আবেদন নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- নতুন ফিজিক্যাল/ইন-পার্সন দোকান যোগ করো -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">নতুন ফিজিক্যাল দোকান যোগ করো</h2></div>
+    <form method="post" action="{{ url_for('admin_register_physical_shop') }}" class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <input class="field" name="name" placeholder="দোকানের নাম" required>
+      <select class="field" name="kind">
+        <option value="individual">ব্যক্তি/ছোট দোকান (এনআইডি লাগবে)</option>
+        <option value="business">প্রতিষ্ঠান (ট্রেড লাইসেন্স/টিআইএন/ভ্যাট লাগবে)</option>
+      </select>
+      <input class="field" name="nid" placeholder="এনআইডি নম্বর (ব্যক্তি হলে)">
+      <input class="field" name="trade_licence" placeholder="ট্রেড লাইসেন্স (প্রতিষ্ঠান হলে)">
+      <input class="field" name="tin" placeholder="টিআইএন (প্রতিষ্ঠান হলে)">
+      <input class="field" name="vat_reg" placeholder="ভ্যাট নিবন্ধন (প্রতিষ্ঠান হলে)">
+      <input class="field" name="account" placeholder="বিকাশ/ব্যাংক হিসাব নম্বর" required>
+      <input class="field" name="phone" placeholder="দোকানির ফোন নম্বর (কাগজ/এনআইডি দেখে যাচাই করেই বসাও — পরে বদলানো যাবে না)" required>
+      <input class="field" name="division" placeholder="বিভাগ (ভোটার আইডি অনুযায়ী)" required>
+      <input class="field" name="district" placeholder="জেলা" required>
+      <input class="field" name="upazila" placeholder="উপজেলা/এলাকা" required>
+      <input class="field" name="thana" placeholder="থানা" required>
+      <input class="field" name="area" placeholder="মহল্লা/বিস্তারিত ঠিকানা" required>
+      <input class="field" name="map_link" placeholder="গুগল ম্যাপ সম্পূর্ণ লিংক (ছোট করা লিংক চলবে না — @23.78,90.27 এর মতো সংখ্যা থাকতে হবে)" required>
+      <select class="field" name="commission_mode" required>
+        <option value="">কমিশন মোড বেছে নাও</option>
+        <option value="fixed">সহজ — দোকানের নিজস্ব এক % (ফোনে কোড পাঠিয়ে যাচাই করে বসাতে হবে)</option>
+        <option value="product">প্রোডাক্ট-ভিত্তিক — আসল ক্যাটাগরির % হিসেবে কাটবে</option>
+      </select>
+      <button class="btn btn-ok" type="submit">দোকান যোগ করো</button>
+    </form>
+  </div>
+
+  <!-- approved suppliers / physical partners -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">সক্রিয় সাপ্লায়ার/পার্টনার</h2>
+      <a href="{{ url_for('admin_partner_dues') }}" style="color:var(--accent); font-weight:600; font-size:12.5px">পার্টনার বকেয়া দেখো →</a>
+    </div>
+    {% for s in approved %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <div>
+          <div style="font-size:13px; font-weight:600">{{ s.name }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ s.id }}{% if s.id in categories %} · ফিজিক্যাল পার্টনার কমিশন {{ categories[s.id] }}%{% endif %}</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center">
+          {% if s.id in categories %}
+          <span class="tag" style="background:var(--green-soft); color:var(--green)">পার্টনার</span>
+          {% else %}
+          <span class="tag" style="background:var(--bg); color:var(--muted-ink)">মার্কেট</span>
+          {% endif %}
+          {% if s.supplier_type == 'wholesale' %}
+          <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">হোলসেলার</span>
+          {% endif %}
+          {% if s.referred_by %}
+          <span class="tag" style="background:{{ 'var(--green-soft)' if s.referral_active else 'var(--red-soft)' }}; color:{{ 'var(--green)' if s.referral_active else 'var(--red)' }}">
+            {{ 'রেফারেল সক্রিয়' if s.referral_active else 'রেফারেল বন্ধ' }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin_supplier_set_type', sid=s.id) }}">
+        <input type="hidden" name="supplier_type" value="{{ 'retail' if s.supplier_type == 'wholesale' else 'wholesale' }}">
+        <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; width:auto" type="submit">
+          {{ 'রিটেইল করো' if s.supplier_type == 'wholesale' else 'হোলসেলার করো' }}
+        </button>
+      </form>
+      {% if s.referred_by %}
+      <div class="muted" style="font-size:11.5px">
+        রেজিস্টার করিয়েছে: {{ s.referred_by }}{% if s.referral_active and referral_rates.get(s.id) %} · বর্তমান কমিশন প্রতি পয়েন্টে {{ referral_rates[s.id] }} টাকা{% endif %}
+      </div>
+      {% endif %}
+
+      {% if s.physical %}
+      <div id="shop-{{ s.id }}" style="background:var(--bg); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:8px">
+        <div class="muted" style="font-size:11px">ফিজিক্যাল দোকান · {{ 'সহজ (এক %)' if s.commission_mode == 'fixed' else 'প্রোডাক্ট-ভিত্তিক %' }} · ফোন {{ s.phone }}{% if s.area %} · {{ s.area }}{% endif %}</div>
+        <div style="display:flex; align-items:center; gap:10px">
+          <div id="qr-{{ s.id }}" style="background:#fff; padding:6px; border-radius:8px"></div>
+          <div style="font-size:11.5px; color:var(--muted-ink)">দোকানের পেজ: <a href="{{ url_for('physical_shop_page', sid=s.id) }}" style="color:var(--accent)">{{ url_for('physical_shop_page', sid=s.id, _external=True) }}</a><br>এই QR প্রিন্ট করে দোকানে রাখো</div>
+        </div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <script>new QRCode(document.getElementById('qr-{{ s.id }}'), {text: '{{ url_for("physical_shop_page", sid=s.id, _external=True) }}', width: 84, height: 84});</script>
+
+        {% if s.commission_mode == 'fixed' %}
+        <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:8px">
+          <div class="muted" style="font-size:11px">নিজস্ব কমিশন %{% if s.id in categories %}: এখন {{ categories[s.id] }}%{% else %}: এখনো বসানো হয়নি{% endif %}</div>
+          <form method="post" action="{{ url_for('admin_commission_request_otp', sid=s.id) }}">
+            <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; width:auto" type="submit">দোকানির ফোনে কোড পাঠাও</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_commission_set', sid=s.id) }}" style="display:flex; align-items:center; gap:6px">
+            <input class="field" style="width:90px" name="code" placeholder="কোড" maxlength="6">
+            <input class="field pct-input" style="width:70px" name="pct" placeholder="%" data-sid="{{ s.id }}">
+            <button class="btn btn-ok" type="submit" style="width:auto; padding:8px 12px">বসাও</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_supplier_set_referrer', sid=s.id) }}" style="display:flex; align-items:center; gap:8px">
+        <input class="field" style="flex:1" name="mid" placeholder="টিম মেম্বারের আইডি (যে এলাকায় গিয়ে রেজিস্টার করিয়েছে)">
+        <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; width:auto" type="submit">
+          {{ 'বদলাও' if s.referred_by else 'বসাও' }}
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো সক্রিয় সাপ্লায়ার নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- weekly marketplace payout (regular suppliers, not physical partners) -->
+  {% if payables %}
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">সাপ্তাহিক পরিশোধযোগ্য (মার্কেট অর্ডার)</h2></div>
+    {% for p in payables %}
+    <div class="row">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ p.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ p.id }} · আজ পর্যন্ত পরিশোধযোগ্য</div>
+      </div>
+      <form method="post" action="{{ url_for('admin_supplier_mark_paid', sid=p.id) }}" style="display:flex; align-items:center; gap:10px">
+        <strong style="font-size:13.5px">৳ {{ p.amount }}</strong>
+        <input type="hidden" name="amount" value="{{ p.amount }}">
+        <button class="btn btn-ok" type="submit">পরিশোধ</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- নতুন প্রোডাক্ট অনুমোদন -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">নতুন প্রোডাক্ট অনুমোদন</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ pending_products|length }}টি পেন্ডিং</span>
+    </div>
+    <div class="muted" style="font-size:11.5px; padding:4px 16px 0">নতুন প্রোডাক্ট পেন্ডিং অবস্থায় থাকে, অনুমোদনের আগে কেউ কিনতে পারে না।</div>
+    {% for p in pending_products %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:10px">
+      <div style="display:flex; align-items:center; gap:10px">
+        {% if p.image %}
+        <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex-shrink:0">
+        {% else %}
+        <div class="muted" style="font-size:11px">(ছবি নেই)</div>
+        {% endif %}
+        <div style="min-width:0">
+          <div style="font-size:13.5px; font-weight:600">{{ p.name }} — ৳ {{ p.price }}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ p.id }} · {{ p.supplier_name }}</div>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin_product_approve', pid=p.id) }}" style="display:flex; flex-direction:column; gap:8px">
+        <div style="display:flex; align-items:center; gap:8px">
+          <input class="field" style="width:110px" name="price" placeholder="দাম বদলাও (ঐচ্ছিক)">
+          <input class="field" style="flex:1" name="reason" placeholder="মন্তব্য/কারণ (ঐচ্ছিক)">
+        </div>
+        <button class="btn btn-ok" type="submit">অনুমোদন</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো পেন্ডিং প্রোডাক্ট নেই</span></div>
+    {% endfor %}
+    <div class="row" style="justify-content:center">
+      <a href="{{ url_for('admin_products') }}" style="color:var(--accent); font-weight:600; font-size:13px">সব প্রোডাক্টের দাম দেখো/বদলাও →</a>
+    </div>
+  </div>
+
+  {% if pending_reviews %}
+  <!-- পেন্ডিং রিভিউ অনুমোদন (শুধু "রিভিউ অনুমোদন লাগবে" সুইচ চালু থাকলে দেখা যায়) -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">পেন্ডিং রিভিউ অনুমোদন</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ pending_reviews|length }}টি পেন্ডিং</span>
+    </div>
+    {% for r in pending_reviews %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ r.product_name }} — {{ '★' * r.stars }}{{ '☆' * (5 - r.stars) }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ r.mid }} · {{ r.comment }}</div>
+      </div>
+      <div style="display:flex; gap:8px">
+        <form method="post" action="{{ url_for('admin_review_approve', rid=r.id) }}">
+          <button class="btn btn-ok" style="font-size:12px; padding:7px 12px" type="submit">অনুমোদন</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_review_delete', rid=r.id) }}">
+          <button class="btn btn-no" style="font-size:12px; padding:7px 12px" type="submit">মুছো</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- VAT চালান যাচাই -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">VAT চালান যাচাই</h2></div>
+    <div class="muted" style="font-size:11.5px; padding:4px 16px 0">এই সপ্তাহের চালান জমা না দিলে সরবরাহকারীর পুরো পাওনা আটকে থাকে (সেটিংসে "VAT চালান না দিলে পাওনা আটকানো" সুইচ দিয়ে চালু/বন্ধ করা যায়)।</div>
+    {% for c in challan_rows %}
+    <div class="row">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ c.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ c.id }}</div>
+      </div>
+      {% if c.ok %}
+      <span class="tag" style="background:var(--green-soft); color:var(--green)">এই সপ্তাহের চালান জমা হয়েছে</span>
+      {% else %}
+      <form method="post" action="{{ url_for('admin_supplier_challan', sid=c.id) }}" style="display:flex; align-items:center; gap:8px">
+        <span class="tag" style="background:var(--red-soft); color:var(--red)">চালান বাকি — পাওনা আটকে আছে</span>
+        <button class="btn btn-ok" type="submit">জমা হয়েছে মার্ক করো</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো সক্রিয় সাপ্লায়ার নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- কুরিয়ার পার্টনার আবেদন -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">কুরিয়ার পার্টনার আবেদন</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ pending_couriers|length }}টি পেন্ডিং</span>
+    </div>
+    <div class="muted" style="font-size:11.5px; padding:4px 16px 0">কুরিয়ার কোম্পানি (স্টেডফাস্ট/পাঠাও ইত্যাদি) নিজেরাই আবেদন করেছে — এখানে তথ্য যাচাই করে অনুমোদন দাও।</div>
+    {% for c in pending_couriers %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div>
+        <div style="font-size:13.5px; font-weight:600">{{ c.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px; line-height:1.6">
+          {{ c.id }} · ট্রেড লাইসেন্স: {{ c.trade_licence or '—' }}<br>
+          এলাকা: {{ c.areas or '—' }}<br>
+          যোগাযোগ: {{ c.contact or '—' }} · হিসাব: {{ c.account or '—' }}
+          {% if c.rate_note %}<br>রেট নোট: {{ c.rate_note }}{% endif %}
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin_courier_approve', cid=c.id) }}" style="display:flex; align-items:center; gap:8px">
+        <input class="field" style="flex:1" name="reason" placeholder="মন্তব্য (ঐচ্ছিক)">
+        <button class="btn btn-ok" type="submit">অনুমোদন</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো পেন্ডিং আবেদন নেই</span></div>
+    {% endfor %}
+    {% if approved_couriers %}
+    <div style="padding:10px 16px 0"><span class="secthead">অনুমোদিত কুরিয়ার পার্টনার</span></div>
+    {% for c in approved_couriers %}
+    <div class="row">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ c.name }}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ c.id }} · {{ c.areas or '—' }}</div>
+      </div>
+      {% if primary_courier == c.id %}
+      <span class="tag" style="background:var(--green-soft); color:var(--green)">প্রধান কুরিয়ার</span>
+      {% else %}
+      <form method="post" action="{{ url_for('admin_courier_set_primary', cid=c.id) }}">
+        <button class="btn" type="submit" style="background:var(--bg); border:1px solid var(--line)">প্রধান করো</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- প্রোডাক্ট বিজ্ঞাপন (স্পনসরড) -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">প্রোডাক্ট বিজ্ঞাপন (স্পনসরড)</h2></div>
+    <div class="muted" style="font-size:11.5px; padding:4px 16px 0">সাপ্লায়ার ফোনে/সরাসরি বললে এখান থেকে বিজ্ঞাপন তৈরি করো — টাকা পাওয়ার পর "পেমেন্ট যাচাই" চাপলেই এটা মার্কেট পাতার স্পনসরড ব্যানারে দেখাবে।</div>
+    {% for a in ads %}
+    <div class="row">
+      <div style="display:flex; align-items:center; gap:10px">
+        {% if a.images %}
+        <img src="{{ url_for('static', filename='uploads/ads/' + a.images[0]) }}" alt="" style="width:36px; height:36px; object-fit:cover; border-radius:8px; flex-shrink:0">
+        {% endif %}
+        <div>
+          <div style="font-size:13px; font-weight:600">{{ a.product_name }} — {{ a.package }} ছবি, ৳ {{ a.fee }}{% if a.video %} 🎬{% endif %}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:2px">{{ a.supplier_name }}{% if a.expires_at %} · মেয়াদ {{ a.expires_at }} পর্যন্ত{% endif %}</div>
+        </div>
+      </div>
+      {% if a.status == 'pending_payment' %}
+      <form method="post" action="{{ url_for('admin_ad_verify', aid=a.id) }}" style="display:flex; align-items:center; gap:8px">
+        <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ a.status_label }}</span>
+        <button class="btn btn-ok" type="submit">পেমেন্ট যাচাই</button>
+      </form>
+      {% elif a.status == 'active' %}
+      <span class="tag" style="background:var(--green-soft); color:var(--green)">{{ a.status_label }}</span>
+      {% else %}
+      <span class="tag" style="background:var(--bg); color:var(--muted-ink)">{{ a.status_label }}</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো বিজ্ঞাপন নেই</span></div>
+    {% endfor %}
+    <form method="post" action="{{ url_for('admin_ad_create') }}" enctype="multipart/form-data" style="padding:12px 16px 16px; display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); margin-top:4px">
+      <select class="field" name="pid">
+        {% for p in ad_products %}
+        <option value="{{ p.id }}">{{ p.name }} ({{ p.supplier_name }})</option>
+        {% endfor %}
+      </select>
+      <div style="display:flex; gap:8px">
+        <select class="field" name="package" style="flex:1">
+          {% for pkg in ad_packages %}
+          <option value="{{ pkg.size }}">{{ pkg.size }} ছবি{% if pkg.fee is not none %} — ৳ {{ pkg.fee }} / {{ pkg.days }} দিন{% endif %}</option>
+          {% endfor %}
+        </select>
+        <input class="field" style="width:90px" name="fee" placeholder="ফি (৳)">
+      </div>
+      <input class="field" name="note" placeholder="লেনদেনের নোট (যেমন: বিকাশ ট্রানজেকশন নম্বর)">
+      <div>
+        <label class="muted" style="font-size:11.5px; display:block; margin-bottom:5px">বিজ্ঞাপনের ছবি (প্যাকেজ অনুযায়ী ১/৩/৭/১০টা পর্যন্ত, ঐচ্ছিক)</label>
+        <input class="field" type="file" name="photos" accept="image/*" multiple>
+      </div>
+      <div>
+        <label class="muted" style="font-size:11.5px; display:block; margin-bottom:5px">বিজ্ঞাপনের ছোট ভিডিও (ঐচ্ছিক, mp4/webm/mov)</label>
+        <input class="field" type="file" name="video" accept="video/*">
+      </div>
+      <button class="btn btn-ok" type="submit">নতুন বিজ্ঞাপন তৈরি করো</button>
+    </form>
+  </div>
+
+</div>
+<script>
+// মার্জিন-প্রস্তাব পাতা থেকে "দোকানের পাতায় যাও" লিংকে আসলে কমিশন% ফিল্ডে আগে থেকেই হিসাব করা % বসিয়ে দেয়
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var pct = params.get('prefill_pct');
+  var hash = window.location.hash;   // #shop-<sid>
+  if (pct && hash) {
+    var sid = hash.replace('#shop-', '');
+    var inp = document.querySelector('.pct-input[data-sid="' + sid + '"]');
+    if (inp) { inp.value = pct; inp.focus(); }
+  }
+})();
+</script>
+{% endblock %}

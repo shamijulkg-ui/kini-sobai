@@ -1,0 +1,129 @@
+{% extends "admin_base.html" %}
+{% block title %}অ্যাডমিন ড্যাশবোর্ড — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:10px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; justify-content:space-between">
+    <h1 style="font-size:19px">অ্যাডমিন ড্যাশবোর্ড</h1>
+    <span class="tag" style="background:var(--accent); color:var(--accent-ink)">{{ admin_mid }}</span>
+  </div>
+  <div class="muted" style="font-size:12px">{{ today }}</div>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <!-- quick stats -->
+  <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px">
+    <div class="card" style="padding:14px 10px; text-align:center">
+      <div class="muted" style="font-size:11px">আজকের বিক্রি</div>
+      <div style="font-family:'Tiro Bangla',serif; font-size:17px; margin-top:4px">৳ {{ today_sales }}</div>
+    </div>
+    <div class="card" style="padding:14px 10px; text-align:center">
+      <div class="muted" style="font-size:11px">সক্রিয় কাস্টমার</div>
+      <div style="font-family:'Tiro Bangla',serif; font-size:17px; margin-top:4px">{{ active_count }}</div>
+    </div>
+    <div class="card" style="padding:14px 10px; text-align:center">
+      <div class="muted" style="font-size:11px">পেন্ডিং তোলার টাকা</div>
+      <div style="font-family:'Tiro Bangla',serif; font-size:17px; margin-top:4px; color:var(--yellow)">৳ {{ pending_withdraw_amount }}</div>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_growth_report') }}" class="card" style="padding:14px 16px; display:flex; align-items:center; justify-content:space-between; text-decoration:none">
+    <span style="font-size:14px; font-weight:700">গ্রোথ রিপোর্ট</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <!-- withdrawal requests -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">টাকা তোলার অনুরোধ</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ withdrawals|length }}টি পেন্ডিং</span>
+    </div>
+    {% for w in withdrawals[:5] %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div style="display:flex; justify-content:space-between">
+        <div>
+          <div style="font-weight:600; font-size:13px">{{ w.member }}</div>
+          <div class="muted" style="font-size:12px; margin-top:2px">
+            {% if w.get('method') == 'cash_office' %}অফিস ক্যাশ
+            {% elif w.get('method') == 'cash_shop' %}দোকান ক্যাশ ({{ w.shop }})
+            {% else %}{{ w.account or '—' }}{% endif %} · {{ w.day }}
+          </div>
+        </div>
+        <strong style="font-size:15px">৳ {{ w.amount }}</strong>
+      </div>
+      {% if w.get('method') == 'cash_shop' %}
+      <div class="muted" style="font-size:11.5px; text-align:right">এটা দোকানদার নিজেই মেম্বারের কোড মিলিয়ে পরিশোধ করবে — বাটনটা শুধু জরুরি প্রয়োজনে (দোকান না থাকলে) ব্যবহার করো।</div>
+      {% endif %}
+      <div style="display:flex; gap:8px; justify-content:flex-end">
+        <form method="post" action="{{ url_for('admin_withdraw_reject', wid=w.id) }}">
+          <input type="hidden" name="reason" value="অ্যাডমিন বাতিল করেছেন">
+          <button class="btn btn-no" type="submit">বাতিল</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_withdraw_pay', wid=w.id) }}"><button class="btn btn-ok" type="submit">পরিশোধ করো</button></form>
+      </div>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখন কোনো পেন্ডিং আবেদন নেই</span></div>
+    {% endfor %}
+    {% if withdrawals|length > 5 %}
+    <div class="row" style="justify-content:center">
+      <span style="color:var(--accent); font-weight:600; font-size:13px">মোট {{ withdrawals|length }}টি</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- hotel/course booking confirmation -->
+  <a href="{{ url_for('admin_bookings') }}" class="card" style="padding:16px; display:flex; align-items:center; gap:14px; text-decoration:none">
+    <div style="width:46px; height:46px; border-radius:14px; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; flex-shrink:0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:14px; font-weight:700">হোটেল/কোর্স বুকিং</div>
+      <div class="muted" style="font-size:12px; margin-top:2px">নিশ্চিতকরণ ও বাতিল-নিয়ম</div>
+    </div>
+    {% if awaiting_confirm_count %}
+    <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ awaiting_confirm_count }}টি</span>
+    {% endif %}
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+
+  <!-- supplier/partner approval -->
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0; display:flex; align-items:center; justify-content:space-between">
+      <h2 style="font-size:15px">সাপ্লায়ার/পার্টনার অনুমোদনের অপেক্ষায়</h2>
+      <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ pending_suppliers|length }}টি</span>
+    </div>
+    {% for s in pending_suppliers[:3] %}
+    <div class="row">
+      <div>
+        <div style="font-weight:600; font-size:13px">{{ s.name }}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px">{{ s.id }} · {{ 'ব্যবসা' if s.kind=='business' else 'ব্যক্তি' }}</div>
+      </div>
+      <a href="{{ url_for('admin_suppliers') }}" style="color:var(--accent); font-weight:600; font-size:12.5px">দেখো →</a>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">কোনো পেন্ডিং আবেদন নেই</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- fraud alerts -->
+  {% if fraud_alerts %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:8px; background:var(--red-soft); border-color:transparent">
+    {% for a in fraud_alerts[:3] %}
+    <div style="display:flex; align-items:center; gap:12px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="flex-shrink:0"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      <div style="font-size:13px; color:var(--red)">
+        {% if a.type == 'same_account_multi_din' %}রেড অ্যালার্ট: {{ a.account }} হিসাবটা ভিন্ন ভিন্ন মানুষ (DIN) ব্যবহার করছে — পর্যালোচনা দরকার।
+        {% elif a.type == 'repeated_buy_return' %}রেড অ্যালার্ট: {{ a.member }} গত {{ a.window_days }} দিনে {{ a.count }} বার কিনে-ফেরত করেছে।
+        {% elif a.type == 'high_supplier_reject_rate' %}রেড অ্যালার্ট: সাপ্লায়ার {{ a.supplier }}-এর ফেরত/ক্লেইম প্রত্যাখ্যানের হার বেশি ({{ a.rejected }}/{{ a.total }})।
+        {% elif a.type == 'high_negative_review_rate' %}রেড অ্যালার্ট: সাপ্লায়ার {{ a.supplier }}-এর প্রোডাক্টে নেগেটিভ রিভিউর হার বেশি ({{ a.negative }}/{{ a.total }})।
+        {% else %}রেড অ্যালার্ট: {{ a }}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

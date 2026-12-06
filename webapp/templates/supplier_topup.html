@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}আমার {{ fee_label }} ব্যালেন্স — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">আমার {{ fee_label }} ব্যালেন্স</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:6px; background:linear-gradient(160deg, var(--accent), #1C3254); border-color:transparent; color:#fff">
+    <div style="font-size:12px; opacity:.85">বর্তমান ব্যালেন্স</div>
+    <div style="font-family:'Tiro Bangla',serif; font-size:28px">৳{{ balance }}</div>
+  </div>
+
+  <div class="card" style="padding:14px 16px; font-size:12.5px; color:var(--muted-ink)">
+    প্রতি বিক্রিতে আমাদের {{ fee_label }}+ভ্যাটের টাকা এই ব্যালেন্স থেকেই কেটে যায় — কাস্টমারের দেওয়া নগদ টাকা তোমার কাছেই থাকে। নিচে প্রতিটা বিক্রির জন্য কত % আর কত টাকা কাটা হয়েছে তা দেখা যাবে। ব্যালেন্স কমে এলে নতুন করে রিচার্জ করো।
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:16px 16px 0"><h2 style="font-size:15px">লেনদেনের তালিকা</h2></div>
+    {% for e in entries %}
+    <div class="row" style="align-items:center">
+      <div>
+        <div style="font-size:13px; font-weight:600">{{ e.kind_bn }}{% if e.category %} — {{ e.category }}{% endif %}</div>
+        <div class="muted" style="font-size:11.5px; margin-top:2px">{{ e.at.strftime('%d %B %Y, %I:%M %p') }}</div>
+        {% if e.pct is not none %}
+        <div class="muted" style="font-size:11px; margin-top:2px">কমিশন {{ e.pct }}%{% if e.vat %} + ভ্যাট{% endif %}</div>
+        {% endif %}
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13.5px; font-weight:700; color:{{ 'var(--green)' if e.is_credit else 'var(--red)' }}">{{ '+' if e.is_credit else '-' }}৳{{ e.amount_taka }}</div>
+        <div class="muted" style="font-size:11px; margin-top:2px">ব্যালেন্স ৳{{ e.balance_after }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখনো কোনো লেনদেন হয়নি</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

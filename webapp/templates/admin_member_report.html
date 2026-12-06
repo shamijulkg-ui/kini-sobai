@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মেম্বার রিপোর্ট — {{ d.id }}</title>
+<style>
+  body { font-family: 'Noto Sans Bengali', Arial, sans-serif; background:#f3f4f6; margin:0; padding:24px; color:#1a1a1a }
+  .sheet { max-width:480px; margin:0 auto; background:#fff; border-radius:14px; padding:26px; box-shadow:0 1px 4px rgba(0,0,0,.08) }
+  h1 { font-size:17px; margin:0 0 4px }
+  .muted { color:#6b7280; font-size:12px }
+  .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee; font-size:13.5px }
+  .row:last-child { border-bottom:none }
+  .label { color:#6b7280 }
+  .value { font-weight:600 }
+  .big { font-size:24px; font-weight:700; text-align:center; padding:16px 0 4px }
+  .tag { display:inline-block; font-size:10.5px; background:#fee2e2; color:#b91c1c; padding:3px 9px; border-radius:999px; margin-bottom:10px }
+  .btns { display:flex; gap:10px; margin-top:18px }
+  button { flex:1; padding:11px; border-radius:10px; border:none; font-size:13.5px; font-weight:600; cursor:pointer }
+  .btn-copy { background:#eef2ff; color:#3730a3 }
+  .btn-print { background:#1C3254; color:#fff }
+  @media print { body { background:#fff; padding:0 } .sheet { box-shadow:none; max-width:none } .btns { display:none } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <span class="tag">শুধু অ্যাডমিনের জন্য</span>
+    <h1>{{ d.name }} ({{ d.id }})</h1>
+    <div class="muted">ফোন {{ d.phone }} · র‍্যাংক {{ d.rank_name }}</div>
+
+    <div class="big" id="pts">{{ d.lifetime_points }} পয়েন্ট</div>
+    <div class="muted" style="text-align:center; margin-bottom:10px">সারাজীবনে মোট কেনাকাটা পয়েন্ট</div>
+
+    <div class="row"><span class="label">তৈরি হয়েছে</span><span class="value">{{ d.generated_at }}</span></div>
+    <div class="row"><span class="label">তৈরি করেছেন</span><span class="value">{{ d.generated_by }}</span></div>
+
+    <div class="btns">
+      <button class="btn-copy" onclick="copyReport()">কপি করো</button>
+      <button class="btn-print" onclick="window.print()">প্রিন্ট করো</button>
+    </div>
+  </div>
+<script>
+function copyReport(){
+  var text = "মেম্বার: {{ d.name }} ({{ d.id }})\nফোন: {{ d.phone }}\nর‍্যাংক: {{ d.rank_name }}\nসারাজীবনে মোট কেনাকাটা পয়েন্ট: {{ d.lifetime_points }}\nতৈরি হয়েছে: {{ d.generated_at }} ({{ d.generated_by }})";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ alert('কপি হয়েছে।'); }, function(){ fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('কপি হয়েছে।'); } catch(e) { alert('কপি করা যায়নি, হাতে সিলেক্ট করে কপি করো।'); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

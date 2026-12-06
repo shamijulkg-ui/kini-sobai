@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}অ্যাডমিন — কিনি সবাই{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F3F4F7; --surface:#FFFFFF; --ink:#1D2230; --muted:#5C647833;
+    --muted-ink:#5C6478; --accent:#2F4B7C; --accent-ink:#FFFFFF;
+    --green:#2F6B4F; --green-soft:#E6F0EA;
+    --yellow:#B07C19; --yellow-soft:#FBF1DC;
+    --red:#B13B27; --red-soft:#FBEAE6;
+    --line:#E2E5EC;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14161C; --surface:#1E2129; --ink:#ECEEF3; --muted-ink:#A4ABBC;
+      --accent:#6E93D6; --accent-ink:#0F131A;
+      --green:#6FBE95; --green-soft:#22312A;
+      --yellow:#E3B45C; --yellow-soft:#332A17;
+      --red:#E3796A; --red-soft:#352019;
+      --line:#2B2F3A;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14161C; --surface:#1E2129; --ink:#ECEEF3; --muted-ink:#A4ABBC;
+    --accent:#6E93D6; --accent-ink:#0F131A;
+    --green:#6FBE95; --green-soft:#22312A;
+    --yellow:#E3B45C; --yellow-soft:#332A17;
+    --red:#E3796A; --red-soft:#352019;
+    --line:#2B2F3A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:"Noto Sans Bengali","Hind Siliguri", system-ui, sans-serif; background:var(--bg); color:var(--ink)}
+  h1,h2,h3{font-family:"Tiro Bangla","Hind Siliguri",serif; margin:0; text-wrap:balance}
+  a{color:inherit; text-decoration:none}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:18px}
+  .muted{color:var(--muted-ink)}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px}
+  .row + .row{border-top:1px solid var(--line)}
+  .tag{font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap}
+  .chip{flex-shrink:0; padding:8px 15px; border-radius:999px; font-size:12.5px; white-space:nowrap; border:none; cursor:pointer; font-family:inherit}
+  .scrollx{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
+  .scrollx::-webkit-scrollbar{display:none}
+  .btn{padding:8px 14px; border-radius:10px; border:none; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit}
+  .btn-ok{background:var(--green-soft); color:var(--green)}
+  .btn-no{background:var(--red-soft); color:var(--red)}
+  .avatar{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Tiro Bangla',serif; font-size:15px; flex-shrink:0}
+  .field{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); font-size:13px; color:var(--ink); font-family:inherit}
+  .secthead{font-size:12px; color:var(--muted-ink); letter-spacing:.04em; padding:0 4px}
+  .sw{width:40px; height:23px; border-radius:999px; position:relative; flex-shrink:0}
+  .sw::after{content:""; position:absolute; top:3px; width:17px; height:17px; border-radius:50%; background:#fff}
+  .sw-on{background:var(--green)}
+  .sw-on::after{right:3px}
+  .sw-off{background:var(--line)}
+  .sw-off::after{left:3px}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<div style="width:100%; min-height:100vh; display:flex; flex-direction:column; background:var(--bg)">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div style="position:sticky; top:0; z-index:6; display:flex; flex-direction:column; gap:8px; padding:10px max(16px, env(safe-area-inset-left,0px)) 0 max(16px, env(safe-area-inset-right,0px))">
+      {% for category, msg in messages %}
+      <div class="card" style="padding:12px 14px; font-size:13px; border-color:transparent; background:{{ 'var(--red-soft)' if category=='error' else 'var(--green-soft)' }}; color:{{ 'var(--red)' if category=='error' else 'var(--green)' }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <div style="position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; justify-content:space-around; align-items:center; padding:10px max(8px, env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(8px, env(safe-area-inset-right,0px)); background:var(--surface); border-top:1px solid var(--line)">
+    <a href="{{ url_for('admin_dashboard') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='dashboard' else 'var(--muted-ink)' }}; font-size:11px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      ড্যাশবোর্ড
+    </a>
+    <a href="{{ url_for('admin_members') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='members' else 'var(--muted-ink)' }}; font-size:11px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M15 15.5c2.8.3 4.5 2 4.5 4.5"/></svg>
+      মেম্বার
+    </a>
+    <a href="{{ url_for('admin_suppliers') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='suppliers' else 'var(--muted-ink)' }}; font-size:11px; position:relative">
+      <span style="position:relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M4 9h16v10H4z"/><path d="M9 13a3 3 0 0 0 6 0"/></svg>
+        {% if admin_support_pending_count %}
+        <span style="position:absolute; top:-4px; right:-8px; min-width:15px; height:15px; padding:0 3px; border-radius:999px; background:var(--red); color:#fff; font-size:9.5px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">{{ admin_support_pending_count }}</span>
+        {% endif %}
+      </span>
+      সাপ্লায়ার
+    </a>
+    <a href="{{ url_for('admin_settings') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='settings' else 'var(--muted-ink)' }}; font-size:11px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04Z"/></svg>
+      সেটিংস
+    </a>
+    <a href="{{ url_for('admin_tree') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='tree' else 'var(--muted-ink)' }}; font-size:11px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="12" cy="21" r="2"/><path d="M12 6v6M12 12 6 13M12 12l6 1M8 16l3 3M16 16l-3 3"/></svg>
+      ট্রি
+    </a>
+    <a href="{{ url_for('admin_dispatch') }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; color:{{ 'var(--accent)' if active=='dispatch' else 'var(--muted-ink)' }}; font-size:11px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="7" width="15" height="10" rx="1.5"/><path d="M16 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="18.5" cy="19" r="1.8"/></svg>
+      ডেলিভারি
+    </a>
+  </div>
+</div>
+</body>
+</html>

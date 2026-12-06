@@ -1,0 +1,95 @@
+<title>কিনি সবাই বাজার</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--fg:#2a2118;--mut:#7a6c5d;--line:#eadfce;--accent:#d9622b;--a2:#fdeadd;--ok:#2f8f5b;--sh:0 1px 2px rgba(60,40,10,.06),0 6px 16px rgba(60,40,10,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1511;--card:#251e18;--fg:#f4ece2;--mut:#b5a594;--line:#3a2f26;--accent:#f08a55;--a2:#3a2619;--ok:#52c283;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 90px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+header{padding:14px 0 4px}h1{margin:0;font-size:22px}h1 b{color:var(--accent)}.sub{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+.chips button{flex:none;font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 16px;cursor:pointer}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;min-width:0;text-align:left;font:inherit;color:inherit;padding:0}
+.pic{height:96px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nm{font-weight:600;line-height:1.3}.sl{font-size:12.5px;color:var(--mut)}
+.pr{margin-top:auto;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.pr b{font-size:17px}
+.rt{font-size:12px;margin-top:4px;color:var(--mut)}.rt.n{color:#b3261e;font-weight:600}
+.pt{font-size:12px;font-weight:600;background:var(--a2);color:var(--accent);border-radius:8px;padding:1px 8px}
+.tag{font-size:11.5px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.sh .pic{height:130px;border-radius:14px;font-size:64px}
+.sh h2{margin:10px 0 2px;font-size:20px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.row span:first-child{color:var(--mut)}
+.q{display:flex;align-items:center;gap:10px;margin:10px 0}
+.q button{font:inherit;font-size:20px;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.q input{width:56px;text-align:center;font:inherit;padding:7px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#fff;width:100%;cursor:pointer;margin-top:8px}
+.btn.g{background:var(--a2);color:var(--fg)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));z-index:10}
+.bar[hidden]{display:none}
+.bar div{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar .btn{width:auto;margin:0;padding:10px 18px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.ok{color:var(--ok);font-weight:600}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা পাতা। পণ্য, দাম ও পয়েন্ট উদাহরণ মাত্র।</div>
+<header><h1><b>কিনি</b> সবাই</h1><div class="sub">পণ্য, হোটেল, কোর্স, সব এক জায়গায়</div></header>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</div>
+<div class="bar" id="bar" hidden><div><span id="bt"></span><button class="btn" id="bgo">কার্ট দেখুন</button></div></div>
+<div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
+<script>
+const T={all:'সব',product:'পণ্য',hotel:'হোটেল',course:'কোর্স',cart:'কার্ট দেখুন',add:'কার্টে রাখুন',book:'বুকিং কার্টে রাখুন',enrol:'ভর্তি কার্টে রাখুন',close:'বন্ধ করুন',pt:'পয়েন্ট',seller:'বিক্রেতা'};
+const ITEMS=[
+{id:1,t:'product',n:'মিনিকেট চাল ৫ কেজি',e:'🍚',c:'#f6e7c8',p:450,k:'super',s:'কিনি সবাই সুপার শপ',x:[['ওজন','৫ কেজি'],['ডেলিভারি','২ দিনে']]},
+{id:2,t:'product',n:'সয়াবিন তেল ৫ লিটার',e:'🛢️',c:'#fbe9a8',p:850,k:'super',s:'কিনি সবাই সুপার শপ',x:[['পরিমাণ','৫ লিটার'],['ডেলিভারি','২ দিনে']]},
+{id:3,t:'product',n:'ডিটারজেন্ট সাবান ৬টি',e:'🧼',c:'#d6ecf7',p:180,k:'super',s:'কিনি সবাই সুপার শপ',x:[['সংখ্যা','৬টি'],['ডেলিভারি','২ দিনে']]},
+{id:4,t:'product',n:'ছেলেদের কটন শার্ট',e:'👔',c:'#dfe6f8',p:1200,k:'cloth',s:'আরিফ ফ্যাশন',x:[['সাইজ','M, L, XL'],['ফেরত','৭২ ঘণ্টা']]},
+{id:5,t:'product',n:'মসুর ডাল ২ কেজি',e:'🫘',c:'#f9d9bd',p:260,k:'super',s:'কিনি সবাই সুপার শপ',x:[['ওজন','২ কেজি'],['ডেলিভারি','২ দিনে']]},
+{id:6,t:'product',n:'সিলেটের চা পাতা ৫০০ গ্রাম',e:'🍵',c:'#d9efd2',p:320,k:'super',s:'সিলেট টি হাউস',x:[['ওজন','৫০০ গ্রাম'],['ডেলিভারি','৩ দিনে']]},
+{id:7,t:'product',n:'মেয়েদের শাড়ি',e:'🥻',c:'#f6d6e6',p:2500,k:'cloth',s:'রূপসী বস্ত্রালয়',x:[['ধরন','সুতি'],['ফেরত','৭২ ঘণ্টা']]},
+{id:8,t:'hotel',n:'সী ভিউ হোটেল, কক্সবাজার',e:'🏨',c:'#d6e9f7',p:3500,k:'hotel',s:'সী ভিউ হোটেল',u:'রাত',x:[['ঘর','ডাবল বেড, এসি'],['চেক ইন','দুপুর ২টা'],['বাতিল','২৪ ঘণ্টা আগে বিনা খরচে']]},
+{id:9,t:'hotel',n:'গ্রিন লেক রিসোর্ট, সিলেট',e:'🌴',c:'#d6f0e0',p:4200,k:'hotel',s:'গ্রিন লেক রিসোর্ট',u:'রাত',x:[['ঘর','ফ্যামিলি স্যুট'],['চেক ইন','দুপুর ২টা'],['বাতিল','২৪ ঘণ্টা আগে বিনা খরচে']]},
+{id:10,t:'course',n:'স্পোকেন ইংলিশ, ৩ মাস',e:'🗣️',c:'#efe0f8',p:3000,k:'course',s:'শিক্ষক রুমানা আক্তার',u:'কোর্স',x:[['সময়','৩ মাস, সপ্তাহে ৩ দিন'],['ধরন','অনলাইন ক্লাস'],['শুরু','প্রতি মাসের ১ তারিখ']]},
+{id:11,t:'course',n:'ফ্রিল্যান্সিং শুরু থেকে',e:'💻',c:'#dcecf9',p:5000,k:'course',s:'টেক স্কিল একাডেমি',u:'কোর্স',x:[['সময়','২ মাস'],['ধরন','লাইভ ও রেকর্ডেড'],['সনদ','আছে']]},
+{id:12,t:'course',n:'স্কুলের গণিত, ক্লাস ৯',e:'📐',c:'#fbe5d0',p:1500,k:'course',s:'শিক্ষক কামাল স্যার',u:'মাস',x:[['সময়','প্রতি মাস'],['ধরন','অনলাইন ক্লাস']]}];
+// অ্যাডমিন সেটিংয়ের নমুনা হার (%) ও ন্যূনতম কমিশন। পয়েন্ট নিজে হিসাব হয়, কেউ হাতে বসায় না।
+const NR={super:true,cloth:false}; // ক্যাটাগরির ফেরতের ধরন: true = ফেরত নেই
+const rule=i=>i.t!=='product'?null:(NR[i.k]?'none':'window');
+const rtag=i=>{const r=rule(i);return r==='none'?'<div class="rt n">ফেরত নেই, রাইডারের সামনে দেখে নিন</div>':r==='window'?'<div class="rt">৭২ ঘণ্টায় ফেরত আছে</div>':''};
+const RATE={super:10,cloth:15,hotel:8,course:20},MIN_COMM=1;
+const ptOf=i=>Math.floor(Math.max(i.p*RATE[i.k]/100,MIN_COMM)/30*10000+1e-9)/10000;
+const pf=n=>bn((Math.floor(n*100+1e-9)/100).toString());
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fx=n=>bn((+n).toLocaleString('en-US'));
+const $=id=>document.getElementById(id);
+let f='all',cart={};
+function chips(){$('chips').innerHTML=['all','product','hotel','course'].map(k=>`<button class="${f===k?'on':''}" data-k="${k}">${T[k]}</button>`).join('');
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{f=b.dataset.k;draw()})}
+function draw(){chips();$('grid').innerHTML=ITEMS.filter(i=>f==='all'||i.t===f).map(i=>`<button class="it" data-i="${i.id}"><div class="pic" style="background:${i.c}">${i.e}</div><div class="bd"><div class="nm">${i.n}</div><div class="sl">${i.s}</div><div class="pr"><b>৳ ${fx(i.p)}${i.u?`<span class="tag"> / ${i.u}</span>`:''}</b><span class="pt">${pf(ptOf(i))} ${T.pt}</span></div>${rtag(i)}</div></button>`).join('');
+document.querySelectorAll('.it').forEach(b=>b.onclick=()=>open(+b.dataset.i));bar()}
+function bar(){const n=Object.values(cart).reduce((a,c)=>a+c.q,0);const tot=Object.values(cart).reduce((a,c)=>a+c.q*c.i.p,0);const pts=Object.values(cart).reduce((a,c)=>a+c.q*ptOf(c.i),0);
+$('bar').hidden=!n;$('bt').innerHTML=`<b>${bn(n)}টি আইটেম, ৳ ${fx(tot)}</b><div class="note">মোট ${pf(pts)} ${T.pt}</div>`;
+$('bgo').onclick=()=>{$('sh').innerHTML=`<h2>আপনার কার্ট</h2>`+Object.values(cart).map(c=>`<div class="row"><span>${c.i.n} × ${bn(c.q)}</span><b>৳ ${fx(c.q*c.i.p)}</b></div>`).join('')+`<div class="row"><span>মোট</span><b>৳ ${fx(tot)}</b></div><div class="row"><span>পয়েন্ট</span><b>${pf(pts)}</b></div>${Object.values(cart).some(c=>rule(c.i)==='none')?'<div class="note" style="color:#b3261e">কার্টে "ফেরত নেই" পণ্য আছে। রাইডারের সামনে দেখে নিন।</div>':''}<div class="note">পরের ধাপে এখানে ঠিকানা, পেমেন্ট ও অর্ডার নিশ্চিত করা আসবে। কেনার ৭২ ঘণ্টা পরে পয়েন্ট নিশ্চিত হয়।</div><button class="btn g" id="cl">${T.close}</button>`;$('ov').hidden=false;$('cl').onclick=()=>$('ov').hidden=true}}
+function open(id){const i=ITEMS.find(x=>x.id===id);let q=1;const unit=i.t==='hotel'?'রাত':i.t==='course'?'জন':'টি';
+const lab=i.t==='hotel'?T.book:i.t==='course'?T.enrol:T.add;
+const render=()=>{$('sh').innerHTML=`<div class="pic" style="background:${i.c}">${i.e}</div><h2>${i.n}</h2><div class="sl">${T.seller}: ${i.s}</div>
+<div style="margin:8px 0"><b style="font-size:22px">৳ ${fx(i.p)}</b>${i.u?`<span class="tag"> / ${i.u}</span>`:''} <span class="pt">${pf(ptOf(i))} ${T.pt}</span></div>`+i.x.map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')+
+`<div class="q"><button id="mn">−</button><input id="qv" value="${bn(q)}" readonly><button id="pl">+</button><span>${unit}</span></div><div class="note">মোট ৳ ${fx(q*i.p)}, পয়েন্ট ${pf(q*ptOf(i))}</div>${rule(i)==='none'?'<div class="note" style="color:#b3261e"><b>ফেরত নেই।</b> ডেলিভারির সময় রাইডারের সামনে পণ্য খুলে দেখে নিন। ঠিক না হলে সেখানেই নিতে অস্বীকার করুন। নেওয়ার পর মত বদলে ফেরত হবে না।</div>':rule(i)==='window'?'<div class="note">হাতে পাওয়ার ৭২ ঘণ্টার মধ্যে ফেরতের আবেদন করা যাবে।</div>':''}<div class="note">সদস্য হলে এই পয়েন্ট আপনার হিসাবে জমবে। কেনার ৭২ ঘণ্টা পরে নিশ্চিত হয়।</div><button class="btn" id="ad">${lab}</button><button class="btn g" id="cl">${T.close}</button>`;
+$('mn').onclick=()=>{if(q>1){q--;render()}};$('pl').onclick=()=>{if(q<20){q++;render()}};
+$('ad').onclick=()=>{cart[i.id]={i,q:(cart[i.id]?cart[i.id].q:0)+q};$('ov').hidden=true;bar()};$('cl').onclick=()=>$('ov').hidden=true};
+render();$('ov').hidden=false}
+$('ov').onclick=e=>{if(e.target===$('ov'))$('ov').hidden=true};
+draw();
+</script>

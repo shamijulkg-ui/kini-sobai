@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}কুইজের ফলাফল — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:17px">কুইজের ফলাফল</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">
+    {{ wrong|length }}টা প্রশ্নে ভুল হয়েছে — সবগুলো প্রশ্নের উত্তর ঠিক দিতে হবে। নিচে কোনগুলো ভুল হলো দেখে নাও, তারপর আবার চেষ্টা করো।
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    {% for qid in wrong %}
+    {% set item = quiz_by_id[qid] %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:4px">
+      <div style="font-size:13.5px; font-weight:600">{{ item.q }}</div>
+      <div class="muted" style="font-size:12px">সঠিক উত্তর: {{ item.correct }}) {{ dict(item.options)[item.correct] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{{ url_for('training_quiz_retry') }}">
+    <button class="btn" type="submit">আবার চেষ্টা করো</button>
+  </form>
+
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "admin_base.html" %}
+{% block title %}টিম-ট্রি ভিউ — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; flex-direction:column; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <div style="display:flex; align-items:center; justify-content:space-between">
+    <h1 style="font-size:19px">টিম-ট্রি ভিউ</h1>
+    <span class="tag" style="background:var(--accent); color:var(--accent-ink)">অ্যাডমিন</span>
+  </div>
+  <form method="get" style="display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:11px 14px">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+    <input name="mid" value="{{ mid }}" placeholder="আইডি দিয়ে খুঁজো (যেমন: M1)" style="border:none; background:transparent; outline:none; font-size:14px; color:var(--ink); flex:1; font-family:inherit">
+  </form>
+  {% if breadcrumb %}
+  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+    {% for b in breadcrumb %}
+    <a href="{{ url_for('admin_tree', mid=b.id) }}" style="font-size:12.5px; color:var(--accent); font-weight:600">{{ b.name }}</a>
+    {% if not loop.last %}<span class="muted" style="font-size:12px">›</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if not node %}
+  <div class="card" style="padding:20px"><span class="muted" style="font-size:13px">"{{ mid }}" নামে কোনো আইডি পাওয়া যায়নি।</span></div>
+  {% else %}
+
+  <!-- selected node summary -->
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+    <div style="display:flex; align-items:center; justify-content:space-between">
+      <div>
+        <div style="font-size:15px; font-weight:700">{{ node.name }} · {{ node.id }}</div>
+        <div class="muted" style="font-size:12px; margin-top:2px">র‍্যাংক {{ node.rank_no }}{% if node.rank_name %}: {{ node.rank_name }}{% endif %} · ম্যাচিং {{ node.matched }}</div>
+      </div>
+      {% set sb = {'green':('সক্রিয়','var(--green-soft)','var(--green)'),'yellow':('কম সক্রিয়','var(--yellow-soft)','var(--yellow)'),
+                   'red':('লকড','var(--red-soft)','var(--red)'),'blocked':('ব্লকড','var(--red-soft)','var(--red)'),
+                   'inactive':('নিষ্ক্রিয়','var(--yellow-soft)','var(--yellow)'),'company':('কোম্পানি','var(--bg)','var(--accent)')}[node.status] %}
+      <span class="tag" style="background:{{ sb[1] }}; color:{{ sb[2] }}">{{ sb[0] }}</span>
+    </div>
+    <div style="display:flex; gap:8px">
+      <div style="flex:1; text-align:center; padding:8px; border-radius:10px; background:var(--bg)">
+        <div class="muted" style="font-size:10.5px">মোট কাস্টমার</div>
+        <strong style="font-size:14px">{{ node.team_count }} জন</strong>
+      </div>
+      <div style="flex:1; text-align:center; padding:8px; border-radius:10px; background:var(--bg)">
+        <div class="muted" style="font-size:10.5px">মোট ম্যাচিং</div>
+        <strong style="font-size:14px">{{ node.matched }}</strong>
+      </div>
+      <div style="flex:1; text-align:center; padding:8px; border-radius:10px; background:var(--bg)">
+        <div class="muted" style="font-size:10.5px">আপলাইন</div>
+        <strong style="font-size:14px">{{ node.parent_name or '—' }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- লাইফটাইম মোট পয়েন্ট (২ ডিসেম্বর) — শুধু অ্যাডমিনের জন্য, কাস্টমারকে কোথাও দেখানো হয় না -->
+  <div class="card" style="padding:16px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px">
+    <div>
+      <div class="muted" style="font-size:11px">সারাজীবনে মোট কেনাকাটা পয়েন্ট — শুধু অ্যাডমিনের জন্য</div>
+      <strong style="font-size:17px">{{ node.lifetime_points }} পয়েন্ট</strong>
+    </div>
+    <a href="{{ url_for('admin_member_report', mid=node.id) }}" target="_blank" class="btn" style="white-space:nowrap">রিপোর্ট / প্রিন্ট</a>
+  </div>
+
+  <!-- A/B/C legs -->
+  <div style="display:flex; flex-direction:column; gap:8px">
+    <div class="muted" style="font-size:12px">তিনটা পা (ট্যাপ করলে ওই শাখায় নামা যাবে)</div>
+    <div style="display:flex; gap:10px">
+      {% for leg in node.legs %}
+      {% if leg %}
+      <a href="{{ url_for('admin_tree', mid=leg.id) }}" style="border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; background:var(--surface)">
+        <span class="muted" style="font-size:10.5px">কাস্টমার {{ loop.index0 == 0 and 'এ' or (loop.index0 == 1 and 'বি' or 'সি') }}</span>
+        <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ leg.name }}</div>
+        <div class="muted" style="font-size:11px">{{ leg.id }}</div>
+        {% set lb = {'green':('সক্রিয়','var(--green-soft)','var(--green)'),'yellow':('কম সক্রিয়','var(--yellow-soft)','var(--yellow)'),
+                     'red':('লকড','var(--red-soft)','var(--red)'),'blocked':('ব্লকড','var(--red-soft)','var(--red)'),
+                     'inactive':('নিষ্ক্রিয়','var(--yellow-soft)','var(--yellow)')}[leg.status] %}
+        <span class="tag" style="background:{{ lb[1] }}; color:{{ lb[2] }}; width:fit-content">{{ lb[0] }}</span>
+        <div class="muted" style="font-size:10.5px">নিচে {{ leg.team_count }} জন</div>
+      </a>
+      {% else %}
+      <div style="border:1px dashed var(--line); border-radius:14px; padding:12px; display:flex; align-items:center; justify-content:center; color:var(--muted-ink); font-size:12px; min-height:84px; flex:1">ফাঁকা — পরের নতুন কাস্টমার এখানে বসবে</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+{% endblock %}

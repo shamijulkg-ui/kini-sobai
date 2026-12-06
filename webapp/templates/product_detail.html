@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('market_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px; flex:1">{{ p.name }}</h1>
+  <form method="post" action="{{ url_for('toggle_product_favorite', pid=p.id) }}">
+    <button type="submit" aria-label="প্রিয় তালিকায় যোগ/বাদ"
+            style="background:none; border:none; font-size:20px; cursor:pointer; padding:4px">{{ '❤️' if is_favorite else '🤍' }}</button>
+  </form>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  {% if p.image %}
+  <img src="{{ url_for('static', filename='uploads/products/' + p.image) }}" alt="" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:16px">
+  {% endif %}
+
+  <div class="card" style="padding:16px">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+      <div class="muted" style="font-size:12.5px">
+        {{ supplier_name }}{% if supplier_avg_stars %} · ⭐ {{ supplier_avg_stars }} ({{ supplier_review_count }}){% endif %}
+      </div>
+      <a href="{{ url_for('product_chat_page', pid=p.id) }}" style="font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap">💬 বিক্রেতাকে প্রশ্ন করো</a>
+    </div>
+    <strong style="font-size:18px; display:block; margin-top:4px">৳ {{ p.price }}</strong>
+    {% if avg_stars %}
+    <div style="font-size:13px; margin-top:6px">⭐ {{ avg_stars }} ({{ review_count }}টা রিভিউ)</div>
+    {% else %}
+    <div class="muted" style="font-size:12px; margin-top:6px">এখনো কোনো রিভিউ নেই</div>
+    {% endif %}
+    {% if not is_member and voucher_coins > 0 %}
+    <div style="background:var(--yellow-soft); border-radius:12px; padding:10px 12px; margin-top:10px; font-size:12px; color:var(--yellow); font-weight:600">🎁 তোমার জন্য {{ voucher_coins }} কয়েনের স্বাগত ভাউচার আছে</div>
+    {% endif %}
+    {% if p.stock is not none %}
+    <div class="muted" style="font-size:12px; margin-top:8px">{% if p.stock > 0 %}মজুদ: {{ p.stock }}{% if p.unit %} {{ p.unit }}{% endif %}{% else %}<span style="color:var(--red); font-weight:600">স্টক নেই</span>{% endif %}</div>
+    {% endif %}
+    {% if p.stock is not none and p.stock <= 0 %}
+    <button type="button" disabled class="btn" style="padding:11px; font-size:13.5px; border-radius:10px; margin-top:10px; width:100%; opacity:0.5">স্টক নেই</button>
+    {% else %}
+    <button type="button" onclick="document.getElementById('buy-dlg').showModal()"
+            class="btn" style="padding:11px; font-size:13.5px; border-radius:10px; margin-top:10px; width:100%">কিনো</button>
+    <form method="post" action="{{ url_for('add_to_cart_page', pid=p.id) }}" style="margin-top:8px">
+      <input type="hidden" name="qty" value="1">
+      <button type="submit" style="padding:10px; font-size:13px; border-radius:10px; width:100%; border:1px solid var(--line); background:var(--surface); color:var(--accent); font-weight:600; cursor:pointer">🛒 কার্টে যোগ করো</button>
+    </form>
+    {% endif %}
+    <dialog id="buy-dlg" style="border:none; border-radius:16px; padding:0; max-width:340px; width:88vw">
+      <form method="post" action="{{ url_for('buy_product', pid=p.id) }}" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+        <div style="font-size:14px; font-weight:700">{{ p.name }} কিনছো</div>
+        <div>
+          <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">পরিমাণ</label>
+          <input class="field" name="qty" type="number" min="1" {% if p.stock is not none %}max="{{ p.stock }}"{% endif %} value="1" required>
+        </div>
+        <button class="btn" type="submit" style="padding:12px; font-size:13.5px">অর্ডার করো</button>
+      </form>
+    </dialog>
+  </div>
+
+  {% if my_review or can_review %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:14px; font-weight:700">{{ 'তোমার রিভিউ এডিট করো' if my_review else 'রিভিউ/কমেন্ট দাও' }}</div>
+    {% if my_review and not my_review.approved %}
+    <div class="tag" style="background:var(--yellow-soft); color:var(--yellow); align-self:flex-start">অ্যাডমিন অনুমোদনের অপেক্ষায়</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('submit_product_review', pid=p.id) }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:10px">
+      {% if my_review %}<input type="hidden" name="rid" value="{{ my_review.id }}">{% endif %}
+      <div style="display:flex; gap:6px">
+        {% for n in [1,2,3,4,5] %}
+        <label style="font-size:20px; cursor:pointer">
+          <input type="radio" name="stars" value="{{ n }}" style="display:none" class="star-radio" {{ 'checked' if my_review and my_review.stars == n }}>
+          <span class="star-display">☆</span>
+        </label>
+        {% endfor %}
+      </div>
+      <textarea name="comment" placeholder="প্রোডাক্ট নিয়ে কী মনে হলো লিখো..." class="field" rows="3" style="resize:vertical">{{ my_review.comment if my_review else '' }}</textarea>
+      <div>
+        <label style="font-size:12px; font-weight:600; display:block; margin-bottom:6px">ছবি (ঐচ্ছিক, সর্বোচ্চ ৩টা)</label>
+        {% if my_review and my_review.photos %}
+        <div style="display:flex; gap:6px; margin-bottom:6px">
+          {% for ph in my_review.photos %}
+          <img src="{{ url_for('static', filename='uploads/reviews/' + ph) }}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--line)">
+          {% endfor %}
+        </div>
+        <div class="muted" style="font-size:10.5px; margin-bottom:6px">নতুন ছবি দিলে আগেরগুলোর বদলে বসবে</div>
+        {% endif %}
+        <input class="field" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
+        <div class="muted" style="font-size:10.5px; margin-top:4px">ছবিতে শুধু প্রোডাক্ট সংক্রান্ত কিছু দিন। অনুচিত কিছু পাওয়া গেলে ছবি মুছে ফেলা হবে এবং অ্যাকাউন্ট বন্ধ হতে পারে।</div>
+      </div>
+      <button class="btn" type="submit" style="padding:11px; font-size:13px">{{ 'আপডেট করো' if my_review else 'জমা দাও' }}</button>
+    </form>
+    {% if my_review %}
+    <form method="post" action="{{ url_for('delete_product_review', pid=p.id) }}">
+      <input type="hidden" name="rid" value="{{ my_review.id }}">
+      <button type="submit" class="muted" style="background:none; border:none; font-size:12px; text-decoration:underline; padding:0">নিজের রিভিউ মুছে ফেলো</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if review_count %}
+  <div class="scrollx">
+    <a href="{{ url_for('product_detail', pid=p.id) }}" class="chip" style="text-decoration:none; {{ 'background:var(--accent); color:var(--accent-ink); font-weight:600' if not star_filter else 'background:var(--surface); border:1px solid var(--line); color:var(--ink)' }}">সব ({{ review_count }})</a>
+    {% for n in [5,4,3,2,1] %}
+    {% if star_counts[n] %}
+    <a href="{{ url_for('product_detail', pid=p.id, stars=n) }}" class="chip" style="text-decoration:none; {{ 'background:var(--accent); color:var(--accent-ink); font-weight:600' if star_filter == n else 'background:var(--surface); border:1px solid var(--line); color:var(--ink)' }}">{{ n }}★ ({{ star_counts[n] }})</a>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div style="display:flex; flex-direction:column; gap:10px">
+    {% if star_filter and not reviews %}
+    <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">এই তারায় কোনো রিভিউ নেই।</div>
+    {% endif %}
+    {% for r in reviews %}
+    <div class="card" style="padding:14px">
+      <div style="font-size:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <span>{{ '⭐'*r.stars }}</span>
+        <span class="tag" style="background:var(--green-soft); color:var(--green); font-size:10.5px">✓ যাচাইকৃত ক্রয়</span>
+      </div>
+      {% if r.comment %}<div style="font-size:13px; margin-top:6px">{{ r.comment }}</div>{% endif %}
+      {% if r.photos %}
+      <div style="display:flex; gap:6px; margin-top:8px">
+        {% for ph in r.photos %}
+        <img src="{{ url_for('static', filename='uploads/reviews/' + ph) }}" alt="" style="width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line)">
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if r.reply %}
+      <div style="background:var(--bg); border-radius:10px; padding:10px 12px; margin-top:8px">
+        <div class="muted" style="font-size:10.5px; font-weight:600; margin-bottom:3px">সরবরাহকারীর উত্তর</div>
+        <div style="font-size:12.5px">{{ r.reply }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+// স্টার বাছাই (ক্লিক করলে ১-৫ তারা পূর্ণ হয়ে যায়)
+(function(){
+  const labels = document.querySelectorAll('.star-radio');
+  function refresh(){
+    let picked = null;
+    labels.forEach(function(r){ if (r.checked) picked = Number(r.value); });
+    labels.forEach(function(r, i){
+      r.parentElement.querySelector('.star-display').textContent = (picked && i < picked) ? '★' : '☆';
+    });
+  }
+  labels.forEach(function(r){ r.addEventListener('change', refresh); });
+  refresh();
+})();
+
+// ব্রাউজ-কয়েন: এই পেজে ন্যূনতম সময় থাকলে একবার সার্ভারকে জানানো হয়
+(function(){
+  let seconds = 0;
+  const timer = setInterval(function(){
+    seconds += 1;
+    if (seconds === 10) {
+      fetch('{{ url_for("browse_coin", pid=p.id) }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({seconds: seconds})
+      }).catch(function(){});
+      clearInterval(timer);
+    }
+  }, 1000);
+})();
+</script>
+{% endblock %}

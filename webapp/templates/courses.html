@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}কোর্স — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('market_page') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:19px">কোর্সে ভর্তি হও</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:12px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+  {% for c in courses %}
+  <a href="{{ url_for('course_detail', pid=c.id) }}" class="card" style="padding:16px; display:flex; align-items:center; gap:14px; text-decoration:none">
+    {% if c.image %}
+    <img src="{{ url_for('static', filename='uploads/products/' + c.image) }}" alt="" style="width:46px; height:46px; border-radius:14px; object-fit:cover; flex-shrink:0">
+    {% else %}
+    <div style="width:46px; height:46px; border-radius:14px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:700; font-family:'Tiro Bangla',serif; font-size:19px">{{ c.name[0] }}</div>
+    {% endif %}
+    <div style="flex:1">
+      <div style="font-size:14px; font-weight:700">{{ c.name }}{% if c.avg_stars %} <span class="muted" style="font-weight:400; font-size:12px">⭐ {{ c.avg_stars }} ({{ c.review_count }})</span>{% endif %}</div>
+      <div class="muted" style="font-size:12px; margin-top:2px">{{ c.supplier_name }} · ৳ {{ c.price }}</div>
+    </div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted-ink)" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  {% else %}
+  <div class="muted" style="font-size:13px; padding:20px; text-align:center">এখনো কোনো কোর্স নেই</div>
+  {% endfor %}
+</div>
+{% endblock %}

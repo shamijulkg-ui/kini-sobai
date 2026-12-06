@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}মার্জিন প্রস্তাব — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">মার্জিন প্রস্তাব</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <div class="card" style="padding:16px; font-size:12.5px; color:var(--muted-ink)">
+    প্রতিটা প্রোডাক্ট/ব্র্যান্ডে তোমার মার্জিন (লাভ%) কত জানাও — মার্জিন% সরাসরি লিখতে পারো, অথবা শুধু ক্রয়মূল্য ও বিক্রয়মূল্য দিলে আমরা নিজেরাই হিসাব করে নিবো। এটা শুধু তথ্য — অ্যাডমিন এটা দেখে কমিশন % ঠিক করবেন।
+  </div>
+
+  {% if not products %}
+  <div class="card" style="padding:16px; font-size:13px; color:var(--muted-ink)">এখনো কোনো অনুমোদিত প্রোডাক্ট নেই — আগে "আমার প্রোডাক্ট" থেকে প্রোডাক্ট যোগ করে অনুমোদনের অপেক্ষা করো।</div>
+  {% else %}
+  <form method="post" action="{{ url_for('supplier_margin_proposal_submit') }}" style="display:flex; flex-direction:column; gap:12px">
+    <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+      <label style="font-size:12.5px; font-weight:600">প্রোডাক্ট</label>
+      <select class="field" name="product" required>
+        {% for p in products %}
+        <option value="{{ p.id }}">{{ p.name }} (৳{{ p.price }})</option>
+        {% endfor %}
+      </select>
+
+      <label style="font-size:12.5px; font-weight:600">ব্র্যান্ড</label>
+      <input class="field" name="brand" placeholder="যেমন: প্রাণ, স্কয়ার" required>
+
+      <label style="font-size:12.5px; font-weight:600">মার্জিন% (জানা থাকলে সরাসরি লিখো)</label>
+      <input class="field" name="margin_pct" type="number" step="0.01" min="0.01" max="99.99" placeholder="যেমন: ২০">
+
+      <div class="muted" style="font-size:11px; text-align:center">— অথবা —</div>
+
+      <div style="display:flex; gap:8px">
+        <div style="flex:1; display:flex; flex-direction:column; gap:6px">
+          <label style="font-size:12.5px; font-weight:600">ক্রয়মূল্য</label>
+          <input class="field" name="cost_price" type="number" step="0.01" min="0" placeholder="৳">
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:6px">
+          <label style="font-size:12.5px; font-weight:600">বিক্রয়মূল্য</label>
+          <input class="field" name="sale_price" type="number" step="0.01" min="0.01" placeholder="৳">
+        </div>
+      </div>
+
+      <label style="font-size:12.5px; font-weight:600">নোট (ঐচ্ছিক)</label>
+      <textarea class="field" name="note" rows="2" placeholder="কিছু বলার থাকলে"></textarea>
+    </div>
+    <button class="btn" type="submit" style="padding:13px; font-size:14px">প্রস্তাব জমা দাও</button>
+  </form>
+  {% endif %}
+
+  {% if own %}
+  <h2 style="font-size:14px; margin-top:6px">তোমার আগের প্রস্তাব</h2>
+  <div style="display:flex; flex-direction:column; gap:8px">
+    {% for r in own %}
+    <div class="card" style="padding:12px 14px; font-size:12.5px">
+      <strong>{{ r.product_name }}</strong> ({{ r.brand }}) — মার্জিন {{ r.margin_pct }}%
+      {% if r.note %}<div class="muted" style="font-size:11px; margin-top:4px">{{ r.note }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

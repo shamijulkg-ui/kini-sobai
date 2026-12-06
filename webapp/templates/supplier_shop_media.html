@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}দোকানের ছবি/ভিডিও — কিনি সবাই{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('supplier_dashboard') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">দোকানের ছবি/ভিডিও</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  {% if msg %}
+  <div class="card" style="padding:14px; background:var(--green-soft); border-color:transparent; color:var(--green); font-size:13.5px">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ err }}</div>
+  {% endif %}
+
+  <div class="card" style="padding:16px; font-size:12.5px; color:var(--muted-ink)">
+    তোমার দোকানের নিজের একটা ছবি বা ছোট পরিচিতি-ভিডিও দাও — এটা প্রোডাক্টের ছবি না, তোমার দোকানের পাতার (QR কোড স্ক্যান করলে যেটা খোলে) উপরে কাস্টমার প্রথমেই দেখবে।
+  </div>
+
+  {% if sup.shop_photo or sup.shop_video %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-size:13.5px; font-weight:700">এখন যা আছে</div>
+    {% if sup.shop_photo %}
+    <img src="{{ url_for('static', filename='uploads/shop_photos/' + sup.shop_photo) }}" alt="" style="width:100%; border-radius:12px">
+    {% endif %}
+    {% if sup.shop_video %}
+    <video src="{{ url_for('static', filename='uploads/shop_videos/' + sup.shop_video) }}" controls style="width:100%; border-radius:12px"></video>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="card" style="padding:16px">
+    <form method="post" action="{{ url_for('supplier_shop_media_page') }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:12px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">দোকানের ছবি (ঐচ্ছিক)</label>
+        <input class="field" name="shop_photo" type="file" accept=".jpg,.jpeg,.png,.webp">
+        <div class="muted" style="font-size:11px; margin-top:5px">jpg/png/webp, সর্বোচ্চ ৫ মেগাবাইট</div>
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">দোকানের ভিডিও (ঐচ্ছিক)</label>
+        <input class="field" name="shop_video" type="file" accept=".mp4,.webm,.mov">
+        <div class="muted" style="font-size:11px; margin-top:5px">mp4/webm/mov, সর্বোচ্চ ৩০ মেগাবাইট</div>
+      </div>
+      <button class="btn" type="submit" style="padding:12px; font-size:13.5px">আপলোড করো</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

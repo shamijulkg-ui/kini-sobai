@@ -1,0 +1,912 @@
+<title>কিনি সবাই অ্যাডমিন</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--fg:#14203a;--mut:#5b6784;--line:#dfe4ef;--accent:#2b5aa3;--a2:#e8eefb;--ok:#1f9d63;--warn:#c98a00;--bad:#d64545;--track:#e6eaf3;--sh:0 1px 2px rgba(20,32,58,.06),0 6px 18px rgba(20,32,58,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--fg:#e8edf8;--mut:#9aa7c4;--line:#27324f;--accent:#7ea6ee;--a2:#1c2a4b;--ok:#3ec98a;--warn:#f0bd2e;--bad:#ff7b7b;--track:#27324f;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--fg:#e8edf8;--mut:#9aa7c4;--line:#27324f;--accent:#7ea6ee;--a2:#1c2a4b;--ok:#3ec98a;--warn:#f0bd2e;--bad:#ff7b7b;--track:#27324f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:640px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--a2);color:var(--mut);font-size:13px;text-align:center}
+header{padding:14px 0 6px}h1{margin:0;font-size:20px}.sub{color:var(--mut);font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+nav button{flex:none;font:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+nav .cnt{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:16.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:var(--a2);border-radius:12px;padding:10px 12px;min-width:0}.m span{font-size:13px;color:var(--mut)}.m b{display:block;font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row>div:first-child{min-width:0}
+.lbl{font-weight:500}.nt{font-size:12.5px;color:var(--mut)}
+.badge{font-size:11.5px;font-weight:600;border:1.5px dashed var(--warn);color:var(--warn);border-radius:7px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.badge.f{border-color:var(--mut);color:var(--mut)}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--track);transition:.2s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{left:23px}
+input.n,select.n{font:inherit;width:110px;padding:7px 9px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);text-align:right}
+select.n{width:auto}
+button.b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;cursor:pointer}
+button.b.g{background:var(--a2);color:var(--fg)}button.b.r{background:var(--bad)}button.b.ok{background:var(--ok)}
+button.b:disabled{opacity:.5}
+.bar{height:14px;border-radius:99px;background:var(--track);overflow:hidden;display:flex;margin-top:8px}.bar i{display:block;height:100%}
+.er{color:var(--bad);font-size:13px;margin-top:4px}.good{color:var(--ok)}
+.rs{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.rs input{font:inherit;flex:1;min-width:150px;padding:7px 9px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+.pill{font-size:12.5px;font-weight:600;border-radius:8px;padding:2px 8px}
+.pill.p{background:#fff3cf;color:#8a6200}.pill.d{background:#d9f5e6;color:#14764a}.pill.x{background:#fde1e1;color:#a42a2a}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right}
+.log{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}.log small{color:var(--mut);display:block}
+h3.g{margin:14px 0 2px;font-size:14px;color:var(--accent)}
+.hide{display:none}
+</style>
+<div class="wrap">
+<div class="demo">নমুনা তথ্য। আসল সদস্য বা টাকা নয়। বোতাম টিপলে শুধু এই পাতায় বদলায়।</div>
+<header><h1>কিনি সবাই, অ্যাডমিন</h1><div class="sub" id="lstat"></div></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+const D={
+ "members": 363,
+ "active": 306,
+ "inactive": 57,
+ "pending_pts": "3",
+ "confirmed_pts": "510",
+ "reserve": "220.20",
+ "flushed": "0.00",
+ "paid": {
+  "referral": "504.00",
+  "straight": "53.70",
+  "gpsm": "1139.01",
+  "matching": "290.00",
+  "refer_matching": "24.00",
+  "level_gift": "210.00",
+  "withdraw": "-9.39"
+ },
+ "cats": [
+  {
+   "name": "মুদি ও খাবার",
+   "pct": "10",
+   "nr": true,
+   "kind": "product"
+  },
+  {
+   "name": "প্রসাধনী ও সাবান",
+   "pct": "12",
+   "nr": true,
+   "kind": "product"
+  },
+  {
+   "name": "পোশাক",
+   "pct": "15",
+   "nr": false,
+   "kind": "product"
+  },
+  {
+   "name": "ঘরের জিনিস",
+   "pct": "12",
+   "nr": false,
+   "kind": "product"
+  },
+  {
+   "name": "হোটেল",
+   "pct": "8",
+   "nr": false,
+   "kind": "service",
+   "steps": [
+    [
+     168,
+     "100"
+    ],
+    [
+     72,
+     "50"
+    ]
+   ]
+  },
+  {
+   "name": "কোর্স",
+   "pct": "20",
+   "nr": false,
+   "kind": "service",
+   "steps": [
+    [
+     72,
+     "100"
+    ]
+   ]
+  },
+  {
+   "name": "জমি, ফ্ল্যাট কেনাবেচা",
+   "pct": "0",
+   "nr": false,
+   "kind": "listing",
+   "fee": "1000",
+   "open": false,
+   "days": 30
+  },
+  {
+   "name": "বাসা ভাড়া",
+   "pct": "0",
+   "nr": false,
+   "kind": "listing",
+   "fee": "300",
+   "open": false,
+   "days": 30
+  }
+ ],
+ "rflags": {
+  "customers": [
+   "সদস্য ৭২"
+  ],
+  "suppliers": [
+   "আরিফ ফ্যাশন"
+  ]
+ },
+ "vtypes": [
+  {
+   "k": "off_contact",
+   "n": "ক্রেতাকে প্ল্যাটফর্মের বাইরে ডাকা",
+   "severe": false
+  },
+  {
+   "k": "packet_card",
+   "n": "প্যাকেটে কার্ড, নম্বর বা লিংক দেওয়া",
+   "severe": false
+  },
+  {
+   "k": "off_payment",
+   "n": "বাইরে টাকা চাওয়া",
+   "severe": true
+  },
+  {
+   "k": "price_haggle",
+   "n": "দাম নিয়ে দরাদরি বা বাইরে কম দামের লোভ",
+   "severe": false
+  },
+  {
+   "k": "data_misuse",
+   "n": "ক্রেতার তথ্য অপব্যবহার",
+   "severe": true
+  },
+  {
+   "k": "secret_leak",
+   "n": "কোম্পানির গোপন তথ্য ফাঁস",
+   "severe": true
+  }
+ ],
+ "vdays": 7,
+ "defs": [
+  {
+   "key": "fund_match",
+   "label": "ম্যাচিং ও রিওয়ার্ড তহবিল",
+   "kind": "money",
+   "val": "3.3414",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "fund_level",
+   "label": "লেভেল উপহার তহবিল",
+   "kind": "money",
+   "val": "2.9909",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "fund_rank",
+   "label": "র‍্যাংক উপহার তহবিল",
+   "kind": "money",
+   "val": "0.8321",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": true,
+   "note": ""
+  },
+  {
+   "key": "gpsm_rate",
+   "label": "জিপিএসএম",
+   "kind": "money",
+   "val": "2.2356",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "refer_matching",
+   "label": "রেফার ম্যাচিং",
+   "kind": "money",
+   "val": "0.30",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "straight_total",
+   "label": "স্ট্রেইট-লাইন",
+   "kind": "money",
+   "val": "0.30",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "referral_per_point",
+   "label": "রেফার কমিশন (রিপারচেজসহ)",
+   "kind": "money",
+   "val": "1.00",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "office_fund",
+   "label": "অফিস খরচ",
+   "kind": "money",
+   "val": "4.00",
+   "group": "বরাদ্দ",
+   "lo": "0",
+   "hi": "15",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "depth",
+   "label": "লেভেল গভীরতা (১০ থেকে কমানো আইনি ঝুঁকি কমানোর সুইচ)",
+   "kind": "int",
+   "val": 10,
+   "group": "প্ল্যান",
+   "lo": "1",
+   "hi": "10",
+   "legal": true,
+   "frozen": true,
+   "note": "চালুর পরে বদলানো যায় না"
+  },
+  {
+   "key": "daily_cap",
+   "label": "দৈনিক আয়ের সীমা (ম্যাচিং+রিওয়ার্ড)",
+   "kind": "money",
+   "val": "30000",
+   "group": "প্ল্যান",
+   "lo": "1000",
+   "hi": "1000000",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "hold_hours",
+   "label": "কেনার পর পেন্ডিং ঘণ্টা",
+   "kind": "int",
+   "val": 72,
+   "group": "প্ল্যান",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "week_days",
+   "label": "সাপ্তাহিক কেনার মেয়াদ (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "প্ল্যান",
+   "lo": "1",
+   "hi": "31",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "block_after_days",
+   "label": "লকের পর ব্লক হওয়ার দিন",
+   "kind": "int",
+   "val": 90,
+   "group": "প্ল্যান",
+   "lo": "7",
+   "hi": "3650",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "own_points_drop",
+   "label": "নিজের পয়েন্ট নিজের দুর্বল পায়ে ফেলা",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "multi_id_allowed",
+   "label": "এক জনের একাধিক আইডি",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "member_picks_leg",
+   "label": "সদস্য নিজে কাস্টমার এ/বি/সি বেছে নেবে",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "helper_placement",
+   "label": "ম্যাচিং-সহায়ক স্বয়ংক্রিয় বসানো (বন্ধ হলে প্রথম ফাঁকা জায়গা)",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "company_gets_gpsm",
+   "label": "কোম্পানির আইডির জিপিএসএম ভাগ (রিজার্ভে যায়)",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "lock_expiry_to_company",
+   "label": "লক মেয়াদ শেষে টাকা কোম্পানির",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "spend_commission_in_app",
+   "label": "জমা কমিশন দিয়ে অ্যাপে কেনা",
+   "kind": "bool",
+   "val": true,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "shop_topup_enabled",
+   "label": "দোকানের প্রিপেইড টপ-আপ",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "dead_leaf_cancel_90d",
+   "label": "৯০ দিন না কিনলে নিষ্ক্রিয় আইডি বাতিল",
+   "kind": "bool",
+   "val": false,
+   "group": "সুইচ",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "min_commission",
+   "label": "প্রতি পণ্যে ন্যূনতম কোম্পানির কমিশন (টাকা, ০ = সীমা নেই)",
+   "kind": "money",
+   "val": "1",
+   "group": "প্ল্যান",
+   "lo": "0",
+   "hi": "30",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "vat_rate",
+   "label": "কমিশনের ওপর ভ্যাট (%)",
+   "kind": "money",
+   "val": "15",
+   "group": "কর",
+   "lo": "0",
+   "hi": "30",
+   "legal": true,
+   "frozen": false,
+   "note": "হিসাবরক্ষক নিশ্চিত করবেন"
+  },
+  {
+   "key": "vat_payer",
+   "label": "কমিশনের ভ্যাট কে দেয় (supplier/company)",
+   "kind": "choice",
+   "val": "supplier",
+   "group": "কর",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_enabled",
+   "label": "সদস্যের কমিশনে টিডিএস",
+   "kind": "bool",
+   "val": false,
+   "group": "কর",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_rate",
+   "label": "টিডিএস হার (%)",
+   "kind": "money",
+   "val": "0",
+   "group": "কর",
+   "lo": "0",
+   "hi": "30",
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tds_rate_no_tin",
+   "label": "টিডিএস হার, টিআইএন না থাকলে (%)",
+   "kind": "money",
+   "val": "0",
+   "group": "কর",
+   "lo": "0",
+   "hi": "50",
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_limit",
+   "label": "টিআইএন লাগার আয়ের সীমা (টাকা, খালি = চালু নয়)",
+   "kind": "money_or_none",
+   "val": null,
+   "group": "কর",
+   "lo": "0",
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_yellow_pct",
+   "label": "টিআইএন হলুদ সতর্কতা (%)",
+   "kind": "int",
+   "val": 80,
+   "group": "কর",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "tin_red_pct",
+   "label": "টিআইএন লাল সতর্কতা (%)",
+   "kind": "int",
+   "val": 95,
+   "group": "কর",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "withdraw_min",
+   "label": "ন্যূনতম উত্তোলন (০ = কোনো সীমা নেই)",
+   "kind": "money",
+   "val": "0",
+   "group": "উত্তোলন",
+   "lo": "0",
+   "hi": "100000",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "new_account_wait_hours",
+   "label": "নতুন ব্যাংক/বিকাশ নম্বরে তোলা বন্ধ (ঘণ্টা)",
+   "kind": "int",
+   "val": 24,
+   "group": "উত্তোলন",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "withdraw_otp",
+   "label": "প্রতিবার তোলায় ওটিপি",
+   "kind": "bool",
+   "val": true,
+   "group": "উত্তোলন",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_payout_days",
+   "label": "সরবরাহকারীর পেমেন্ট চক্র (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "সরবরাহকারী",
+   "lo": "1",
+   "hi": "31",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_hidden_defect_claim",
+   "label": "\"ফেরত নেই\" পণ্যেও লুকানো ত্রুটিতে ছবিসহ আবেদন (৭২ ঘণ্টার মধ্যে)",
+   "kind": "bool",
+   "val": true,
+   "group": "ফেরত",
+   "lo": null,
+   "hi": null,
+   "legal": true,
+   "frozen": false,
+   "note": "আইনজীবী বললে বন্ধ করা যাবে"
+  },
+  {
+   "key": "return_photo_required",
+   "label": "ফেরতের আবেদনে ছবি বাধ্যতামূলক",
+   "kind": "bool",
+   "val": true,
+   "group": "ফেরত",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_verify_hours",
+   "label": "সরবরাহকারীর যাচাইয়ের সময় (ঘণ্টা), না জানালে নিজে অনুমোদন",
+   "kind": "int",
+   "val": 48,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "240",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_flag_count",
+   "label": "বারবার ফেরতে লাল চিহ্ন: ফেরতের সংখ্যা",
+   "kind": "int",
+   "val": 3,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "50",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "return_flag_days",
+   "label": "বারবার ফেরতে লাল চিহ্ন: কত দিনের মধ্যে",
+   "kind": "int",
+   "val": 30,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "365",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_reject_flag_pct",
+   "label": "সরবরাহকারীর প্রত্যাখ্যান বা আপিলে হার বেশি হলে লাল চিহ্ন (%)",
+   "kind": "int",
+   "val": 30,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "100",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "supplier_flag_min_cases",
+   "label": "লাল চিহ্ন দিতে অন্তত কয়টি ফেরত দেখা হবে",
+   "kind": "int",
+   "val": 5,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "200",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "violation_reply_days",
+   "label": "নিয়ম ভাঙার নোটিশে সরবরাহকারীর জবাবের সময় (দিন)",
+   "kind": "int",
+   "val": 7,
+   "group": "ফেরত",
+   "lo": "1",
+   "hi": "60",
+   "legal": true,
+   "frozen": false,
+   "note": "আইনজীবী ঠিক করবেন"
+  },
+  {
+   "key": "service_confirm_hours",
+   "label": "সেবা শেষের কত ঘণ্টা পর পয়েন্ট নিশ্চিত",
+   "kind": "int",
+   "val": 72,
+   "group": "সেবা",
+   "lo": "0",
+   "hi": "720",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "listing_days",
+   "label": "তালিকা ফির মেয়াদ (দিন)",
+   "kind": "int",
+   "val": 30,
+   "group": "সেবা",
+   "lo": "1",
+   "hi": "365",
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  },
+  {
+   "key": "hold_payout_without_challan",
+   "label": "চালান না দিলে পেমেন্ট আটকানো",
+   "kind": "bool",
+   "val": true,
+   "group": "সরবরাহকারী",
+   "lo": null,
+   "hi": null,
+   "legal": false,
+   "frozen": false,
+   "note": ""
+  }
+ ],
+ "cap": "15.00",
+ "requests": [
+  {
+   "id": "W1",
+   "member": "সদস্য 9",
+   "account": "বিকাশ ০১৭••••3845",
+   "amount": "9.39",
+   "tds": "0"
+  },
+  {
+   "id": "W2",
+   "member": "সদস্য 27",
+   "account": "বিকাশ ০১৮••••২২০৯",
+   "amount": "120",
+   "tds": "0"
+  },
+  {
+   "id": "W3",
+   "member": "সদস্য 58",
+   "account": "ডাচ-বাংলা ব্যাংক ••••৭৭১",
+   "amount": "450",
+   "tds": "0"
+  },
+  {
+   "id": "W4",
+   "member": "সদস্য 141",
+   "account": "নগদ ০১৯••••৫০৫৫",
+   "amount": "35.50",
+   "tds": "0"
+  }
+ ]
+};
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const fx=(x,d=2)=>bn((+x).toLocaleString('en-US',{maximumFractionDigits:d}));
+const tk=x=>'৳ '+fx(x);
+const $=id=>document.getElementById(id);
+const S={};D.defs.forEach(d=>S[d.key]=d);
+let launched=false,tab='ov';const LOG=[];const ALERTS=[
+ {id:1,t:'এক ব্যাংক হিসাব, ভিন্ন এনআইডি',d:'২টি আইডিতে একই ব্যাংক হিসাব দেওয়া হয়েছে',who:'সদস্য ৮৮, সদস্য ২০৩'},
+ {id:2,t:'এক ডিভাইস থেকে অনেক এনআইডি',d:'একটা ফোন থেকে ৬টি ভিন্ন এনআইডির আইডি',who:'সদস্য ৩১ থেকে ৩৬'},
+ {id:3,t:'এনআইডির ছবি বা নম্বর অমিল',d:'নামের সঙ্গে এনআইডির ছবি মেলেনি',who:'সদস্য ১১৯'},
+ {id:4,t:'বারবার কিনে ফেরত',d:'গত ৭ দিনে ৫ বার কিনে ৫ বারই ফেরত',who:'সদস্য ৭২'}];
+const REQ=D.requests.map(r=>({...r,st:'p',charge:'0.20'}));
+const TDS=[['সদস্য ১২','১২৩৪৫৬৭৮৯০','১,০০০','৫০'],['সদস্য ২৭','নেই','১২০','১২']];
+const KN={matching:'টার্গেট কমিশন',reward:'রিওয়ার্ড',referral:'রেফার কমিশন',refer_matching:'রেফার টার্গেট কমিশন',straight:'স্ট্রেট লাইন',gpsm:'জিপিএসএম',level_gift:'লেভেল উপহার',rank_gift:'র‍্যাংক উপহার'};
+const FUNDS=['fund_match','fund_level','fund_rank','gpsm_rate','refer_matching','straight_total','referral_per_point','office_fund'];
+const log=(k,o,n,r)=>LOG.unshift({k,o,n,r,t:new Date()});
+const total=()=>FUNDS.reduce((a,k)=>a+ +S[k].val,0);
+const tabs=[['ov','সারাংশ'],['st','সেটিং'],['wd','টাকা তোলা'],['al','সতর্কতা'],['ct','ক্যাটাগরি'],['rt','ফেরত'],['vl','নিয়ম ভাঙা'],['tx','টিডিএস'],['lg','খাতা']];
+function nav(){$('nav').innerHTML=tabs.map(([k,n])=>{let c=0;if(k==='wd')c=REQ.filter(r=>r.st==='p').length;if(k==='al')c=ALERTS.length;if(k==='vl')c=VC.filter(x=>['evidence','verified','replied'].includes(x.st)).length;if(k==='rt')c=APPEALS.filter(x=>x.st==='a').length;return `<button class="${tab===k?'on':''}" data-t="${k}">${n}${c?`<span class="cnt">${bn(c)}</span>`:''}</button>`}).join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()})}
+function draw(){nav();$('lstat').textContent=launched?'কোম্পানি চালু, কিছু সেটিং আর বদলানো যায় না':'চালুর আগের অবস্থা';({ov,st,ct,rt,vl,wd,al,tx,lg})[tab]()}
+function ov(){const paid=Object.entries(D.paid).filter(([k])=>KN[k]).map(([k,v])=>`<div class="row"><span>${KN[k]}</span><b>${tk(v)}</b></div>`).join('');
+$('main').innerHTML=`<div class="card"><h2>আজকের অবস্থা</h2><div class="grid">
+<div class="m"><span>মোট সদস্য আইডি</span><b>${bn(D.members)}</b></div>
+<div class="m"><span>সক্রিয় (সবুজ)</span><b>${bn(D.active)}</b></div>
+<div class="m"><span>নিশ্চিত পয়েন্ট</span><b>${fx(D.confirmed_pts)}</b></div>
+<div class="m"><span>অপেক্ষমাণ পয়েন্ট</span><b>${fx(D.pending_pts)}</b></div>
+<div class="m"><span>রিজার্ভ ফান্ড</span><b>${tk(D.reserve)}</b></div>
+<div class="m"><span>সীমার বাড়তি (ফ্লাশ)</span><b>${tk(D.flushed)}</b></div></div></div>
+<div class="card"><h2>এ পর্যন্ত সদস্যদের দেওয়া</h2>${paid}</div>
+<div class="card"><h2>করণীয়</h2>
+<div class="row"><span>টাকা তোলার আবেদন</span><b>${bn(REQ.filter(r=>r.st==='p').length)}টি</b></div>
+<div class="row"><span>লাল সতর্কতা</span><b>${bn(ALERTS.length)}টি</b></div>
+<div class="row"><span>আইনি যাচাই বাকি সেটিং</span><b>${bn(D.defs.filter(d=>d.legal).length)}টি</b></div></div>`}
+function ctl(d){const v=d.val;
+ if(d.kind==='bool')return `<label class="sw"><input type="checkbox" ${v?'checked':''} data-k="${d.key}"><i></i></label>`;
+ if(d.kind==='choice')return `<select class="n" data-k="${d.key}"><option value="supplier" ${v==='supplier'?'selected':''}>সরবরাহকারী</option><option value="company" ${v==='company'?'selected':''}>কোম্পানি</option></select>`;
+ return `<input class="n" data-k="${d.key}" inputmode="decimal" value="${v==null?'':v}" placeholder="${d.kind==='money_or_none'?'খালি':''}">`}
+function st(){const groups=[...new Set(D.defs.map(d=>d.group))];const T=total();
+let h=`<div class="card"><h2>প্রতি পয়েন্টে বরাদ্দ</h2><div class="row"><span>মোট বরাদ্দ</span><b class="${T>+D.cap+1e-9?'er':'good'}">${tk(T)} / ${tk(D.cap)}</b></div><div class="bar" title="">${FUNDS.map((k,i)=>`<i style="width:${S[k].val/D.cap*100}%;background:hsl(${215+i*18},55%,${42+i*4}%)"></i>`).join('')}</div><div class="nt">যোগফল ১৫ টাকার বেশি হলে সিস্টেম আটকে দেয়।</div></div>`;
+if(!launched)h+=`<div class="card"><button class="b ok" id="launch">কোম্পানি চালু করুন</button><div class="nt" style="margin-top:6px">চালুর পরে লেভেল গভীরতা ও বরাদ্দের মূল তহবিল আর বদলানো যায় না।</div></div>`;
+groups.forEach(g=>{h+=`<div class="card"><h2>${g}</h2>`+D.defs.filter(d=>d.group===g).map(d=>`<div class="row" id="r_${d.key}"><div><div class="lbl">${d.label}${d.legal?'<span class="badge">আইনি যাচাই বাকি</span>':''}${d.frozen?'<span class="badge f">চালুর পর বদলায় না</span>':''}</div>${d.note?`<div class="nt">${d.note}</div>`:''}</div><div style="display:flex;gap:8px;align-items:center">${ctl(d)}${d.kind==='bool'?'':`<button class="b g" data-s="${d.key}">রাখুন</button>`}</div></div><div id="x_${d.key}"></div>`).join('')+'</div>'});
+$('main').innerHTML=h;
+if(!launched)$('launch').onclick=()=>{launched=true;log('কোম্পানি চালু','না','হ্যাঁ','');draw()};
+document.querySelectorAll('input[type=checkbox][data-k]').forEach(i=>i.onchange=()=>apply(i.dataset.k,i.checked,i));
+document.querySelectorAll('select[data-k]').forEach(i=>i.onchange=()=>apply(i.dataset.k,i.value,i));
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;const el=document.querySelector(`input[data-k=${k}]`);apply(k,el.value,el)})}
+function apply(k,raw,el){const d=S[k];const box=$('x_'+k);let v=raw;
+ const fail=m=>{box.innerHTML=`<div class="er">${m}</div>`;if(d.kind==='bool')el.checked=!!d.val;};
+ if(d.frozen&&launched)return fail('চালুর পরে এটা বদলানো যায় না');
+ if(d.kind==='int'){if(!/^\d+$/.test(String(v)))return fail('পূর্ণসংখ্যা লিখুন');v=+v}
+ else if(d.kind==='money'||d.kind==='money_or_none'){if(d.kind==='money_or_none'&&String(v).trim()==='')v=null;else{if(isNaN(+v)||String(v).trim()==='')return fail('সংখ্যা লিখুন');v=+v}}
+ if(typeof v==='number'){if(d.lo!=null&&v<+d.lo)return fail(`${fx(d.lo)} বা বেশি হতে হবে`);if(d.hi!=null&&v>+d.hi)return fail(`${fx(d.hi)}-এর বেশি হতে পারে না`)}
+ if(d.group==='বরাদ্দ'){const T=total()-(+d.val)+v;if(T>+D.cap+1e-9)return fail(`মোট বরাদ্দ ${tk(T)} হয়ে যাচ্ছে, সীমা ${tk(D.cap)}`)}
+ if(k==='tin_red_pct'&&v<= +S.tin_yellow_pct.val)return fail('লাল হলুদের চেয়ে বেশি হতে হবে');
+ if(k==='tin_yellow_pct'&&v>= +S.tin_red_pct.val)return fail('হলুদ লালের চেয়ে কম হতে হবে');
+ const need=d.legal||d.frozen;
+ const commit=r=>{log(d.label,d.val===null?'খালি':String(d.val),v===null?'খালি':String(v),r);d.val=v;box.innerHTML=`<div class="good nt">সংরক্ষিত হয়েছে, খাতায় লেখা হয়েছে</div>`;if(d.group==='বরাদ্দ'){draw()}};
+ if(need){box.innerHTML=`<div class="rs"><input id="rs_${k}" placeholder="কারণ লিখুন, যেমন হিসাবরক্ষক বলেছেন"><button class="b" id="ok_${k}">নিশ্চিত</button><button class="b g" id="no_${k}">বাতিল</button></div>`;
+  $('ok_'+k).onclick=()=>{const r=$('rs_'+k).value.trim();if(!r){box.insertAdjacentHTML('beforeend','<div class="er">কারণ লিখতে হবে</div>');return}commit(r)};
+  $('no_'+k).onclick=()=>{box.innerHTML='';if(d.kind==='bool')el.checked=!!d.val}}
+ else commit('')}
+const CATS=D.cats.map(c=>({...c}));let cmsg='';let ND={n:'',p:'',r:''};
+function ct(){const rt=c=>c.kind==='service'?'<span class="nt">নিচে বাতিলের ধাপ</span>':c.kind==='listing'?'<span class="nt">ফেরত প্রযোজ্য নয়</span>':`<select class="n" style="width:auto;text-align:left" data-cn="${c.name}"><option value="0" ${!c.nr?'selected':''}>৭২ ঘণ্টায় ফেরত আছে</option><option value="1" ${c.nr?'selected':''}>ফেরত নেই</option></select>`;
+const dh=h=>{h=+h;return h>=24&&h%24===0?bn(h/24)+' দিন':bn(h)+' ঘণ্টা'};
+const extra=c=>c.kind==='service'?`<div class="nt" style="margin-top:6px">শুরুর কত ঘণ্টা আগে পর্যন্ত বাতিলে কত % ফেরত। এর পরে বাতিলে ফেরত নেই, শুরু হয়ে গেলে বাতিল চলে না। পয়েন্ট নিশ্চিত হয় সেবা শেষের ${bn(S.service_confirm_hours.val)} ঘণ্টা পর।</div>`+c.steps.map((s,i)=>`<div class="row"><span>ধাপ ${bn(i+1)}: ${dh(s[0])} আগে পর্যন্ত</span><span><input class="n" style="width:62px" inputmode="numeric" value="${s[0]}" data-sh="${c.name}|${i}"> ঘণ্টা <input class="n" style="width:62px" inputmode="decimal" value="${s[1]}" data-sp="${c.name}|${i}"> %</span></div>`).join('')+`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b g" data-sa="${c.name}">ধাপ যোগ</button><button class="b ok" data-ss="${c.name}">ধাপ রাখুন</button></div>`:c.kind==='listing'?`<div class="nt" style="margin-top:6px">বিক্রি বা কমিশন নেই, কোনো পয়েন্টও নেই। মালিক ফি দিয়ে তালিকা খোলেন, মেয়াদ ${bn(S.listing_days.val)} দিন, তারপর নবায়ন। কাগজ যাচাইয়ের পরে অ্যাডমিন চালু করলে তবেই বাজারে আসে।</div><div class="row"><span>তালিকা ফি</span><span><input class="n" style="width:90px" inputmode="decimal" value="${c.fee}" data-lf="${c.name}"> ৳ <button class="b g" data-lfs="${c.name}">রাখুন</button></span></div><div class="row"><span>বাজারে</span><span class="pill ${c.open?'d':'x'}">${c.open?'চালু':'বন্ধ'}</span></div><div class="row"><span>${c.open?'বন্ধ করার':'কাগজ যাচাইয়ের'} কারণ</span><input class="n" style="width:170px;text-align:left" id="lr-${c.name}" placeholder="কারণ লিখুন"></div><button class="b ${c.open?'g':'ok'}" style="margin-top:8px" data-lo="${c.name}">${c.open?'বন্ধ করুন':'চালু করুন'}</button>`:'';
+$('main').innerHTML=`<div class="card"><h2>ক্যাটাগরি, কমিশন ও ফেরতের নিয়ম</h2><div class="nt">প্রতিটা ক্যাটাগরির কমিশনের শতাংশ আর ফেরতের ধরন এখানে ঠিক হয়। "ফেরত নেই" ক্যাটাগরির পণ্যে ক্রেতাকে রাইডারের সামনে দেখে নিতে হয়। বদল খাতায় লেখা থাকে।</div><div class="er" id="cm" ${cmsg?'':'hidden'}>${cmsg}</div></div>`+
+CATS.map(c=>`<div class="card"><div class="row" style="border:0"><b>${c.name}</b><span class="pill ${c.kind==='service'||c.kind==='listing'?'p':c.nr?'x':'d'}">${c.kind==='service'?'সময় ধরে সেবা':c.kind==='listing'?'তালিকা':c.nr?'ফেরত নেই':'ফেরত আছে'}</span></div>
+${c.kind==='listing'?'':`<div class="row"><span>কমিশন (বিক্রয়মূল্যের %)</span><span><input class="n" style="width:80px" inputmode="decimal" value="${c.pct}" data-cp="${c.name}"> <button class="b g" data-cs="${c.name}">রাখুন</button></span></div><div class="row"><span>ফেরতের ধরন</span>${rt(c)}</div>`}${extra(c)}</div>`).join('')+
+`<div class="card"><h2>নতুন ক্যাটাগরি</h2><div class="nt">নাম, কমিশন আর ফেরতের ধরন, তিনটাই না দিলে চালু হবে না।</div>
+<div class="row"><span>নাম</span><input class="n" style="width:170px;text-align:left" id="nn" value="${ND.n}"></div>
+<div class="row"><span>কমিশন (%)</span><input class="n" style="width:80px" inputmode="decimal" id="np" value="${ND.p}"></div>
+<div class="row"><span>ফেরতের ধরন</span><select class="n" style="width:auto;text-align:left" id="nr"><option value="" ${ND.r===''?'selected':''}>বাছুন</option><option value="0" ${ND.r==='0'?'selected':''}>৭২ ঘণ্টায় ফেরত আছে</option><option value="1" ${ND.r==='1'?'selected':''}>ফেরত নেই</option></select></div>
+<button class="b ok" id="na">ক্যাটাগরি চালু করুন</button></div>`;
+const msg=(m,ok)=>{cmsg=m;ct();const b=$('cm');b.hidden=false;b.className=ok?'good nt':'er'};
+document.querySelectorAll('[data-cn]').forEach(s=>s.onchange=()=>{const c=CATS.find(x=>x.name===s.dataset.cn);const o=c.nr;c.nr=s.value==='1';log('ফেরতের ধরন, '+c.name,o?'ফেরত নেই':'৭২ ঘণ্টায় ফেরত আছে',c.nr?'ফেরত নেই':'৭২ ঘণ্টায় ফেরত আছে','');msg('সংরক্ষিত হয়েছে, খাতায় লেখা হয়েছে',true)});
+document.querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{const c=CATS.find(x=>x.name===b.dataset.sa);c.steps.push([24,'0']);ct()});
+document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{const c=CATS.find(x=>x.name===b.dataset.ss);const st=c.steps.map((_,i)=>[document.querySelector(`[data-sh="${c.name}|${i}"]`).value.trim(),document.querySelector(`[data-sp="${c.name}|${i}"]`).value.trim()]);
+ for(const [h,p] of st){if(h===''||isNaN(+h)||+h<0||!Number.isInteger(+h))return msg('ঘণ্টা পূর্ণসংখ্যা হতে হবে');if(p===''||isNaN(+p)||+p<0||+p>100)return msg('শতাংশ ০ থেকে ১০০-এর মধ্যে হতে হবে')}
+ const s2=st.map(x=>[+x[0],+x[1]]).sort((a,b)=>b[0]-a[0]);for(let i=1;i<s2.length;i++){if(s2[i][0]===s2[i-1][0])return msg('দুই ধাপে একই ঘণ্টা হতে পারে না');if(s2[i-1][1]<s2[i][1])return msg('দেরিতে বাতিলে বেশি ফেরত হতে পারে না')}
+ const o=c.steps.map(x=>x[0]+'ঘ '+x[1]+'%').join(', ');c.steps=s2.map(x=>[x[0],String(x[1])]);log('বাতিলের ধাপ, '+c.name,o,c.steps.map(x=>x[0]+'ঘ '+x[1]+'%').join(', '),'');msg('সংরক্ষিত হয়েছে, খাতায় লেখা হয়েছে। নতুন বুকিংয়ে প্রযোজ্য, আগের বুকিং আগের নিয়মেই চলে।',true)});
+document.querySelectorAll('[data-lfs]').forEach(b=>b.onclick=()=>{const c=CATS.find(x=>x.name===b.dataset.lfs),v=document.querySelector(`[data-lf="${c.name}"]`).value.trim();if(v===''||isNaN(+v)||+v<0)return msg('ফি সংখ্যা হতে হবে, ঋণাত্মক নয়');const o=c.fee;c.fee=String(+v);log('তালিকা ফি, '+c.name,o,c.fee,'');msg('সংরক্ষিত হয়েছে, খাতায় লেখা হয়েছে',true)});
+document.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{const c=CATS.find(x=>x.name===b.dataset.lo),r=document.getElementById('lr-'+c.name).value.trim();if(!r)return msg(c.open?'বন্ধ করার কারণ লিখুন':'কাগজ যাচাইয়ের কারণ লিখুন, ছাড়া চালু হবে না');const o=c.open;c.open=!c.open;log('বাজারে '+c.name,o?'চালু':'বন্ধ',c.open?'চালু':'বন্ধ',r);msg(c.open?'চালু হয়েছে, কারণ খাতায় লেখা হয়েছে':'বন্ধ হয়েছে',true)});
+document.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{const n=b.dataset.cs,c=CATS.find(x=>x.name===n),v=document.querySelector(`[data-cp="${n}"]`).value.trim();if(v===''||isNaN(+v)||+v<0||+v>100)return msg('কমিশন ০ থেকে ১০০-এর মধ্যে সংখ্যা হতে হবে');const o=c.pct;c.pct=String(+v);log('কমিশন %, '+c.name,o,c.pct,'');msg('সংরক্ষিত হয়েছে, খাতায় লেখা হয়েছে',true)});
+$('na').onclick=()=>{const n=$('nn').value.trim(),p=$('np').value.trim(),r=$('nr').value;ND={n,p,r};if(!n)return msg('নাম লিখুন');if(CATS.some(c=>c.name===n))return msg('এই নামে ক্যাটাগরি আগেই আছে');if(p===''||isNaN(+p)||+p<0||+p>100)return msg('কমিশন ০ থেকে ১০০-এর মধ্যে সংখ্যা হতে হবে');if(r==='')return msg('ফেরতের ধরন বাছুন, না বাছলে চালু হবে না');CATS.push({name:n,pct:String(+p),nr:r==='1',kind:'product'});ND={n:'',p:'',r:''};log('নতুন ক্যাটাগরি',' ',n+', '+(+p)+'%, '+(r==='1'?'ফেরত নেই':'৭২ ঘণ্টায় ফেরত আছে'),'');msg('ক্যাটাগরি চালু হয়েছে',true)}}
+const APPEALS=[{id:'R-14',who:'সদস্য ১৮',sup:'আরিফ ফ্যাশন',item:'ছেলেদের কটন শার্ট',why:'ক্রেতা: সেলাই খুলে গেছে',rej:'সরবরাহকারী: ব্যবহার করা, ধোয়া',st:'a'},{id:'R-17',who:'সদস্য ৪১',sup:'কিনি সবাই সুপার শপ',item:'সয়াবিন তেল ৫ লিটার',why:'ক্রেতা: ঢাকনা খোলা ছিল',rej:'সরবরাহকারী: প্যাকেট ঠিক ছিল, ক্রেতা খুলেছে',st:'a'}];
+function rt(){const F=D.rflags;const ph=n=>`<div style="flex:1;min-width:0;border:1.5px dashed var(--line);border-radius:10px;padding:14px 4px;text-align:center;font-size:12px;color:var(--mut)">${n}</div>`;
+$('main').innerHTML=`<div class="card"><h2>আপিলের রায়</h2><div class="nt">সরবরাহকারী প্রত্যাখ্যান করলে ক্রেতা একবার আপিল করতে পারেন। তিন দিকের ছবি পাশাপাশি দেখে রায় দিন। রায়ের কারণ লিখতে হবে। ছবিতে পরিষ্কার না হলে ক্রেতার পক্ষে রায় দেওয়া হয়, ক্ষতি সরবরাহকারীর হিসাব থেকে কাটা।</div></div>`+
+APPEALS.map((x,i)=>`<div class="card"><div class="row" style="border:0"><div><b>${x.item}</b><div class="nt">${x.who} · ${x.sup}</div></div><span class="pill ${x.st==='a'?'p':x.st==='c'?'d':'x'}">${x.st==='a'?'রায় বাকি':x.st==='c'?'ক্রেতার পক্ষে':'সরবরাহকারীর পক্ষে'}</span></div>
+<div class="nt">${x.why}</div><div class="nt">${x.rej}</div>
+<div style="display:flex;gap:6px;margin:8px 0">${ph('ক্রেতার ছবি')}${ph('কুরিয়ারের ছবি')}${ph('সরবরাহকারীর ছবি')}</div>
+${x.st==='a'?`<input id="rn${i}" placeholder="রায়ের কারণ লিখুন" style="width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)"><div class="er" id="re${i}"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b ok" data-ad="${i}" data-w="c">ক্রেতার পক্ষে, টাকা ফেরত</button><button class="b g" data-ad="${i}" data-w="s">সরবরাহকারীর পক্ষে</button></div>`:`<div class="nt good">রায় হয়ে গেছে, খাতায় লেখা আছে</div>`}</div>`).join('')+
+`<div class="card"><h2>লাল চিহ্ন: বারবার ফেরত</h2><div class="nt">${S.return_flag_count.val}বার বা বেশি ফেরত, ${S.return_flag_days.val} দিনের মধ্যে। অ্যাপ নিজে শাস্তি দেয় না, আপনি দেখে সিদ্ধান্ত নেবেন।</div>${F.customers.length?F.customers.map(n=>`<div class="row"><b>${n}</b><span class="pill x">ক্রেতা, দেখুন</span></div>`).join(''):'<div class="nt">এখন কেউ নেই</div>'}</div>
+<div class="card"><h2>লাল চিহ্ন: সরবরাহকারী</h2><div class="nt">অন্তত ${S.supplier_flag_min_cases.val}টি ফেরতের মধ্যে ${S.supplier_reject_flag_pct.val}% বা বেশি প্রত্যাখ্যান বা আপিলে ক্রেতার জয়। চিহ্ন পেলে ওই সরবরাহকারীর পেমেন্ট যাচাইয়ের জন্য আটকে রাখা যায়।</div>${F.suppliers.length?F.suppliers.map(n=>`<div class="row"><b>${n}</b><span class="pill x">পেমেন্ট যাচাই করুন</span></div>`).join(''):'<div class="nt">এখন কেউ নেই</div>'}</div>`;
+document.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ad,why=$('rn'+i).value.trim();if(!why){$('re'+i).textContent='রায়ের কারণ লিখতে হবে';return}const c=b.dataset.w==='c';APPEALS[i].st=b.dataset.w;log('আপিলের রায়, '+APPEALS[i].id,'রায় বাকি',c?'ক্রেতার পক্ষে':'সরবরাহকারীর পক্ষে',why);draw()})}
+const VL=['warning','hold','suspend'],VN={warning:'সতর্কতা',hold:'পেমেন্ট আটক',suspend:'সরবরাহকারী বন্ধ'};
+const VS={evidence:'প্রমাণ জমা',verified:'যাচাই হয়েছে',dismissed:'প্রমাণ অপর্যাপ্ত, বাতিল',notice:'নোটিশ পাঠানো, জবাবের অপেক্ষা',replied:'জবাব এসেছে',late:'জবাব আসেনি, সময় পেরিয়েছে',decided:'শাস্তি দেওয়া হয়েছে',appealed:'আপিল চলছে',final:'চূড়ান্ত'};
+const PRIOR={'রূপসী বস্ত্রালয়':1,'আরিফ ফ্যাশন':0,'কিনি সবাই সুপার শপ':0,'সিলেট টি হাউস':0};
+let VC=[{id:'V-1',sup:'আরিফ ফ্যাশন',k:'packet_card',ev:'ফেরত পণ্যের প্যাকেটে ভিজিটিং কার্ডের ছবি',st:'evidence',log:[]},{id:'V-2',sup:'রূপসী বস্ত্রালয়',k:'off_contact',ev:'ক্রেতার অভিযোগ ও চ্যাটের রেকর্ড: বাইরে ফোনে ডাকা',st:'replied',reply:'ভুল করে ফেলেছি, আর হবে না',log:[]}],vmsg='',vnew={s:'',k:'',e:''};
+const vt=k=>D.vtypes.find(x=>x.k===k),sugg=(k,p)=>vt(k).severe?'suspend':VL[Math.min(p,2)];
+function vl(){const sel=(id,opts,cur)=>`<select class="n" style="width:100%;text-align:left" id="${id}">${opts}</select>`;
+$('main').innerHTML=`<div class="card"><h2>সরবরাহকারীর নিয়ম ভাঙা</h2><div class="nt">ধাপ: প্রমাণ, যাচাই, লিখিত নোটিশ, জবাব, শাস্তি, একবার আপিল। প্রতিটা ধাপে কারণ লিখতে হয়। জবাবের সময় ${bn(D.vdays)} দিন (আইনজীবী ঠিক করবেন)। প্রমাণ ছাড়া মামলা খোলা যায় না।</div><div class="er" id="vm" ${vmsg?'':'hidden'}>${vmsg}</div></div>`+
+VC.map((c,i)=>{const p=PRIOR[c.sup]||0,sg=sugg(c.k,p);const note=`<input id="vn${i}" placeholder="কারণ বা নোট লিখুন" style="width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);margin-top:8px">`;
+let act='';
+if(c.st==='evidence')act=note+`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b ok" data-v="${i}" data-a="ver">প্রমাণ ঠিক, এগোন</button><button class="b g" data-v="${i}" data-a="dis">প্রমাণ অপর্যাপ্ত</button></div>`;
+else if(c.st==='verified')act=`<button class="b" style="margin-top:8px" data-v="${i}" data-a="not">লিখিত নোটিশ পাঠান</button>`;
+else if(c.st==='notice')act=`<div class="nt" style="margin-top:8px">জবাবের সময় চলছে। (নমুনা বোতাম)</div><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="b g" data-v="${i}" data-a="rep">সরবরাহকারী জবাব দিল</button><button class="b g" data-v="${i}" data-a="late">জবাবের সময় পেরোল</button></div>`;
+else if(c.st==='replied'||c.st==='late')act=`${c.reply?`<div class="nt" style="margin-top:6px">জবাব: ${c.reply}</div>`:'<div class="nt" style="margin-top:6px">জবাব আসেনি, সময় পেরিয়েছে</div>'}<label class="nt" style="display:block;margin-top:8px">শাস্তি (প্রস্তাব: ${VN[sg]})</label><select class="n" style="width:100%;text-align:left" id="vp${i}">${VL.map(x=>`<option value="${x}" ${x===sg?'selected':''}>${VN[x]}</option>`).join('')}</select>${note}<button class="b" style="margin-top:8px" data-v="${i}" data-a="dec">শাস্তি দিন</button>`;
+else if(c.st==='decided')act=`<div class="row"><span>শাস্তি</span><b>${VN[c.pen]}</b></div>${c.below?'<div class="nt" style="color:var(--warn)">প্রস্তাবের চেয়ে কম দেওয়া হয়েছে, কারণ খাতায় আছে</div>':''}<div class="nt">${c.pen!=='warning'?'ওই সরবরাহকারীর পেমেন্ট এখন আটক। ':''}সরবরাহকারী একবার আপিল করতে পারেন।</div><button class="b g" style="margin-top:6px" data-v="${i}" data-a="apl">সরবরাহকারী আপিল করল (নমুনা)</button><button class="b ok" style="margin-top:6px" data-v="${i}" data-a="fin0">আপিল ছাড়াই চূড়ান্ত করুন</button>`;
+else if(c.st==='appealed')act=note+`<label class="nt" style="display:block;margin-top:8px">চূড়ান্ত শাস্তি</label><select class="n" style="width:100%;text-align:left" id="vp${i}"><option value="none">শাস্তি বাতিল</option>${VL.map(x=>`<option value="${x}" ${x===c.pen?'selected':''}>${VN[x]}</option>`).join('')}</select><button class="b" style="margin-top:8px" data-v="${i}" data-a="fin">চূড়ান্ত রায়</button>`;
+else if(c.st==='final')act=`<div class="row"><span>চূড়ান্ত</span><b>${c.pen&&c.pen!=='none'?VN[c.pen]:'শাস্তি নেই'}</b></div>`;
+return `<div class="card"><div class="row" style="border:0"><div><b>${c.sup}</b><div class="nt">${c.id} · ${vt(c.k).n}${vt(c.k).severe?' · গুরুতর':''}</div></div><span class="pill ${c.st==='final'||c.st==='dismissed'?'d':c.st==='decided'?'x':'p'}">${VS[c.st]}</span></div><div class="nt">প্রমাণ: ${c.ev}</div><div class="nt">আগে প্রমাণিত: ${bn(p)}বার</div>${act}</div>`}).join('')+
+`<div class="card"><h2>নতুন মামলা</h2><div class="nt">সরবরাহকারী, ধরন আর প্রমাণ, তিনটাই না দিলে খোলা যায় না।</div>
+<div class="row"><span>সরবরাহকারী</span><select class="n" style="width:auto;text-align:left" id="vs"><option value="">বাছুন</option>${Object.keys(PRIOR).map(x=>`<option ${vnew.s===x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="row"><span>ধরন</span><select class="n" style="width:auto;text-align:left;max-width:60%" id="vk"><option value="">বাছুন</option>${D.vtypes.map(x=>`<option value="${x.k}" ${vnew.k===x.k?'selected':''}>${x.n}</option>`).join('')}</select></div>
+<input id="ve" placeholder="প্রমাণ, যেমন ছবির বিবরণ বা চ্যাটের অংশ" value="${vnew.e}" style="width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);margin-top:8px"><button class="b ok" style="margin-top:8px" id="vo">মামলা খুলুন</button></div>`;
+const msg=m=>{vmsg=m;vl();$('vm').hidden=false};
+const need=i=>{const v=$('vn'+i);const t=v?v.value.trim():'';return t};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const i=+b.dataset.v,c=VC[i],a=b.dataset.a,n=need(i);
+ const L=(x,t)=>{c.log.push([x,t]);log('নিয়ম ভাঙা, '+c.id,VS[c.st],x,t)};
+ if(a==='ver'){if(!n)return msg('যাচাইয়ের কারণ লিখতে হবে');L('যাচাই',n);c.st='verified'}
+ else if(a==='dis'){if(!n)return msg('কারণ লিখতে হবে');L('বাতিল',n);c.st='dismissed'}
+ else if(a==='not'){L('নোটিশ','');c.st='notice'}
+ else if(a==='rep'){c.reply='ভুল করে ফেলেছি, আর হবে না';c.st='replied'}
+ else if(a==='late'){c.reply='';c.st='late'}
+ else if(a==='dec'){if(!n)return msg('সিদ্ধান্তের কারণ লিখতে হবে');const p=$('vp'+i).value;c.pen=p;c.below=VL.indexOf(p)<VL.indexOf(sugg(c.k,PRIOR[c.sup]||0));L('শাস্তি: '+VN[p],n);c.st='decided'}
+ else if(a==='apl'){c.st='appealed'}
+ else if(a==='fin0'){L('চূড়ান্ত','আপিল নেই');c.st='final'}
+ else if(a==='fin'){if(!n)return msg('কারণ লিখতে হবে');c.pen=$('vp'+i).value;L('চূড়ান্ত: '+(c.pen==='none'?'বাতিল':VN[c.pen]),n);c.st='final'}
+ vmsg='';draw()});
+$('vo').onclick=()=>{vnew={s:$('vs').value,k:$('vk').value,e:$('ve').value.trim()};if(!vnew.s||!vnew.k)return msg('সরবরাহকারী আর ধরন বাছুন');if(!vnew.e)return msg('প্রমাণ ছাড়া মামলা খোলা যায় না');VC.push({id:'V-'+(VC.length+1),sup:vnew.s,k:vnew.k,ev:vnew.e,st:'evidence',log:[]});vnew={s:'',k:'',e:''};vmsg='';draw()}}
+function wd(){const open=REQ.filter(r=>r.st==='p');const sum=open.reduce((a,r)=>a+ +r.amount,0);
+$('main').innerHTML=`<div class="card"><h2>আজ রাতে পাঠানোর তালিকা</h2><div class="row"><span>অপেক্ষমাণ আবেদন</span><b>${bn(open.length)}টি, ${tk(sum)}</b></div><div class="nt">প্রতিটা হিসাব সদস্যের এনআইডির নামে যাচাই হওয়া। বিকাশ বা ব্যাংক অ্যাপে পাঠিয়ে এখানে "পাঠানো হয়েছে" চাপুন।</div></div>`+
+REQ.map((r,i)=>`<div class="card"><div class="row"><div><b>${r.member}</b><div class="nt">${r.account}</div></div><div style="text-align:right"><b>${tk(r.amount)}</b><div><span class="pill ${r.st==='p'?'p':r.st==='d'?'d':'x'}">${r.st==='p'?'অপেক্ষমাণ':r.st==='d'?'পাঠানো হয়েছে':'ফেরত'}</span></div></div></div>${r.st==='p'?`<div class="rs"><span class="nt">চার্জ ৳</span><input style="flex:none;min-width:0;width:90px" id="ch${i}" value="${r.charge}" inputmode="decimal"><span class="nt">হাতে যাবে ${tk(+r.amount-(+r.tds)-(+r.charge))}</span></div><div class="rs"><button class="b ok" data-p="${i}">পাঠানো হয়েছে</button><button class="b r" data-x="${i}">ফেরত দিন</button></div>`:r.st==='d'?`<div class="nt">চার্জ ${tk(r.charge)}, টিডিএস ${tk(r.tds)}, হাতে ${tk(+r.amount-(+r.tds)-(+r.charge))}</div>`:''}</div>`).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;const c=parseFloat($('ch'+i).value);if(isNaN(c)||c<0||c+ +REQ[i].tds>+REQ[i].amount)return alert2('চার্জ ঠিক নয়');REQ[i].charge=String(c);REQ[i].st='d';log('টাকা পাঠানো, '+REQ[i].member,'অপেক্ষমাণ','পাঠানো হয়েছে',tk(REQ[i].amount));draw()});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x;REQ[i].st='x';log('আবেদন ফেরত, '+REQ[i].member,'অপেক্ষমাণ','ফেরত','টাকা সদস্যের ব্যালেন্সে ফিরেছে');draw()})}
+function alert2(m){const e=document.createElement('div');e.className='er';e.textContent=m;$('main').prepend(e);setTimeout(()=>e.remove(),2500)}
+function al(){$('main').innerHTML=`<div class="card"><div class="nt">অ্যাপ নিজে কোনো শাস্তি দেয় না। আপনি দেখে সিদ্ধান্ত নেন, আর প্রতিটা সিদ্ধান্ত খাতায় লেখা থাকে। এক এনআইডির অনেক আইডি সন্দেহজনক নয়।</div></div>`+(ALERTS.length?ALERTS.map(a=>`<div class="card"><b>${a.t}</b><div class="nt">${a.d}</div><div class="nt">${a.who}</div><div class="rs"><button class="b g" data-a="${a.id}|ঠিক আছে">ঠিক আছে</button><button class="b g" data-a="${a.id}|সতর্কতা পাঠানো">সতর্কতা</button><button class="b" data-a="${a.id}|আইডি স্থগিত, কমিশন আটক">স্থগিত</button><button class="b r" data-a="${a.id}|আইডি বন্ধ (প্রমাণসহ)">বন্ধ</button></div></div>`).join(''):'<div class="card good">কোনো লাল সতর্কতা নেই</div>');
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const [id,act]=b.dataset.a.split('|');const i=ALERTS.findIndex(a=>a.id==id);log('সতর্কতা: '+ALERTS[i].t,'খোলা',act,ALERTS[i].who);ALERTS.splice(i,1);draw()})}
+function tx(){const on=S.tds_enabled.val;$('main').innerHTML=`<div class="card"><h2>টিডিএস</h2><div class="row"><span>অবস্থা</span><b class="${on?'good':''}">${on?'চালু':'বন্ধ'}</b></div><div class="row"><span>হার, টিআইএন থাকলে</span><b>${fx(S.tds_rate.val)}%</b></div><div class="row"><span>হার, টিআইএন না থাকলে</span><b>${fx(S.tds_rate_no_tin.val)}%</b></div><div class="nt">চালু বা বন্ধ ও হার "সেটিং" পাতার "কর" ঘরে বদলান।</div></div>
+<div class="card"><h2>নভেম্বর মাসের রিপোর্ট (নমুনা)</h2><div style="overflow-x:auto"><table><tr><th>সদস্য</th><th>টিআইএন</th><th class="r">তোলা</th><th class="r">কাটা</th></tr>${TDS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td></tr>`).join('')}</table></div><div class="nt">মাসের শেষে এই তালিকা দিয়ে সরকারকে জমা ও সদস্যকে সনদ দেওয়া হয়। বন্ধ থাকলে তালিকা খালি আসে। এই সংখ্যা উদাহরণ।</div></div>`}
+function lg(){$('main').innerHTML=`<div class="card"><h2>বদলের খাতা</h2>${LOG.length?LOG.map(l=>`<div class="log"><b>${l.k}</b>: ${l.o} → ${l.n}${l.r?`<small>কারণ: ${l.r}</small>`:''}<small>অ্যাডমিন বাবু · ${l.t.toLocaleTimeString('bn-BD')}</small></div>`).join(''):'<div class="nt">এই সেশনে এখনো কিছু বদলানো হয়নি। প্রতিটা বদল এখানে কে, কখন, আগে কী ছিল, কারণসহ লেখা থাকে। কিছু মোছা যায় না।</div>'}</div>`}
+draw();
+</script>

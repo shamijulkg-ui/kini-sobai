@@ -1,0 +1,25 @@
+{% extends "admin_base.html" %}
+{% block title %}চ্যাট — {{ supplier_name }}{% endblock %}
+{% block content %}
+
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('admin_product_chats') }}" style="color:var(--muted-ink); text-decoration:none; font-size:18px">‹</a>
+  <h1 style="font-size:17px">কাস্টমার {{ mid }} ↔ {{ supplier_name }}</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:10px; padding:0 max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="muted" style="font-size:11.5px; padding:0 4px">শুধু পড়ার জন্য — অ্যাডমিন এখানে লিখতে পারে না।</div>
+
+  {% for m in messages %}
+  <div style="display:flex; {{ 'justify-content:flex-end' if m.sender == 'customer' else 'justify-content:flex-start' }}">
+    <div class="card" style="max-width:78%; padding:10px 14px; background:{{ 'var(--accent)' if m.sender == 'customer' else 'var(--surface)' }}; color:{{ 'var(--accent-ink)' if m.sender == 'customer' else 'var(--ink)' }}; border-color:transparent">
+      <div class="muted" style="font-size:10px; margin-bottom:3px; {{ 'color:var(--accent-ink); opacity:.8' if m.sender == 'customer' }}">{{ 'কাস্টমার' if m.sender == 'customer' else 'সাপ্লায়ার' }}</div>
+      <div style="font-size:13.5px; white-space:pre-wrap">{{ m.text }}</div>
+      <div style="font-size:10.5px; margin-top:4px; opacity:.75">{{ m.at.strftime('%d %b, %I:%M %p') }}</div>
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}
