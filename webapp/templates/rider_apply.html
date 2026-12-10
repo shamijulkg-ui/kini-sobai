@@ -5,7 +5,7 @@
 <div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:18px max(16px, env(safe-area-inset-left,0px)) 24px max(16px, env(safe-area-inset-right,0px))">
 
   <h1 style="font-size:19px">রাইডার হতে আবেদন করো</h1>
-  <div class="muted" style="font-size:12.5px">কাছের-এলাকার ডেলিভারির জন্য আমাদের রাইডার হতে চাইলে নিচের সব তথ্য দাও। দুইটা রেফারেন্স ছাড়া আবেদন গ্রহণ হবে না — যে দোকানের মাধ্যমে আসছো তার রেফারেল-টিম-মেম্বারের আইডি, আর একজন টপ ম্যাচার টিম-মেম্বারের আইডি। দুই রেফারেন্সই তোমার নিজের থানার হতে হবে।</div>
+  <div class="muted" style="font-size:12.5px">কাছের-এলাকার ডেলিভারির জন্য আমাদের রাইডার হতে চাইলে নিচের সব তথ্য দাও। দুইটা রেফারেন্স ছাড়া আবেদন গ্রহণ হবে না — যে দোকানের মাধ্যমে আসছো তার রেফারেল-টিম-মেম্বারের আইডি, আর একজন টপ অ্যাচিভার টিম-মেম্বারের আইডি। দুই রেফারেন্সই তোমার নিজের থানার হতে হবে।</div>
 
   {% if submitted %}
   <div class="card" style="padding:18px; text-align:center">
@@ -36,7 +36,7 @@
     <input class="field" name="guarantor_phone" placeholder="জামিনদারের ফোন" required>
     <div class="muted" style="font-size:12.5px; margin-top:4px">দুইটা রেফারেন্স</div>
     <input class="field" name="shop_ref" placeholder="যে দোকানের মাধ্যমে আসছো তার আইডি (যেমন PS1234)" required>
-    <input class="field" name="top_matcher_ref" placeholder="টপ ম্যাচার টিম-মেম্বারের আইডি" required>
+    <input class="field" name="top_matcher_ref" placeholder="টপ অ্যাচিভার টিম-মেম্বারের আইডি" required>
     <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; margin-top:6px">
       <input type="checkbox" name="agreement_accepted" value="1" required style="margin-top:3px">
       <span>চুক্তিপত্রে সম্মতি দিচ্ছি — টাকা জমা না দিলে বা পালিয়ে গেলে বিশ্বাসভঙ্গ/প্রতারণার আইনি শর্ত মেনে নিচ্ছি।</span>
