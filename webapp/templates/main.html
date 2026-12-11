@@ -29,8 +29,8 @@
       <div style="font-weight:600; color:{{ status_color }}">তুমি এখন {{ status_label }}</div>
       <div class="muted" style="font-size:13px; margin-top:2px">
         {% if v.days_left is not none and v.days_left >= 0 %}তোলা চালু আছে — মেয়াদ শেষ হতে আর {{ v.days_left }} দিন বাকি
-        {% elif v.days_left is not none %}তোলার মেয়াদ শেষ হয়ে গেছে — আবার সক্রিয় হতে নতুন পয়েন্ট কেনো
-        {% else %}এখনো কোনো পয়েন্ট কেনা হয়নি{% endif %}
+        {% elif v.days_left is not none %}তোলার মেয়াদ শেষ হয়ে গেছে — আবার সক্রিয় হতে নতুন পয়েন্টের কেনাকাটা করো
+        {% else %}এখনো কোনো পয়েন্টের কেনাকাটা হয়নি{% endif %}
       </div>
     </div>
   </div>
