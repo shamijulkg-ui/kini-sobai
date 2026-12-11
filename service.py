@@ -297,6 +297,11 @@ class Service:
             self.market.submit_margin_proposal(d['id'], d['sid'], d['product'], d['brand'], d.get('margin_pct'),
                                                 d.get('cost_price'), d.get('sale_price'), d.get('note', ''),
                                                 now=datetime.fromisoformat(d['now']))
+        elif kind == 'commission_proposal_submit':
+            self.market.propose_commission_pct(d['sid'], d['pct'], d['by'], d.get('reason', ''),
+                                                now=datetime.fromisoformat(d['now']))
+        elif kind == 'commission_proposal_clear':
+            self.market.clear_commission_proposal(d['sid'])
         elif kind == 'market_order':
             self.market.place_order(e, self.settings, d['oid'], d['buyer'], d['pid'], d['qty'],
                                      datetime.fromisoformat(d['when']), d.get('address'),
@@ -477,6 +482,12 @@ class Service:
             raise ValueError('কমিশন % বসানোর আগে দোকানির ফোনে পাঠানো ওটিপি যাচাই করতে হবে')
         self.set_category(at, sid, pct, by, reason)
         self.do('consume_otp', at, mid=sid, purpose='commission_pct')
+        self.do('commission_proposal_clear', at, sid=sid)
+
+    def propose_commission_pct(self, at, sid, pct, by, reason=''):
+        """১১ ডিসেম্বর: মডারেটর শুধু প্রস্তাব জমা দিতে পারে, সরাসরি % বসাতে পারে না — অ্যাডমিন নিজে
+        ওটিপি দিয়ে set_supplier_commission_pct দিয়ে চূড়ান্ত করলেই আসলে কার্যকর হয়।"""
+        self.do('commission_proposal_submit', at, sid=sid, pct=str(pct), by=by, reason=reason, now=at.isoformat())
 
     def submit_margin_proposal(self, at, id, sid, product, brand, margin_pct=None, cost_price=None,
                                 sale_price=None, note=''):
@@ -641,8 +652,10 @@ class Service:
         if self.settings.val.get('withdraw_otp'):
             self.do('consume_otp', at, mid=mid, purpose='withdraw')      # একবার ব্যবহারের পর ওটিপি শেষ (পুনরায় খুললেও একই থাকে)
         return f'W{len(self._eng().withdrawals)}'
-    def pay_withdrawal(self, at, wid, charge): self.do('withdraw_paid', at, wid=wid, charge=str(charge), day=at.date().isoformat())
-    def reject_withdrawal(self, at, wid, reason=''): self.do('withdraw_reject', at, wid=wid, reason=reason, day=at.date().isoformat())
+    def pay_withdrawal(self, at, wid, charge, by=None):
+        self.do('withdraw_paid', at, wid=wid, charge=str(charge), day=at.date().isoformat(), by=by)
+    def reject_withdrawal(self, at, wid, reason='', by=None):
+        self.do('withdraw_reject', at, wid=wid, reason=reason, day=at.date().isoformat(), by=by)
     def confirm_cash_shop_withdraw(self, at, shop, mid, otp_entered):
         """দোকানদার মেম্বারের আইডি + সে দেখানো ওটিপি দিয়ে — তার দোকানের নামে থাকা পেন্ডিং ক্যাশ-উইথড্র খুঁজে পরিশোধ করে।"""
         e = self._eng()
@@ -1203,6 +1216,50 @@ class Service:
 
     def reactivation_log(self):
         return [dict(mid=r['mid'], day=r['day'].isoformat()) for r in self._eng().reactivation_log()]
+
+    # ---------- স্টাফ (অ্যাডমিন+মডারেটর) কাজের লগ — ১১ ডিসেম্বর ----------
+    # প্রতিটা সারির মানে বানানোর ছোট ফাংশন (kind -> label, বিবরণ)
+    _STAFF_LOG_LABELS = {
+        'approve_supplier': 'সাপ্লায়ার/দোকান অনুমোদন',
+        'approve_rider': 'রাইডার অনুমোদন',
+        'approve_product': 'প্রোডাক্ট অনুমোদন',
+        'approve_courier': 'কুরিয়ার অনুমোদন',
+        'fraud_decision': 'ফ্রড সিদ্ধান্ত',
+        'commission_proposal_submit': 'কমিশন % প্রস্তাব জমা',
+        'setting': 'সেটিংস/কমিশন পরিবর্তন',
+        'withdraw_paid': 'উত্তোলন পরিশোধ',
+        'withdraw_reject': 'উত্তোলন বাতিল',
+        'decide_price_change': 'দাম-পরিবর্তনের অনুরোধ সিদ্ধান্ত',
+    }
+
+    def staff_action_log(self, limit=200):
+        """অ্যাডমিন-অনলি পাতার জন্য — কে (অ্যাডমিন/মডারেটর) কবে কী কাজ করলো তার ইতিহাস, নতুন আগে।"""
+        rows = self.db.execute(
+            'select at, kind, data from events where kind in (%s) order by id desc limit ?' %
+            ','.join('?' * len(self._STAFF_LOG_LABELS)),
+            (*self._STAFF_LOG_LABELS.keys(), limit)
+        ).fetchall()
+        out = []
+        for at, kind, data in rows:
+            d = json.loads(data)
+            by = d.get('by')
+            if not by:
+                continue
+            detail = ''
+            if kind == 'approve_supplier': detail = d.get('sid', '')
+            elif kind == 'approve_rider': detail = d.get('rid', '')
+            elif kind == 'approve_product': detail = d.get('pid', '')
+            elif kind == 'approve_courier': detail = d.get('cid', '')
+            elif kind == 'fraud_decision': detail = f"{d.get('target','')} — {d.get('decision','')}"
+            elif kind == 'commission_proposal_submit': detail = f"দোকান {d.get('sid','')} — প্রস্তাব {d.get('pct','')}%"
+            elif kind == 'setting': detail = f"{d.get('what','')}: {d.get('key','')} = {d.get('value','')}"
+            elif kind == 'withdraw_paid': detail = d.get('wid', '')
+            elif kind == 'withdraw_reject': detail = d.get('wid', '')
+            elif kind == 'decide_price_change':
+                detail = f"{d.get('rid','')} — {'অনুমোদন' if d.get('approve') else 'বাতিল'}"
+            out.append(dict(at=at, kind=kind, label=self._STAFF_LOG_LABELS.get(kind, kind), by=by,
+                             detail=detail, reason=d.get('reason', '')))
+        return out
 
     def preregister(self, at, mid, name, phone=None, email=None):
         self.do('preregister', at, mid=mid, name=name, phone=phone, email=email)

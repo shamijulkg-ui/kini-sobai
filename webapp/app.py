@@ -209,12 +209,24 @@ def _inject_notif_count():
             ctx['admin_support_pending_count'] = svc().support_pending_reply_count()
         except Exception:
             pass
+    # ১১ ডিসেম্বর: কমিশন % চূড়ান্ত করার মতো স্পর্শকাতর ফর্ম অ্যাডমিন-অনলি দেখানোর জন্য টেমপ্লেটে ফ্ল্যাগ
+    ctx['is_full_admin'] = bool(session.get('mid') == ADMIN_MID and session.get('admin_verified'))
     return ctx
 
 
 ADMIN_MID = 'BABU'  # টেস্ট মোডে: BABU আইডি দিয়ে লগইন করলে অ্যাডমিন হিসেবে গণ্য
 ADMIN_TEST_PASSWORD = 'admin123'  # শুধু টেস্ট মোডের জন্য স্থির পাসওয়ার্ড — আসল হোস্টিংয়ে ডেভেলপার আসল নিরাপত্তা বসাবেন
 STAFF_OPEN_ENDPOINTS = {'staff_login', 'staff_verify_otp'}  # ১১ ডিসেম্বর: অ্যাডমিন+মডারেটর একই গোপন লগইন-পথ ব্যবহার করে
+
+
+def current_staff_actor():
+    """১১ ডিসেম্বর: এই মুহূর্তে কে অ্যাডমিন/মডারেটর-পাতায় কাজ করছে তার আসল আইডি — অনুমোদন/পরিবর্তনের
+    লগে সঠিক ব্যক্তির নাম রাখার জন্য। আগে সবসময় ভুলভাবে ADMIN_MID হার্ডকোড করা ছিল, মডারেটর করলেও।"""
+    if session.get('mid') == ADMIN_MID and session.get('admin_verified'):
+        return ADMIN_MID
+    if session.get('stid') and session.get('staff_verified'):
+        return session['stid']
+    return ADMIN_MID  # নিরাপদ ফলব্যাক, বাস্তবে এই অবস্থায় পাতাতেই ঢোকা যেত না
 
 # ১১ ডিসেম্বর: প্রতিটা অ্যাডমিন-পাতা কোন ডিপার্টমেন্টের আওতায় — মডারেটরের সেই ডিপার্টমেন্টের
 # অ্যাক্সেস থাকলেই শুধু ঢুকতে পারবে। অ্যাডমিন (BABU) সবসময় সব ডিপার্টমেন্টের পূর্ণ অ্যাক্সেস পায়,
@@ -238,8 +250,10 @@ ADMIN_DEPARTMENT_OF_ENDPOINT = {
     'admin_supplier_approve': 'suppliers',
     'admin_register_physical_shop': 'suppliers',
     'admin_margin_proposals': 'suppliers',
-    'admin_commission_request_otp': 'suppliers',
-    'admin_commission_set': 'suppliers',
+    'admin_commission_propose': 'suppliers',  # ১১ ডিসেম্বর: মডারেটর শুধু প্রস্তাব দিতে পারে
+    # admin_commission_request_otp ও admin_commission_set ইচ্ছাকৃতভাবে এই তালিকায় নেই — শুধু
+    # অ্যাডমিন (BABU) নিজে চূড়ান্তভাবে কমিশন % বসাতে পারবে, কোনো মডারেটর না (ঘুষ খেয়ে কম কমিশন
+    # দেওয়ার সুযোগ ঠেকানোর সুরক্ষা — মডারেটর শুধু প্রস্তাব দেয়, অ্যাডমিন ওটিপি দিয়ে চূড়ান্ত করে)
     'admin_supplier_challan': 'suppliers',
     'admin_supplier_set_type': 'suppliers',
     'admin_supplier_set_referrer': 'suppliers',
@@ -1860,7 +1874,7 @@ def _after_withdraw_action_redirect():
 def admin_withdraw_pay(wid):
     s = svc()
     try:
-        s.pay_withdrawal(now(), wid, charge=D(0))
+        s.pay_withdrawal(now(), wid, charge=D(0), by=current_staff_actor())
         flash('পরিশোধ হিসেবে চিহ্নিত করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -1872,7 +1886,7 @@ def admin_withdraw_reject(wid):
     s = svc()
     reason = request.form.get('reason', '')
     try:
-        s.reject_withdrawal(now(), wid, reason)
+        s.reject_withdrawal(now(), wid, reason, by=current_staff_actor())
         flash('আবেদন বাতিল করা হয়েছে, টাকা ফেরত জমা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -1932,7 +1946,7 @@ def admin_fraud_decide():
     s = svc()
     target = request.form.get('target', '')
     decision = request.form.get('decision', '')
-    s.record_fraud_decision(now(), target, decision, by=ADMIN_MID)
+    s.record_fraud_decision(now(), target, decision, by=current_staff_actor())
     flash('সিদ্ধান্ত খাতায় লেখা হয়েছে।', 'success')
     return redirect(url_for('admin_members'))
 
@@ -2018,7 +2032,7 @@ def admin_supplier_mark_paid(sid):
 def admin_supplier_approve(sid):
     s = svc()
     try:
-        s.approve_supplier(now(), sid, by=ADMIN_MID)
+        s.approve_supplier(now(), sid, by=current_staff_actor())
         flash('অনুমোদন করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2039,7 +2053,7 @@ def admin_rider_approve(rid):
     s = svc()
     reason = request.form.get('reason', '').strip()
     try:
-        s.approve_rider(now(), rid, by=ADMIN_MID, reason=reason)
+        s.approve_rider(now(), rid, by=current_staff_actor(), reason=reason)
         flash('রাইডার অনুমোদন করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2348,7 +2362,7 @@ def admin_register_physical_shop():
                              commission_mode=commission_mode, area=area, map_link=map_link,
                              division=division, district=district, upazila=upazila, thana=thana)
         s.give_supplier_consent(now(), sid)
-        s.approve_supplier(now(), sid, by=ADMIN_MID, reason='ফিজিক্যাল দোকান — কাগজ/পরিচয় সরাসরি যাচাই করে যোগ করা হয়েছে')
+        s.approve_supplier(now(), sid, by=current_staff_actor(), reason='ফিজিক্যাল দোকান — কাগজ/পরিচয় সরাসরি যাচাই করে যোগ করা হয়েছে')
         flash(f'দোকান যোগ হয়েছে (আইডি: {sid})। '
               + ('এখন কমিশন % বসাতে নিচে থেকে কোড পাঠাও।' if commission_mode == 'fixed' else 'দোকান নিজের প্রোডাক্ট যোগ করলে আসল ক্যাটাগরির % হিসেবে কমিশন কাটবে।'),
               'success')
@@ -2578,6 +2592,21 @@ def admin_margin_proposals():
     return render_template('admin_margin_proposals.html', brand_rows=brand_rows, active='suppliers')
 
 
+@app.route('/admin/suppliers/<sid>/commission/propose', methods=['POST'])
+def admin_commission_propose(sid):
+    """১১ ডিসেম্বর: মডারেটরের জন্য — শুধু প্রস্তাব জমা দেয়, সরাসরি কমিশন % বসায় না। অ্যাডমিন নিজে
+    নিচের request-otp/set রুট দিয়ে (যেগুলো মডারেটরের জন্য বন্ধ) চূড়ান্ত করবে।"""
+    s = svc()
+    pct_raw = request.form.get('pct', '').strip()
+    reason = request.form.get('reason', '').strip()
+    try:
+        s.propose_commission_pct(now(), sid, D(pct_raw), by=current_staff_actor(), reason=reason)
+        flash('প্রস্তাব জমা হয়েছে — অ্যাডমিন দেখে চূড়ান্ত করবে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_suppliers'))
+
+
 @app.route('/admin/suppliers/<sid>/commission/request-otp', methods=['POST'])
 def admin_commission_request_otp(sid):
     s = svc()
@@ -2598,7 +2627,7 @@ def admin_commission_set(sid):
     pct_raw = request.form.get('pct', '').strip()
     try:
         s.verify_supplier_otp(now(), sid, 'commission_pct', code)
-        s.set_supplier_commission_pct(now(), sid, D(pct_raw), by=ADMIN_MID,
+        s.set_supplier_commission_pct(now(), sid, D(pct_raw), by=current_staff_actor(),
                                        reason='দোকানির সাথে কথা বলে, ওটিপি যাচাই করে কমিশন % ঠিক করা হয়েছে')
         flash('কমিশন % বসানো হয়েছে।', 'success')
     except Exception as e:
@@ -2613,8 +2642,8 @@ def admin_product_approve(pid):
     price_raw = request.form.get('price', '').strip()
     try:
         if price_raw:
-            s.set_product_price(now(), pid, D(price_raw), by=ADMIN_MID, reason=reason or 'অনুমোদনের সময় দাম ঠিক করা হয়েছে')
-        s.approve_product(now(), pid, by=ADMIN_MID, reason=reason)
+            s.set_product_price(now(), pid, D(price_raw), by=current_staff_actor(), reason=reason or 'অনুমোদনের সময় দাম ঠিক করা হয়েছে')
+        s.approve_product(now(), pid, by=current_staff_actor(), reason=reason)
         flash('প্রোডাক্ট অনুমোদন করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2701,7 +2730,7 @@ def admin_price_request_decide(rid):
     approve = request.form.get('decision') == 'approve'
     reason = request.form.get('reason', '').strip()
     try:
-        s.decide_price_change(now(), rid, approve=approve, by=ADMIN_MID, reason=reason)
+        s.decide_price_change(now(), rid, approve=approve, by=current_staff_actor(), reason=reason)
         flash('দাম বদলের অনুরোধ অনুমোদন করা হয়েছে।' if approve else 'দাম বদলের অনুরোধ বাতিল করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2714,7 +2743,7 @@ def admin_product_price_update(pid):
     price_raw = request.form.get('price', '').strip()
     reason = request.form.get('reason', '').strip()
     try:
-        s.set_product_price(now(), pid, D(price_raw), by=ADMIN_MID, reason=reason)
+        s.set_product_price(now(), pid, D(price_raw), by=current_staff_actor(), reason=reason)
         flash('দাম বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2772,7 +2801,7 @@ def admin_ad_package_update(size):
     fee_raw = request.form.get('fee', '').strip()
     days_raw = request.form.get('days', '').strip()
     try:
-        s.set_ad_package(now(), size, D(fee_raw), int(days_raw), by=ADMIN_MID)
+        s.set_ad_package(now(), size, D(fee_raw), int(days_raw), by=current_staff_actor())
         flash('বিজ্ঞাপন প্যাকেজ বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2944,7 +2973,7 @@ def admin_product_cancel_policy(pid):
             if h and pct:
                 steps.append((int(h), D(pct)))
         reason = request.form.get('reason', '').strip()
-        s.set_product_cancel(now(), pid, steps, by=ADMIN_MID, reason=reason)
+        s.set_product_cancel(now(), pid, steps, by=current_staff_actor(), reason=reason)
         if steps:
             flash('প্রোডাক্টের নিজস্ব বাতিল-নিয়ম বসানো হয়েছে।', 'success')
         else:
@@ -2996,7 +3025,7 @@ def admin_courier_approve(cid):
     s = svc()
     reason = request.form.get('reason', '').strip()
     try:
-        s.approve_courier(now(), cid, by=ADMIN_MID, reason=reason)
+        s.approve_courier(now(), cid, by=current_staff_actor(), reason=reason)
         flash('কুরিয়ার পার্টনার অনুমোদন করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -3019,7 +3048,7 @@ def admin_supplier_set_type(sid):
     s = svc()
     supplier_type = request.form.get('supplier_type', '').strip()
     try:
-        s.set_supplier_type(now(), sid, supplier_type, by=ADMIN_MID, reason='কাগজ/ব্যবসার আকার দেখে যাচাই করা হয়েছে')
+        s.set_supplier_type(now(), sid, supplier_type, by=current_staff_actor(), reason='কাগজ/ব্যবসার আকার দেখে যাচাই করা হয়েছে')
         flash('সরবরাহকারীর ধরন বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -3862,7 +3891,7 @@ def admin_setting_update(key):
             value = int(raw)
         else:
             value = raw
-        s.set_setting(now(), key, value, by=ADMIN_MID)
+        s.set_setting(now(), key, value, by=current_staff_actor())
         flash('সেটিং বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -3878,7 +3907,7 @@ def admin_setting_toggle(key):
         return redirect(url_for('admin_settings'))
     reason = request.form.get('reason', '').strip()
     try:
-        s.set_setting(now(), key, not s.settings.val[key], by=ADMIN_MID, reason=reason)
+        s.set_setting(now(), key, not s.settings.val[key], by=current_staff_actor(), reason=reason)
         flash('সুইচ বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -3890,7 +3919,7 @@ def admin_category_update(name):
     s = svc()
     pct_raw = request.form.get('pct', '').strip()
     try:
-        s.set_category(now(), name, D(pct_raw), by=ADMIN_MID)
+        s.set_category(now(), name, D(pct_raw), by=current_staff_actor())
         flash('কমিশন % বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -3906,6 +3935,17 @@ def admin_staff_page():
     mods = [dict(id=mo.id, name=mo.name, phone=mo.phone, active=mo.active, permissions=sorted(mo.permissions))
             for mo in s.staff.moderators.values()]
     return render_template('admin_staff.html', moderators=mods, departments=DEPARTMENTS, active='staff')
+
+
+@app.route('/admin/staff/log')
+def admin_staff_log():
+    """মডারেটরদের কাজের ইতিহাস — শুধু অ্যাডমিনের জন্য (১১ ডিসেম্বর), কোনো মডারেটর এটা দেখতে পারবে না।"""
+    s = svc()
+    rows = s.staff_action_log()
+    mod_names = {mo.id: mo.name for mo in s.staff.moderators.values()}
+    for r in rows:
+        r['by_label'] = 'অ্যাডমিন (BABU)' if r['by'] == ADMIN_MID else mod_names.get(r['by'], r['by'])
+    return render_template('admin_staff_log.html', rows=rows, active='staff')
 
 
 @app.route('/admin/staff/add', methods=['POST'])
@@ -4045,7 +4085,7 @@ def admin_member_report():
     data = dict(id=mid, name=reg.get('name') or mid, phone=reg.get('phone') or '—',
                 rank_name=RANKS[rank_no - 1] if rank_no else '—',
                 lifetime_points=m.cum.quantize(D('0.0001')),
-                generated_at=now().strftime('%d %B %Y, %I:%M %p'), generated_by=ADMIN_MID)
+                generated_at=now().strftime('%d %B %Y, %I:%M %p'), generated_by=current_staff_actor())
     return render_template('admin_member_report.html', d=data)
 
 

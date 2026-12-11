@@ -131,14 +131,30 @@
         {% if s.commission_mode == 'fixed' %}
         <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:8px">
           <div class="muted" style="font-size:11px">নিজস্ব কমিশন %{% if s.id in categories %}: এখন {{ categories[s.id] }}%{% else %}: এখনো বসানো হয়নি{% endif %}</div>
+          {% if s.commission_proposal %}
+          <div class="muted" style="font-size:11.5px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 8px">
+            মডারেটরের প্রস্তাব: {{ s.commission_proposal.pct }}% — {{ s.commission_proposal.by }}
+            {% if s.commission_proposal.reason %}({{ s.commission_proposal.reason }}){% endif %}
+            {% if not is_full_admin %}<br><span>অ্যাডমিনের চূড়ান্ত অনুমোদনের অপেক্ষায়</span>{% endif %}
+          </div>
+          {% endif %}
+          {% if is_full_admin %}
           <form method="post" action="{{ url_for('admin_commission_request_otp', sid=s.id) }}">
             <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); font-size:12px; padding:7px 12px; width:auto" type="submit">দোকানির ফোনে কোড পাঠাও</button>
           </form>
           <form method="post" action="{{ url_for('admin_commission_set', sid=s.id) }}" style="display:flex; align-items:center; gap:6px">
             <input class="field" style="width:90px" name="code" placeholder="কোড" maxlength="6">
-            <input class="field pct-input" style="width:70px" name="pct" placeholder="%" data-sid="{{ s.id }}">
+            <input class="field pct-input" style="width:70px" name="pct" placeholder="%" value="{{ s.commission_proposal.pct if s.commission_proposal else '' }}" data-sid="{{ s.id }}">
             <button class="btn btn-ok" type="submit" style="width:auto; padding:8px 12px">বসাও</button>
           </form>
+          {% else %}
+          <form method="post" action="{{ url_for('admin_commission_propose', sid=s.id) }}" style="display:flex; align-items:center; gap:6px">
+            <input class="field pct-input" style="width:70px" name="pct" placeholder="%" data-sid="{{ s.id }}">
+            <input class="field" style="flex:1" name="reason" placeholder="কারণ (ঐচ্ছিক)">
+            <button class="btn" style="width:auto; padding:8px 12px" type="submit">প্রস্তাব দাও</button>
+          </form>
+          <div class="muted" style="font-size:11px">তুমি সরাসরি % বসাতে পারবে না — অ্যাডমিন চূড়ান্ত করবে।</div>
+          {% endif %}
         </div>
         {% endif %}
       </div>

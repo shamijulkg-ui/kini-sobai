@@ -120,6 +120,9 @@ class Supplier:
                                         # ফিরিয়ে আনা হয়েছে — দোকানদারকে এখন প্রতি বিক্রিতে টাকা+পার্সেন্ট দুটোই খোলাখুলি দেখানো হয়)
     shop_photo: str = None              # দোকানের নিজের পরিচিতি-ছবি (৩ ডিসেম্বর) — প্রোডাক্টের ছবি না, দোকানের পাতায় উপরে দেখানো হয়
     shop_video: str = None              # দোকানের নিজের ছোট পরিচিতি-ভিডিও (ঐচ্ছিক) — ভবিষ্যতে পেইড-প্রমোশনেও ব্যবহার হতে পারে
+    commission_proposal: dict = None    # ১১ ডিসেম্বর: মডারেটর কমিশন % সরাসরি বসাতে পারে না, শুধু প্রস্তাব
+                                        # জমা দিতে পারে (ঘুষ খেয়ে কম কমিশনে সুবিধা দেওয়া ঠেকানোর জন্য) —
+                                        # {pct, by, reason, at}; অ্যাডমিন নিজে ওটিপি দিয়ে চূড়ান্ত করলে খালি হয়ে যায়
 
 
 @dataclass
@@ -744,6 +747,20 @@ class Market:
         if method not in ('drop', 'pickup'):
             raise ValueError('drop বা pickup')
         self.suppliers[sid].pickup_method = method
+
+    def propose_commission_pct(self, sid, pct, by, reason, now):
+        """১১ ডিসেম্বর: মডারেটর এখানে শুধু প্রস্তাব জমা দেয়, সরাসরি কমিশন % বসায় না — অ্যাডমিন নিজে
+        ওটিপি দিয়ে চূড়ান্ত না করা পর্যন্ত এটা কার্যকর হয় না (ঘুষ খেয়ে কম কমিশন দেওয়া ঠেকানোর সুরক্ষা)।"""
+        if sid not in self.suppliers:
+            raise ValueError('দোকান খুঁজে পাওয়া যায়নি')
+        pct = D(str(pct))
+        if pct < 0 or pct > 100:
+            raise ValueError('কমিশন % ০ থেকে ১০০-এর মধ্যে হতে হবে')
+        self.suppliers[sid].commission_proposal = dict(pct=str(pct), by=by, reason=reason, at=now.isoformat())
+
+    def clear_commission_proposal(self, sid):
+        if sid in self.suppliers:
+            self.suppliers[sid].commission_proposal = None
 
     # ---------- কুরিয়ার পার্টনার (ডেলিভারির জন্য, আবেদন ফর্ম → সম্মতি → অ্যাডমিন অনুমোদন) ----------
     def register_courier(self, cid, name, trade_licence=None, areas='', rate_note='', contact=None, account=None):
