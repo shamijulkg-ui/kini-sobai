@@ -1164,6 +1164,9 @@ class Service:
     def fraud_log(self):
         return self._eng().fraud_log()
 
+    def reactivation_log(self):
+        return [dict(mid=r['mid'], day=r['day'].isoformat()) for r in self._eng().reactivation_log()]
+
     def preregister(self, at, mid, name, phone=None, email=None):
         self.do('preregister', at, mid=mid, name=name, phone=phone, email=email)
     def activate_registration(self, at, mid, division, district, upazila, thana, address, education=None, nid=None):

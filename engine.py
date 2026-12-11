@@ -521,7 +521,13 @@ class Engine:
         m.active_until = today + timedelta(days=cfg.week_days - 1)
         self.notify(mid, 'reactivated', 'তোমার আইডি আবার সচল হয়েছে, এখন থেকে তোলা যাবে।', today)
         m.last_status = 'green'
+        self.ledger.append(dict(member='REACTIVATE_LOG', kind='reactivated', amount=D(0), day=today, ref=mid))
         return True
+
+    def reactivation_log(self):
+        """অ্যাডমিনের নজরদারির জন্য: কে কবে ব্লকড অবস্থা থেকে (পয়েন্ট কিনে আবেদন করে) আবার সচল হয়েছে।"""
+        return sorted(({'mid': e['ref'], 'day': e['day']} for e in self.ledger if e['member'] == 'REACTIVATE_LOG'),
+                      key=lambda x: x['day'], reverse=True)
 
     def lifetime_income(self, mid):
         taken = sum((w['amount'] for w in self.withdrawals.values() if w['member'] == mid and w['status'] != 'rejected'), D(0))

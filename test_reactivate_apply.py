@@ -52,3 +52,20 @@ def test_apply_succeeds_once_cap_points_bought():
     today = buy_time + timedelta(days=4)
     s.apply_reactivate(today, 'A')
     assert s._eng().status('A', today.date()) == 'green'
+
+
+def test_reactivation_log_records_for_admin_visibility():
+    s = build()
+    blocked_day = T0 + timedelta(days=95)
+    s.advance(blocked_day)
+    cap = s._eng().cfg.catchup_cap()
+    buy_time = blocked_day + timedelta(days=1)
+    s.buy(buy_time, 'o1', 'A', cap)
+    s.advance(buy_time + timedelta(hours=73))
+    today = buy_time + timedelta(days=4)
+    assert s.reactivation_log() == []
+    s.apply_reactivate(today, 'A')
+    log = s.reactivation_log()
+    assert len(log) == 1
+    assert log[0]['mid'] == 'A'
+    assert log[0]['day'] == today.date().isoformat()

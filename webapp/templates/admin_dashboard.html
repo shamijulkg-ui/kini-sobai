@@ -125,5 +125,15 @@
   </div>
   {% endif %}
 
+  <!-- reactivation log: ব্লক থেকে সম্প্রতি কারা খুলেছে (শুধু নজরদারি, অনুমোদনের ধাপ নেই) -->
+  {% if reactivation_log %}
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:8px">
+    <div style="font-weight:600; font-size:13.5px">সম্প্রতি ব্লক থেকে খুলেছে</div>
+    {% for r in reactivation_log %}
+    <div class="row" style="font-size:13px"><span>{{ r.mid }}</span><span class="muted">{{ r.day }}</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

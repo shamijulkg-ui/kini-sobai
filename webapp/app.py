@@ -1642,11 +1642,13 @@ def admin_dashboard():
     pending_withdraw_amount = sum((w['amount'] for w in withdrawals), D(0))
     pending_suppliers = [sup for sup in s.market.suppliers.values() if sup.consented and not sup.approved]
     fraud_alerts = s.fraud_alerts(now())
+    reactivation_log = s.reactivation_log()[:5]
     awaiting_confirm_count = len(s.bookings_awaiting_confirm(now()))
     return render_template('admin_dashboard.html', admin_mid=ADMIN_MID, today=today.strftime('%d %B, %Y'),
                             today_sales=today_sales, active_count=active_count,
                             pending_withdraw_amount=pending_withdraw_amount, withdrawals=withdrawals,
                             pending_suppliers=pending_suppliers, fraud_alerts=fraud_alerts,
+                            reactivation_log=reactivation_log,
                             awaiting_confirm_count=awaiting_confirm_count,
                             active='dashboard')
 
