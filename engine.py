@@ -42,6 +42,11 @@ class Config:
     cash_withdraw_office_enabled: bool = False   # ২৯ নভেম্বর: অফিস থেকে ক্যাশে উইথড্র চালু/বন্ধ
     cash_withdraw_shop_enabled: bool = False     # ২৯ নভেম্বর: পার্টনার দোকান থেকে ক্যাশে উইথড্র চালু/বন্ধ
 
+    def catchup_cap(self):
+        """লাল অবস্থায় ক্যাচ-আপ পয়েন্টের সর্বোচ্চ সীমা — ব্লক হওয়ার আগে (৩ মাস/সপ্তাহে ১ পয়েন্ট হিসেবে)
+        সর্বোচ্চ যত পয়েন্ট জমতে পারে, সেটাই; ব্লকড আইডি পুনরায় চালু (reactivate) করতেও এই একই পয়েন্ট লাগে।"""
+        return -(-self.block_after_days // self.week_days)   # ceil(৯০/৭) = ১৩
+
     def topmatch_nodes(self):            # টপ-ম্যাচার হতে লাগে: লেভেল ০..depth সব সক্রিয়
         return (3 ** (self.depth + 1) - 1) // 2
 
@@ -322,9 +327,9 @@ class Engine:
                 if sum(p for d, p in x.pts_log if lo <= d <= day) >= 1:
                     x.active_until = max(x.active_until, day + timedelta(days=cfg.week_days - 1))
             else:
-                # দেরি হয়ে গেছে (লাল): যত সপ্তাহ মিস হয়েছে তত পয়েন্ট জমলে তবেই ঠিক হবে
+                # দেরি হয়ে গেছে (লাল): যত সপ্তাহ মিস হয়েছে তত পয়েন্ট জমলে তবেই ঠিক হবে (৩ মাসের ক্যাপ পর্যন্ত)
                 weeks_late = ((day - x.active_until).days - 1) // cfg.week_days + 1
-                required = weeks_late + 1
+                required = min(weeks_late + 1, cfg.catchup_cap())
                 owed_since = sum(p for d, p in x.pts_log if x.active_until < d <= day)
                 if owed_since >= required:
                     x.active_until = day + timedelta(days=cfg.week_days - 1)
@@ -487,10 +492,10 @@ class Engine:
             gate = (m.active_until + timedelta(days=cfg.block_after_days)) if m.active_until is not None \
                 else (m.joined if m.joined is not None else today)
             bought = sum((p for d, p in m.pts_log if gate < d <= today), D(0))
-            required = D(1)
+            required = D(cfg.catchup_cap())
         elif m.active_until is not None and today > m.active_until:
             weeks_late = ((today - m.active_until).days - 1) // cfg.week_days + 1
-            required = D(weeks_late + 1)
+            required = D(min(weeks_late + 1, cfg.catchup_cap()))
             bought = sum((p for d, p in m.pts_log if m.active_until < d <= today), D(0))
         else:
             lo = today - timedelta(days=cfg.week_days - 1)
@@ -500,17 +505,20 @@ class Engine:
         return dict(required=required, bought=bought, gap=gap)
 
     def reactivate(self, mid, today):
-        """ব্লক সদস্য নতুন ১ পয়েন্ট কিনে (৭২ ঘণ্টা পার) আবেদন করলে ফেরে।"""
+        """ব্লক সদস্য ব্লক হওয়ার পর থেকে মোট ক্যাচ-আপ-ক্যাপ পয়েন্ট (cfg.catchup_cap(), যেমন ৩ মাসের
+        হিসাবে ১৩ পয়েন্ট) কিনে (৭২ ঘণ্টা পার হয়ে নিশ্চিত হয়ে) আবেদন করলে ফেরে — এক সপ্তাহের মধ্যে হতে হবে
+        এমন কোনো বাধ্যবাধকতা নেই, ব্লক হওয়ার পর থেকে জমে থাকা মোট পয়েন্ট গোনা হয়।"""
         m = self.m[mid]
         if not m.blocked:
             return False
-        gate = (m.active_until + timedelta(days=self.cfg.block_after_days)) if m.active_until is not None \
+        cfg = self.cfg
+        gate = (m.active_until + timedelta(days=cfg.block_after_days)) if m.active_until is not None \
             else (m.joined if m.joined is not None else today)
-        lo = today - timedelta(days=self.cfg.week_days - 1)
-        if sum(p for d, p in m.pts_log if lo <= d <= today and d > gate) < 1:
+        bought = sum(p for d, p in m.pts_log if d > gate and d <= today)
+        if bought < cfg.catchup_cap():
             return False
         m.blocked = False
-        m.active_until = today + timedelta(days=self.cfg.week_days - 1)
+        m.active_until = today + timedelta(days=cfg.week_days - 1)
         self.notify(mid, 'reactivated', 'তোমার আইডি আবার সচল হয়েছে, এখন থেকে তোলা যাবে।', today)
         m.last_status = 'green'
         return True

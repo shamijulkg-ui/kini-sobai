@@ -43,15 +43,28 @@ def test_red_member_needs_missed_weeks_plus_1():
     assert wp == dict(required=D(2), bought=D(0), gap=D(2))
 
 
-def test_blocked_member_shows_gap_against_1_point_needed():
+def test_blocked_member_shows_gap_against_catchup_cap():
     e = base()
     e.buy('o1', 'A', 1, T0)
     e.advance(T0 + timedelta(hours=73))
     au = e.m['A'].active_until
     today = au + timedelta(days=95)
     assert e.status('A', today) == 'blocked'
+    cap = e.cfg.catchup_cap()
+    assert cap == 13
     wp = e.week_progress('A', today)
-    assert wp == dict(required=D(1), bought=D(0), gap=D(1))
+    assert wp == dict(required=D(cap), bought=D(0), gap=D(cap))
+
+
+def test_red_required_caps_at_catchup_cap_before_blocking():
+    e = base()
+    e.buy('o1', 'A', 1, T0)
+    e.advance(T0 + timedelta(hours=73))
+    au = e.m['A'].active_until
+    today = au + timedelta(days=90)   # ব্লক হওয়ার ঠিক আগের শেষ দিন, এখনো লাল
+    assert e.status('A', today) == 'red'
+    wp = e.week_progress('A', today)
+    assert wp['required'] == D(e.cfg.catchup_cap())
 
 
 def test_company_id_has_no_week_progress():

@@ -97,18 +97,26 @@ def test_never_bought_member_blocks_after_90_days_from_joining():
     assert e.m['A'] in e.m.values()   # আইডি কখনো মোছা/বাতিল হয়নি, শুধু ব্লক দেখাচ্ছে
 
 
-def test_never_bought_member_reopens_after_buying_and_applying():
-    """ব্লক হওয়ার পর A ১ পয়েন্ট কিনে আবেদন করলেই আবার সবুজ হয়ে যাবে।"""
+def test_never_bought_member_reopens_after_buying_catchup_cap_and_applying():
+    """ব্লক হওয়ার পর A ক্যাচ-আপ-ক্যাপ পয়েন্ট (৩ মাসের হিসাবে ১৩) কিনে আবেদন করলেই আবার সবুজ হয়ে যাবে;
+    তার কম কিনলে এখনো খুলবে না।"""
     e = base()
     e.join('A', 'M0', now=T0)
     blocked_day = (T0 + timedelta(days=95)).date()
     assert e.status('A', blocked_day) == 'blocked'
+    cap = e.cfg.catchup_cap()
+    assert cap == 13
     buy_time = T0 + timedelta(days=96)
-    e.buy('oA', 'A', 1, buy_time)
+    e.buy('oA', 'A', cap - 1, buy_time)   # ক্যাপের ১ কম — এখনো যথেষ্ট না
     e.advance(buy_time + timedelta(hours=73))
     today = (buy_time + timedelta(days=4)).date()
-    # শুধু কিনলেই খুলে যায় না, আবেদন (reactivate) লাগে
+    # শুধু কিনলেই খুলে যায় না, আবেদন (reactivate) লাগে — আর এত কম পয়েন্টে আবেদন করলেও খুলবে না
     assert e.status('A', today) == 'blocked'
+    assert e.reactivate('A', today) is False
+    assert e.status('A', today) == 'blocked'
+    # বাকি ১ পয়েন্ট কিনে মোট ক্যাপ পূর্ণ হলে আবেদন করলে খুলে যাবে
+    e.buy('oB', 'A', 1, buy_time + timedelta(hours=1))
+    e.advance(buy_time + timedelta(hours=74))
     ok = e.reactivate('A', today)
     assert ok is True
     assert e.status('A', today) == 'green'
