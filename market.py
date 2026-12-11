@@ -93,6 +93,7 @@ class Supplier:
     vat_reg: str = None
     account: str = None               # নিজের নামে ব্যাংক/বিকাশ (পাওনা এখানেই যাবে)
     phone: str = None                 # ওটিপি পাঠানোর নম্বর (যেমন কমিশন % বসানোর সময় সম্মতি যাচাই); রেজিস্ট্রেশনে একবারই বসে, পরে বদলানোর কোনো পথ রাখা হয়নি
+    email: str = None                 # ১২ ডিসেম্বর: থাকলে ওটিপি এখানে যায় (নাহলে ফোনে, টেস্ট মোড) — দোকানদার নিজে পরে বসায়/বদলায়
     physical: bool = False            # ফিজিক্যাল/ইন-পার্সন দোকান (নিজস্ব পাবলিক পেজ+QR, কাস্টমার সরাসরি দোকানে গিয়ে কেনে)
     commission_mode: str = None       # শুধু physical=True হলে প্রযোজ্য: 'fixed' (দোকানের নিজস্ব এক % — ওটিপি যাচাই করে বসাতে হয়) | 'product' (প্রতি প্রোডাক্টে আগে থেকে ঠিক করা আসল ক্যাটাগরির %)
     area: str = None                  # মহল্লা/বিস্তারিত ঠিকানা (ভবিষ্যতে "কাছের দোকান" খোঁজার জন্য)
@@ -354,6 +355,11 @@ class Market:
                                         physical=physical, commission_mode=commission_mode, area=area,
                                         map_link=map_link, lat=lat, lng=lng,
                                         division=division, district=district, upazila=upazila, thana=thana)
+
+    def set_supplier_email(self, sid, email):
+        if sid not in self.suppliers:
+            raise ValueError('সরবরাহকারী খুঁজে পাওয়া যায়নি')
+        self.suppliers[sid].email = email or None
 
     def give_consent(self, sid):
         """চুক্তিতে টিক + ওটিপি সম্মতি (ওটিপি যাচাই service.py-র ওটিপি দিয়েই হবে, এখানে শুধু সম্মতির চিহ্ন)।"""

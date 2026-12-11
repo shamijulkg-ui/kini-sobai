@@ -117,5 +117,14 @@
     {% endfor %}
   </div>
 
+  <div class="card" style="padding:14px 16px; display:flex; flex-direction:column; gap:8px">
+    <div style="font-weight:700; font-size:13.5px">ইমেইল</div>
+    <div class="muted" style="font-size:11.5px">বসিয়ে রাখলে যাচাই-কোড (যেমন কমিশন % সম্মতি) এখানে যাবে, নাহলে ফোনে (টেস্ট মোড)।</div>
+    <form method="post" action="{{ url_for('supplier_set_email') }}" style="display:flex; gap:8px">
+      <input class="field" style="flex:1" type="email" name="email" value="{{ sup.email or '' }}" placeholder="তোমার ইমেইল">
+      <button class="btn" style="width:auto; padding:8px 12px" type="submit">সেভ</button>
+    </form>
+  </div>
+
 </div>
 {% endblock %}

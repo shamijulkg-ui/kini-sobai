@@ -34,7 +34,6 @@ class Service:
         self.otp = {}                     # (mid, উদ্দেশ্য) -> {code, expires, verified}
         self.sms = MockSmsGateway()        # চুক্তি হলে sms.HttpSmsGateway(...) দিয়ে বদলাতে হবে
         self.email = MockEmailGateway()    # Gmail অ্যাপ-পাসওয়ার্ড পেলে email_gateway.SmtpEmailGateway(...) দিয়ে বদলাতে হবে
-        self.admin_recovery_email = None   # ১২ ডিসেম্বর: অ্যাডমিনের পাসওয়ার্ড-রিসেট ইমেইল (সেট না থাকলে ফোনে/স্ক্রিনে কোড)
         self.admin_password_hash = None    # সেট থাকলে কোড/এনভায়রনমেন্টের ADMIN_PASSWORD-এর বদলে এটাই আসল পাসওয়ার্ড হিসেবে ব্যবহার হয়
         self.market = Market()
         self.instore = InStore()
@@ -208,6 +207,7 @@ class Service:
             self.market.topup_add(d['shop'], total_credit, now_dt, note=note)
         elif kind == 'reactivate': e.reactivate(d['mid'], date.fromisoformat(d['day']))
         elif kind == 'preregister': e.preregister(d['mid'], d['name'], d.get('phone'), d.get('email'))
+        elif kind == 'set_email': e.set_email(d['mid'], d.get('email'))
         elif kind == 'activate_registration': e.activate_registration(d['mid'], d['division'], d['district'], d['upazila'], d['thana'], d['address'], d.get('education'), d.get('nid'))
         elif kind == 'pass_training': e.pass_training(d['mid'])
         elif kind == 'request_otp':
@@ -223,7 +223,11 @@ class Service:
         elif kind == 'fraud_decision':
             e.record_fraud_decision(d['target'], d['decision'], d['by'], datetime.fromisoformat(d['now']), d.get('reason', ''))
         elif kind == 'moderator_add':
-            self.staff.add(d['stid'], d['name'], d['phone'], d['password'], d.get('permissions'))
+            self.staff.add(d['stid'], d['name'], d['phone'], d['password'], d.get('permissions'), email=d.get('email'))
+        elif kind == 'moderator_set_email':
+            self.staff.set_email(d['stid'], d.get('email'))
+        elif kind == 'supplier_email_set':
+            self.market.set_supplier_email(d['sid'], d.get('email'))
         elif kind == 'moderator_set_perms':
             self.staff.set_permissions(d['stid'], d.get('permissions'))
         elif kind == 'moderator_set_active':
@@ -306,10 +310,10 @@ class Service:
                                                 now=datetime.fromisoformat(d['now']))
         elif kind == 'commission_proposal_clear':
             self.market.clear_commission_proposal(d['sid'])
-        elif kind == 'admin_recovery_email_set':
-            self.admin_recovery_email = d['email']
         elif kind == 'admin_password_set':
             self.admin_password_hash = d['password_hash']
+        elif kind == 'admin_recovery_email_set':
+            pass  # ১২ ডিসেম্বর: পুরনো ইভেন্ট-নাম, এখন set_email ব্যবহার হয় — পুরনো খাতা replay-এর জন্য রাখা হলো
         elif kind == 'market_order':
             self.market.place_order(e, self.settings, d['oid'], d['buyer'], d['pid'], d['qty'],
                                      datetime.fromisoformat(d['when']), d.get('address'),
@@ -423,16 +427,21 @@ class Service:
     def refund(self, at, oid): self.do('refund', at, oid=oid, now=at.isoformat())
     def advance(self, at): self.do('advance', at, now=at.isoformat())
     def set_tin(self, at, mid, tin): self.do('tin', at, mid=mid, tin=tin)
+    def set_member_email(self, at, mid, email): self.do('set_email', at, mid=mid, email=email)
     # ---------- ওটিপি (বাস্তবে এসএমএস/ইমেইল পাঠানো এর বাইরে, ডেভেলপারের সংযোগ লাগবে) ----------
     def request_otp(self, at, mid, purpose):
-        """purpose: 'withdraw' বা 'add_account'। কোড তৈরি করে self.sms দিয়ে পাঠায় (এখন নকল/mock)।"""
+        """purpose: 'withdraw' বা 'add_account'। কোড তৈরি করে পাঠায় — ইমেইল সেট থাকলে ইমেইলে,
+        নাহলে ফোনে (এখন নকল/mock, টেস্ট মোড)।"""
         code = f'{random.randint(0, 999999):06d}'
         mins = int(self.settings.val.get('otp_expiry_minutes', 5))
         expires = (at + timedelta(minutes=mins)).isoformat()
         self.do('request_otp', at, mid=mid, purpose=purpose, code=code, expires=expires)
         reg = self._eng().m[mid].reg
+        email = reg.get('email') if reg else None
         phone = reg.get('phone') if reg else None
-        if phone:
+        if email:
+            self.email.send(email, 'কিনি সবাই: যাচাই কোড', f'আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        elif phone:
             self.sms.send(phone, f'কিনি সবাই: আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
         return code
     def verify_otp(self, at, mid, purpose, code):
@@ -445,19 +454,27 @@ class Service:
         mins = int(self.settings.val.get('otp_expiry_minutes', 5))
         expires = (at + timedelta(minutes=mins)).isoformat()
         self.do('request_otp', at, mid=sid, purpose=purpose, code=code, expires=expires)
-        phone = self.market.suppliers[sid].phone
-        if phone:
-            self.sms.send(phone, f'কিনি সবাই: আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        sup = self.market.suppliers[sid]
+        if sup.email:
+            self.email.send(sup.email, 'কিনি সবাই: যাচাই কোড', f'আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        elif sup.phone:
+            self.sms.send(sup.phone, f'কিনি সবাই: আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
         return code
 
     def verify_supplier_otp(self, at, sid, purpose, code):
         self.do('verify_otp', at, mid=sid, purpose=purpose, code=code, now=at.isoformat())
 
+    def set_supplier_email(self, at, sid, email):
+        self.do('supplier_email_set', at, sid=sid, email=email)
+
     # ---------- মডারেটর/স্টাফ ব্যবস্থাপনা (১১ ডিসেম্বর) ----------
-    def add_moderator(self, at, stid, name, phone, password, permissions=None):
+    def add_moderator(self, at, stid, name, phone, password, permissions=None, email=None):
         """শুধু অ্যাডমিন নতুন মডারেটর যোগ করতে পারে, নির্দিষ্ট ডিপার্টমেন্টের অ্যাক্সেস-সহ।"""
         self.do('moderator_add', at, stid=stid, name=name, phone=phone, password=password,
-                 permissions=sorted(permissions) if permissions else None)
+                 permissions=sorted(permissions) if permissions else None, email=email)
+
+    def set_moderator_email(self, at, stid, email):
+        self.do('moderator_set_email', at, stid=stid, email=email)
 
     def set_moderator_permissions(self, at, stid, permissions):
         self.do('moderator_set_perms', at, stid=stid, permissions=sorted(permissions) if permissions else None)
@@ -475,45 +492,36 @@ class Service:
         mins = int(self.settings.val.get('otp_expiry_minutes', 5))
         expires = (at + timedelta(minutes=mins)).isoformat()
         self.do('request_otp', at, mid=stid, purpose=purpose, code=code, expires=expires)
-        if mo.phone:
+        if mo.email:
+            self.email.send(mo.email, 'কিনি সবাই: স্টাফ লগইন যাচাই কোড',
+                             f'আপনার স্টাফ লগইন যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        elif mo.phone:
             self.sms.send(mo.phone, f'কিনি সবাই: আপনার স্টাফ লগইন যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
         return code
 
     def verify_staff_otp(self, at, stid, purpose, code):
         self.do('verify_otp', at, mid=stid, purpose=purpose, code=code, now=at.isoformat())
 
-    # ---------- অ্যাডমিনের নিজের পাসওয়ার্ড/রিকভারি-ইমেইল (১২ ডিসেম্বর) ----------
-    def set_admin_recovery_email(self, at, email, by):
-        self.do('admin_recovery_email_set', at, email=email, by=by)
-
+    # ---------- অ্যাডমিনের নিজের পাসওয়ার্ড (১২ ডিসেম্বর) ----------
+    # রিকভারি-ইমেইল আলাদা কিছু না — অ্যাডমিন (BABU)-ও একজন member, তাই তার reg.email-ই ব্যবহার হয়,
+    # সাধারণ সদস্যের মতোই (request_otp/set_member_email পুনর্ব্যবহার করে)।
     def set_admin_password(self, at, password_hash, by):
         self.do('admin_password_set', at, password_hash=password_hash, by=by)
 
-    def request_admin_otp(self, at, purpose, admin_phone=None):
-        """অ্যাডমিনের নিজের (পাসওয়ার্ড বদল/ভুলে গেলে রিসেট) ওটিপি — রিকভারি-ইমেইল সেট থাকলে
-        সেখানে, নাহলে অ্যাডমিনের ফোনে (এখনো টেস্ট মোড, স্ক্রিনেই কোড দেখাতে হবে) পাঠানোর জন্য প্রস্তুত
-        করে। ফেরত: (code, channel) — channel হলো 'email' বা 'phone'।"""
-        code = f'{random.randint(0, 999999):06d}'
-        mins = int(self.settings.val.get('otp_expiry_minutes', 5))
-        expires = (at + timedelta(minutes=mins)).isoformat()
-        self.do('request_otp', at, mid='ADMIN', purpose=purpose, code=code, expires=expires)
-        if self.admin_recovery_email:
-            self.email.send(self.admin_recovery_email, 'কিনি সবাই: যাচাই কোড',
-                             f'আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
-            return code, 'email'
-        if admin_phone:
-            self.sms.send(admin_phone, f'কিনি সবাই: আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
-        return code, 'phone'
+    def request_admin_otp(self, at, admin_mid, purpose):
+        """অ্যাডমিনের নিজের (পাসওয়ার্ড বদল/ভুলে গেলে রিসেট) ওটিপি — request_otp-ই পুনর্ব্যবহার করে,
+        তাই BABU-র reg.email সেট থাকলে সেখানে, নাহলে ফোনে (টেস্ট মোড) যায়।"""
+        return self.request_otp(at, admin_mid, purpose)
 
-    def verify_admin_otp(self, at, purpose, code):
-        self.do('verify_otp', at, mid='ADMIN', purpose=purpose, code=code, now=at.isoformat())
+    def verify_admin_otp(self, at, admin_mid, purpose, code):
+        self.verify_otp(at, admin_mid, purpose, code)
 
-    def finalize_admin_password(self, at, password_hash, purpose, by):
+    def finalize_admin_password(self, at, admin_mid, password_hash, purpose, by):
         """ওটিপি যাচাই হয়ে থাকলেই (verify_admin_otp আগে সফল হলে) নতুন পাসওয়ার্ড-হ্যাশ বসে, নাহলে আটকায়।"""
-        if not self._otp_cleared(at, 'ADMIN', purpose):
+        if not self._otp_cleared(at, admin_mid, purpose):
             raise ValueError('ওটিপি যাচাই ছাড়া পাসওয়ার্ড বদলানো যাবে না')
         self.set_admin_password(at, password_hash, by)
-        self.do('consume_otp', at, mid='ADMIN', purpose=purpose)
+        self.do('consume_otp', at, mid=admin_mid, purpose=purpose)
 
     def set_supplier_commission_pct(self, at, sid, pct, by, reason=''):
         """ফিজিক্যাল/ইন-পার্সন দোকানের নিজস্ব কমিশন % — আগে request_supplier_otp('commission_pct') দিয়ে
@@ -1272,7 +1280,6 @@ class Service:
         'withdraw_reject': 'উত্তোলন বাতিল',
         'decide_price_change': 'দাম-পরিবর্তনের অনুরোধ সিদ্ধান্ত',
         'admin_password_set': 'অ্যাডমিন পাসওয়ার্ড বদল',
-        'admin_recovery_email_set': 'রিকভারি ইমেইল বদল',
     }
 
     def staff_action_log(self, limit=200):
@@ -1300,8 +1307,6 @@ class Service:
             elif kind == 'withdraw_reject': detail = d.get('wid', '')
             elif kind == 'decide_price_change':
                 detail = f"{d.get('rid','')} — {'অনুমোদন' if d.get('approve') else 'বাতিল'}"
-            elif kind == 'admin_recovery_email_set':
-                detail = 'নতুন রিকভারি ইমেইল বসানো হয়েছে'  # আসল ইমেইল ঠিকানা এখানে দেখানো হয় না, নিরাপত্তার জন্য
             out.append(dict(at=at, kind=kind, label=self._STAFF_LOG_LABELS.get(kind, kind), by=by,
                              detail=detail, reason=d.get('reason', '')))
         return out

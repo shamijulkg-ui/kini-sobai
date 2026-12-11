@@ -81,9 +81,12 @@
       <span class="muted">ফোন নম্বর</span>
       <strong>{{ reg.phone or '—' }}</strong>
     </div>
-    <div class="row">
-      <span class="muted">ইমেইল</span>
-      <strong>{{ reg.email or '—' }}</strong>
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <span class="muted">ইমেইল <span style="font-size:10.5px">(থাকলে যাচাই-কোড এখানে যাবে, নাহলে ফোনে)</span></span>
+      <form method="post" action="{{ url_for('profile_set_email') }}" style="display:flex; gap:8px">
+        <input class="field" style="flex:1" type="email" name="email" value="{{ reg.email or '' }}" placeholder="তোমার ইমেইল">
+        <button class="btn" style="width:auto; padding:8px 12px" type="submit">সেভ</button>
+      </form>
     </div>
     <div class="row">
       <span class="muted">ঠিকানা</span>

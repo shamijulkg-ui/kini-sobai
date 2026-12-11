@@ -176,6 +176,13 @@ class Engine:
             raise ValueError('ফোন বা ইমেইল অন্তত একটা দিতে হবে')
         self.m[mid].reg = dict(name=name, phone=phone, email=email, address=None, education=None, stage='pre')
 
+    def set_email(self, mid, email):
+        """১২ ডিসেম্বর: সদস্য নিজে পরে ইমেইল যোগ/বদলাতে পারে — প্রি-রেজিস্ট্রেশনে email না দিয়ে থাকলেও।"""
+        m = self.m[mid]
+        if m.reg is None:
+            raise ValueError('আগে রেজিস্ট্রেশন করতে হবে')
+        m.reg['email'] = email or None
+
     def activate_registration(self, mid, division, district, upazila, thana, address, education=None, nid=None):
         """প্রথম পয়েন্ট কেনার সময় বা তার পরে: সম্পূর্ণ ঠিকানা (বিভাগ/জেলা/উপজেলা/থানা/মহল্লা-বিস্তারিত)
         ও এনআইডি DIN-এর সাথে মিলিয়ে বসে। সম্পূর্ণ ঠিকানা বাধ্যতামূলক (২০২৬-১১-২৮ থেকে, ভোটার আইডির

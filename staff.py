@@ -25,12 +25,13 @@ DEPARTMENTS = {
 
 
 class Moderator:
-    __slots__ = ('id', 'name', 'phone', 'password', 'permissions', 'active', 'note')
+    __slots__ = ('id', 'name', 'phone', 'email', 'password', 'permissions', 'active', 'note')
 
-    def __init__(self, id, name, phone, password, permissions=None):
+    def __init__(self, id, name, phone, password, permissions=None, email=None):
         self.id = id
         self.name = name
         self.phone = phone
+        self.email = email   # ১২ ডিসেম্বর: থাকলে লগইন-ওটিপি এখানে যায়, নাহলে ফোনে (টেস্ট মোড)
         self.password = password
         self.permissions = set(permissions or [])
         self.active = True
@@ -48,13 +49,19 @@ class Staff:
         if bad:
             raise ValueError(f'অজানা ডিপার্টমেন্ট: {", ".join(sorted(bad))}')
 
-    def add(self, stid, name, phone, password, permissions=None):
+    def add(self, stid, name, phone, password, permissions=None, email=None):
         if stid in self.moderators:
             raise ValueError('এই আইডিতে মডারেটর আগেই আছে')
         if not stid or not name or not phone or not password:
             raise ValueError('আইডি, নাম, ফোন ও পাসওয়ার্ড দিতে হবে')
         self._check_perms(permissions)
-        self.moderators[stid] = Moderator(stid, name, phone, password, permissions)
+        self.moderators[stid] = Moderator(stid, name, phone, password, permissions, email=email or None)
+
+    def set_email(self, stid, email):
+        mo = self.moderators.get(stid)
+        if mo is None:
+            raise ValueError('এই মডারেটর পাওয়া যায়নি')
+        mo.email = email or None
 
     def set_permissions(self, stid, permissions):
         mo = self.moderators.get(stid)

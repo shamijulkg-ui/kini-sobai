@@ -243,9 +243,13 @@ def check_admin_password(pw):
     return pw == ADMIN_TEST_PASSWORD
 
 
-def admin_phone():
-    reg = svc()._eng().m[ADMIN_MID].reg
-    return reg.get('phone') if reg else None
+def otp_flash(code, has_email):
+    """১২ ডিসেম্বর: ইমেইল সেট থাকলে ওটিপি সত্যিই ইমেইলে চলে গেছে, তাই কোড স্ক্রিনে দেখানো হয় না।
+    না থাকলে এখনো টেস্ট মোড (আসল SMS নেই), তাই কোড ফ্ল্যাশেই দেখানো হয়।"""
+    if has_email:
+        flash('তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে।', 'success')
+    else:
+        flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
 
 # ১১ ডিসেম্বর: প্রতিটা অ্যাডমিন-পাতা কোন ডিপার্টমেন্টের আওতায় — মডারেটরের সেই ডিপার্টমেন্টের
 # অ্যাক্সেস থাকলেই শুধু ঢুকতে পারবে। অ্যাডমিন (BABU) সবসময় সব ডিপার্টমেন্টের পূর্ণ অ্যাক্সেস পায়,
@@ -1538,7 +1542,8 @@ def wallet_account_otp():
     mid = session['mid']
     s = svc()
     code = s.request_otp(now(), mid, 'add_account')
-    flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+    reg = s._eng().m[mid].reg
+    otp_flash(code, bool(reg and reg.get('email')))
     return redirect(url_for('wallet_page'))
 
 
@@ -1574,7 +1579,8 @@ def wallet_withdraw_otp():
     mid = session['mid']
     s = svc()
     code = s.request_otp(now(), mid, 'withdraw')
-    flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+    reg = s._eng().m[mid].reg
+    otp_flash(code, bool(reg and reg.get('email')))
     return redirect(url_for('wallet_page'))
 
 
@@ -1655,6 +1661,21 @@ def profile_page():
                             show_nav=True, active='profile', msg=request.args.get('msg'), err=request.args.get('err'))
 
 
+@app.route('/profile/email', methods=['POST'])
+def profile_set_email():
+    """১২ ডিসেম্বর: সদস্য নিজের ইমেইল বসায়/বদলায় — থাকলে ওটিপি (অ্যাকাউন্ট যোগ/উত্তোলনের) এখানে যাবে,
+    নাহলে ফোনে (টেস্ট মোড)।"""
+    mid = session['mid']
+    s = svc()
+    email = request.form.get('email', '').strip() or None
+    try:
+        s.set_member_email(now(), mid, email)
+        flash('ইমেইল সংরক্ষণ করা হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('profile_page'))
+
+
 @app.route('/coin/checkin', methods=['POST'])
 def coin_checkin():
     mid = session['mid']
@@ -1732,14 +1753,16 @@ def staff_login():
             if not check_admin_password(pw):
                 return render_template('staff_login.html', error='আইডি বা পাসওয়ার্ড ঠিক নেই।')
             code = s.request_otp(now(), ADMIN_MID, 'staff_login')
+            reg = s._eng().m[ADMIN_MID].reg
             session['staff_pending'] = ADMIN_MID
-            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+            otp_flash(code, bool(reg and reg.get('email')))
             return redirect(url_for('staff_verify_otp'))
         try:
             s.staff.check_login(sid, pw)
             code = s.request_staff_otp(now(), sid, 'staff_login')
+            mo = s.staff.moderators.get(sid)
             session['staff_pending'] = sid
-            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+            otp_flash(code, bool(mo and mo.email))
             return redirect(url_for('staff_verify_otp'))
         except Exception as e:
             return render_template('staff_login.html', error=str(e))
@@ -1774,20 +1797,18 @@ def staff_verify_otp():
 
 @app.route('/staff/forgot-password', methods=['GET', 'POST'])
 def staff_forgot_password():
-    """১২ ডিসেম্বর: অ্যাডমিন পাসওয়ার্ড ভুলে গেলে — রিকভারি-ইমেইল সেট থাকলে সেখানে, নাহলে অ্যাডমিনের
-    ফোনে (এখনো টেস্ট মোড) কোড পাঠানো হয়। শুধু অ্যাডমিনের (BABU) জন্য — মডারেটরের পাসওয়ার্ড ভুলে গেলে
-    আপাতত অ্যাডমিনকেই বলে নতুন করে বসিয়ে দিতে হবে (মডারেটর-ম্যানেজমেন্ট পাতা থেকে)।"""
+    """১২ ডিসেম্বর: অ্যাডমিন পাসওয়ার্ড ভুলে গেলে — তার (member) reg.email সেট থাকলে সেখানে,
+    নাহলে ফোনে (এখনো টেস্ট মোড) কোড পাঠানো হয়। শুধু অ্যাডমিনের (BABU) জন্য — মডারেটরের পাসওয়ার্ড
+    ভুলে গেলে আপাতত অ্যাডমিনকেই বলে নতুন করে বসিয়ে দিতে হবে (মডারেটর-ম্যানেজমেন্ট পাতা থেকে)।"""
     if request.method == 'POST':
         sid = request.form.get('staff_id', '').strip()
         if sid != ADMIN_MID:
             return render_template('staff_forgot_password.html', error='এই আইডির জন্য এখান থেকে রিসেট করা যায় না।')
         s = svc()
-        code, channel = s.request_admin_otp(now(), 'admin_pw_reset', admin_phone())
+        code = s.request_admin_otp(now(), ADMIN_MID, 'admin_pw_reset')
+        reg = s._eng().m[ADMIN_MID].reg
         session['admin_reset_pending'] = True
-        if channel == 'email':
-            flash('তোমার রিকভারি ইমেইলে কোড পাঠানো হয়েছে।', 'success')
-        else:
-            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+        otp_flash(code, bool(reg and reg.get('email')))
         return redirect(url_for('staff_forgot_password_verify'))
     return render_template('staff_forgot_password.html')
 
@@ -1806,8 +1827,8 @@ def staff_forgot_password_verify():
         if pw1 != pw2:
             return render_template('staff_forgot_password_verify.html', error='দুই জায়গায় একই পাসওয়ার্ড দাও।')
         try:
-            s.verify_admin_otp(now(), 'admin_pw_reset', code)
-            s.finalize_admin_password(now(), generate_password_hash(pw1), 'admin_pw_reset', by=ADMIN_MID)
+            s.verify_admin_otp(now(), ADMIN_MID, 'admin_pw_reset', code)
+            s.finalize_admin_password(now(), ADMIN_MID, generate_password_hash(pw1), 'admin_pw_reset', by=ADMIN_MID)
             session.pop('admin_reset_pending', None)
             flash('নতুন পাসওয়ার্ড বসানো হয়েছে — এখন লগইন করো।', 'success')
             return redirect(url_for('staff_login'))
@@ -1818,13 +1839,15 @@ def staff_forgot_password_verify():
 
 @app.route('/admin/security', methods=['GET'])
 def admin_security():
-    """১২ ডিসেম্বর: শুধু অ্যাডমিনের নিজের নিরাপত্তা পাতা — রিকভারি ইমেইল আর পাসওয়ার্ড এখান থেকে বদলানো যায়।"""
+    """১২ ডিসেম্বর: শুধু অ্যাডমিনের নিজের নিরাপত্তা পাতা — রিকভারি ইমেইল (reg.email) আর পাসওয়ার্ড
+    এখান থেকে বদলানো যায়। সাধারণ সদস্যের ইমেইলের সাথে একই ফিল্ড — আলাদা কিছু না।"""
     s = svc()
+    reg = s._eng().m[ADMIN_MID].reg
+    email = reg.get('email') if reg else None
     masked_email = None
-    if s.admin_recovery_email:
-        em = s.admin_recovery_email
-        at_i = em.find('@')
-        masked_email = (em[:2] + '***' + em[at_i:]) if at_i > 2 else '***' + em[at_i:]
+    if email:
+        at_i = email.find('@')
+        masked_email = (email[:2] + '***' + email[at_i:]) if at_i > 2 else '***' + email[at_i:]
     return render_template('admin_security.html', masked_email=masked_email, active='staff')
 
 
@@ -1833,7 +1856,7 @@ def admin_security_set_email():
     s = svc()
     email = request.form.get('email', '').strip()
     if email:
-        s.set_admin_recovery_email(now(), email, by=current_staff_actor())
+        s.set_member_email(now(), ADMIN_MID, email)
         flash('রিকভারি ইমেইল বসানো হয়েছে।', 'success')
     return redirect(url_for('admin_security'))
 
@@ -1841,11 +1864,9 @@ def admin_security_set_email():
 @app.route('/admin/security/password/otp', methods=['POST'])
 def admin_security_password_otp():
     s = svc()
-    code, channel = s.request_admin_otp(now(), 'admin_pw_change', admin_phone())
-    if channel == 'email':
-        flash('তোমার রিকভারি ইমেইলে কোড পাঠানো হয়েছে।', 'success')
-    else:
-        flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+    code = s.request_admin_otp(now(), ADMIN_MID, 'admin_pw_change')
+    reg = s._eng().m[ADMIN_MID].reg
+    otp_flash(code, bool(reg and reg.get('email')))
     return redirect(url_for('admin_security'))
 
 
@@ -1862,8 +1883,8 @@ def admin_security_set_password():
         flash('দুই জায়গায় একই পাসওয়ার্ড দাও।', 'error')
         return redirect(url_for('admin_security'))
     try:
-        s.verify_admin_otp(now(), 'admin_pw_change', code)
-        s.finalize_admin_password(now(), generate_password_hash(pw1), 'admin_pw_change', by=current_staff_actor())
+        s.verify_admin_otp(now(), ADMIN_MID, 'admin_pw_change', code)
+        s.finalize_admin_password(now(), ADMIN_MID, generate_password_hash(pw1), 'admin_pw_change', by=current_staff_actor())
         flash('পাসওয়ার্ড বদলানো হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
@@ -2729,9 +2750,13 @@ def admin_commission_request_otp(sid):
     s = svc()
     try:
         code = s.request_supplier_otp(now(), sid, 'commission_pct')
-        # টেস্ট মোড (আসল SMS গেটওয়ে নেই) — admin_login-এর মতোই কোডটা ফ্ল্যাশেও দেখানো হলো, যাতে ডেমোতে
-        # সত্যিকার ফোন ছাড়াই যাচাই করা যায়; আসল SMS চালু হলে এই লাইনটা সরিয়ে দিতে হবে।
-        flash(f'দোকানির ফোনে কোড পাঠানো হয়েছে (টেস্ট মোড — কোড: {code}) — কোডটা শুনে এখানে % সহ বসাও।', 'success')
+        sup = s.market.suppliers[sid]
+        if sup.email:
+            flash('দোকানির ইমেইলে কোড পাঠানো হয়েছে — কোডটা তার থেকে জেনে এখানে % সহ বসাও।', 'success')
+        else:
+            # টেস্ট মোড (আসল SMS গেটওয়ে নেই) — admin_login-এর মতোই কোডটা ফ্ল্যাশেও দেখানো হলো, যাতে ডেমোতে
+            # সত্যিকার ফোন ছাড়াই যাচাই করা যায়; আসল SMS চালু হলে এই লাইনটা সরিয়ে দিতে হবে।
+            flash(f'দোকানির ফোনে কোড পাঠানো হয়েছে (টেস্ট মোড — কোড: {code}) — কোডটা শুনে এখানে % সহ বসাও।', 'success')
     except Exception as e:
         flash(str(e), 'error')
     return redirect(url_for('admin_suppliers'))
@@ -3275,6 +3300,18 @@ def supplier_dashboard():
     cash_shop_enabled = bool(s.settings.val['cash_withdraw_shop_enabled'])
     return render_template('supplier_dashboard.html', sup=sup, rows=rows, show_nav=False,
                             cash_shop_enabled=cash_shop_enabled, fee_label=s.fee_label())
+
+
+@app.route('/supplier/email', methods=['POST'])
+def supplier_set_email():
+    """১২ ডিসেম্বর: দোকানদার নিজের ইমেইল বসায়/বদলায় — থাকলে ওটিপি (যেমন কমিশন % সম্মতি) এখানে যাবে,
+    নাহলে ফোনে (টেস্ট মোড)।"""
+    s = svc()
+    sid = session['sid']
+    email = request.form.get('email', '').strip() or None
+    s.set_supplier_email(now(), sid, email)
+    flash('ইমেইল সংরক্ষণ করা হয়েছে।', 'success')
+    return redirect(url_for('supplier_dashboard'))
 
 
 @app.route('/supplier/help', methods=['GET', 'POST'])
@@ -4049,7 +4086,7 @@ def admin_staff_page():
     ডিপার্টমেন্ট-সুইচ বদলানো, সক্রিয়/নিষ্ক্রিয় করা — সবই এখান থেকে।"""
     s = svc()
     from staff import DEPARTMENTS
-    mods = [dict(id=mo.id, name=mo.name, phone=mo.phone, active=mo.active, permissions=sorted(mo.permissions))
+    mods = [dict(id=mo.id, name=mo.name, phone=mo.phone, email=mo.email, active=mo.active, permissions=sorted(mo.permissions))
             for mo in s.staff.moderators.values()]
     return render_template('admin_staff.html', moderators=mods, departments=DEPARTMENTS, active='staff')
 
@@ -4071,11 +4108,24 @@ def admin_staff_add():
     stid = request.form.get('stid', '').strip()
     name = request.form.get('name', '').strip()
     phone = request.form.get('phone', '').strip()
+    email = request.form.get('email', '').strip() or None
     password = request.form.get('password', '').strip()
     perms = request.form.getlist('permissions')
     try:
-        s.add_moderator(now(), stid, name, phone, password, permissions=perms)
+        s.add_moderator(now(), stid, name, phone, password, permissions=perms, email=email)
         flash(f'মডারেটর "{stid}" যোগ করা হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_staff_page'))
+
+
+@app.route('/admin/staff/<stid>/email', methods=['POST'])
+def admin_staff_set_email(stid):
+    s = svc()
+    email = request.form.get('email', '').strip() or None
+    try:
+        s.set_moderator_email(now(), stid, email)
+        flash('মডারেটরের ইমেইল হালনাগাদ হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
     return redirect(url_for('admin_staff_page'))
