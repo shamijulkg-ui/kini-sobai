@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}আমাদের সম্পর্কে — কিনি সবাই{% endblock %}
+{% block content %}
+
+<!-- ১১ ডিসেম্বর: পাবলিক "আমাদের সম্পর্কে" পাতা — লগইন ছাড়াই দেখা যায়। ঠিকানা/ফোন নম্বর ইচ্ছাকৃতভাবে
+     নেই (বাবুর সিদ্ধান্ত)। লোগো এখনো প্লেসহোল্ডার, আসল কোম্পানি লোগো এলে বসানো হবে। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="javascript:history.back()" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">আমাদের সম্পর্কে</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:18px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 0 4px">
+    <div style="width:64px; height:64px; border-radius:18px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink); font-family:'Tiro Bangla',serif; font-size:28px">কি</div>
+    <h2 style="font-size:20px">কিনি সবাই</h2>
+  </div>
+
+  <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:10px">
+    <div class="muted" style="font-size:14px; line-height:1.7">
+      "কিনি সবাই" একটি পূর্ণাঙ্গ অনলাইন মার্কেটপ্লেস — যেখানে আজ প্রোডাক্ট, হোটেল বুকিং আর কোর্স পাওয়া যাচ্ছে, আর সময়ের সাথে সাথে নতুন নতুন সেবা যুক্ত হতে থাকবে, যাতে একদিন জীবনের প্রায় সব প্রয়োজন এক জায়গা থেকেই মেটানো যায়।
+    </div>
+    <div class="muted" style="font-size:14px; line-height:1.7">
+      আমাদের সাথে আছেন হাজারো বিশ্বস্ত সাপ্লায়ার ও দোকানি, যারা নিজেদের পণ্য ও সেবা নিয়ে আসছেন আপনার দোরগোড়ায়। সহজ, দ্রুত আর নিরাপদ কেনাকাটার অভিজ্ঞতা দেওয়াই আমাদের প্রতিশ্রুতি।
+    </div>
+    <div style="font-size:14.5px; font-weight:700; text-align:center; margin-top:6px">"কিনি সবাই" — যেখানে কেনাকাটা হয় ভরসার সাথে।</div>
+  </div>
+
+  <div style="display:flex; justify-content:center; gap:14px">
+    <a href="{{ url_for('terms_page') }}" style="font-size:12px; color:var(--muted-ink)">টার্মস অ্যান্ড কন্ডিশন্স</a>
+    <a href="{{ url_for('privacy_page') }}" style="font-size:12px; color:var(--muted-ink)">প্রাইভেসি পলিসি</a>
+  </div>
+
+</div>
+{% endblock %}

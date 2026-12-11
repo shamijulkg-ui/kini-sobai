@@ -237,7 +237,7 @@ TRAINING_OPEN_ENDPOINTS = {'training_page', 'training_lesson', 'training_lesson_
 def require_login():
     open_paths = {'login', 'static', 'share_landing', 'share_buy', 'shop_page', 'shop_buy', 'supplier_login',
                   'courier_apply', 'physical_shop_page', 'rider_apply', 'supplier_apply', 'terms_page',
-                  'privacy_page', 'service_worker'}
+                  'privacy_page', 'about_page', 'service_worker'}
     if request.endpoint and request.endpoint.startswith('supplier_'):
         if request.endpoint not in SUPPLIER_OPEN_ENDPOINTS and 'sid' not in session:
             return redirect(url_for('supplier_login'))
@@ -1569,6 +1569,12 @@ def coin_info_page():
         referrer_share_pct=v['coin_referrer_share_pct'],
     )
     return render_template('coin_info.html', info=info, show_nav=True, active='profile')
+
+
+@app.route('/about')
+def about_page():
+    """আমাদের সম্পর্কে — লগইন ছাড়াই দেখা যায় (১১ ডিসেম্বর)।"""
+    return render_template('about.html', show_nav=False)
 
 
 @app.route('/terms')
