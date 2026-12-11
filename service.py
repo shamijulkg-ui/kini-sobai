@@ -1227,6 +1227,8 @@ class Service:
         wk_pts = sum((p for d, p in m.pts_log if wk_lo <= d <= today), D(0))
         part = m.cum - int(m.cum)
         points = dict(total=str(m.cum), in_tree=m.rel, part=str(part), to_next=str(D(1) - part), week=str(wk_pts))
+        wp = e.week_progress(mid, today)
+        week_progress = None if wp is None else dict(required=str(wp['required']), bought=str(wp['bought']), gap=str(wp['gap']))
         days_left = None if m.active_until is None else (m.active_until - today).days
         agg = {}
         flush = {}
@@ -1262,6 +1264,7 @@ class Service:
         for a in recent: a['amount'] = str(a['amount'])
         return dict(id=mid, status=status, active=m.active, confirmed=str(bal), pending_points=str(pend_pts), points=points, today=str(today_income), total_income=str(total_income), total_withdrawn=str(taken), accounts=accts,
                     days_left=days_left, withdrawable=str(e.withdrawable(mid, today)), tin_status=e.tin_status(mid, today),
+                    week_progress=week_progress,
                     target=dict(legs=legs, matched=m.matched, need=need), levels=levels,
                     rank=dict(no=rank, name=RANKS[rank - 1] if rank else None, next_no=nr, next_name=RANKS[nr - 1],
                               have=have_n, need=need_n, pct=min(100, int(have_n * 100 / need_n))),

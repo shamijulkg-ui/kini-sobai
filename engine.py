@@ -474,6 +474,31 @@ class Engine:
             return 'yellow'
         return 'green'
 
+    def week_progress(self, mid, today):
+        """সাপ্তাহিক পয়েন্ট-গ্যাপ: এই মুহূর্তে সক্রিয় থাকতে/আবার সক্রিয় হতে কত পয়েন্ট লাগবে (required),
+        কত কেনা হয়েছে (bought) আর কত বাকি (gap)। কোম্পানি আইডির জন্য None।
+        'ব্লকড' অবস্থায় required/bought শুধু তথ্যের জন্য — আইডি খুলতে এখনো আলাদা আবেদন/অনুমোদন লাগে,
+        এখানে শুধু সংখ্যাগুলো দেখানো হয়।"""
+        m = self.m[mid]
+        if m.is_company:
+            return None
+        cfg = self.cfg
+        if m.blocked:
+            gate = (m.active_until + timedelta(days=cfg.block_after_days)) if m.active_until is not None \
+                else (m.joined if m.joined is not None else today)
+            bought = sum((p for d, p in m.pts_log if gate < d <= today), D(0))
+            required = D(1)
+        elif m.active_until is not None and today > m.active_until:
+            weeks_late = ((today - m.active_until).days - 1) // cfg.week_days + 1
+            required = D(weeks_late + 1)
+            bought = sum((p for d, p in m.pts_log if m.active_until < d <= today), D(0))
+        else:
+            lo = today - timedelta(days=cfg.week_days - 1)
+            bought = sum((p for d, p in m.pts_log if lo <= d <= today), D(0))
+            required = D(1)
+        gap = max(D(0), required - bought)
+        return dict(required=required, bought=bought, gap=gap)
+
     def reactivate(self, mid, today):
         """ব্লক সদস্য নতুন ১ পয়েন্ট কিনে (৭২ ঘণ্টা পার) আবেদন করলে ফেরে।"""
         m = self.m[mid]
@@ -647,7 +672,11 @@ class Engine:
         if cur == prev:
             return
         if cur in ('yellow', 'red', 'blocked'):
-            self.notify(m.id, 'status_' + cur, self.NOTIFY_STATUS_TEXT[cur], day)
+            text = self.NOTIFY_STATUS_TEXT[cur]
+            wp = self.week_progress(m.id, day)
+            if wp is not None and wp['gap'] > 0:
+                text += f" (দরকার {wp['required']} পয়েন্ট, কেনা হয়েছে {wp['bought']}, বাকি {wp['gap']} পয়েন্ট)"
+            self.notify(m.id, 'status_' + cur, text, day)
         elif cur == 'green' and prev in ('yellow', 'red'):
             self.notify(m.id, 'status_green', self.NOTIFY_STATUS_TEXT['green'], day)
         m.last_status = cur
