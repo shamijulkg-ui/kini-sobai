@@ -1448,6 +1448,18 @@ def wallet_account_add():
     return redirect(url_for('wallet_page'))
 
 
+@app.route('/reactivate/apply', methods=['POST'])
+def reactivate_apply():
+    mid = session['mid']
+    s = svc()
+    try:
+        s.apply_reactivate(now(), mid)
+        flash('আইডি আবার সচল হয়েছে, এখন থেকে তোলা যাবে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('main_page'))
+
+
 @app.route('/wallet/withdraw/otp', methods=['POST'])
 def wallet_withdraw_otp():
     mid = session['mid']
