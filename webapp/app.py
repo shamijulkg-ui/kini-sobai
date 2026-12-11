@@ -1521,8 +1521,10 @@ def team_page():
             rate = s.market.supplier_referral_rate(sup.id, now(), s.settings)
             referred_shops.append(dict(id=sup.id, name=sup.name, active=sup.referral_active,
                                         rate=str(rate) if rate else None))
+    supplier_apply_link = f"{request.host_url.rstrip('/')}{url_for('supplier_apply', ref=mid)}"
     return render_template('team.html', v=v, mid=mid, direct_count=direct_count, team_count=team_count,
-                            referred_shops=referred_shops, show_nav=True, active='team')
+                            referred_shops=referred_shops, supplier_apply_link=supplier_apply_link,
+                            show_nav=True, active='team')
 
 
 @app.route('/profile')
@@ -2917,9 +2919,11 @@ def admin_supplier_set_referrer(sid):
 @app.route('/supplier/apply', methods=['GET', 'POST'])
 def supplier_apply():
     """নতুন সরবরাহকারী/দোকান নিজে আবেদন করে — লগইন ছাড়াই পাওয়া যায়, অ্যাডমিন যাচাই করে পরে অনুমোদন দেয়
-    (admin_suppliers পাতায় 'নতুন আবেদন' তালিকায় দেখা যাবে)।"""
+    (admin_suppliers পাতায় 'নতুন আবেদন' তালিকায় দেখা যাবে)। কোনো টিম-মেম্বার তার নিজের রেফার-লিংক
+    (এই পাতার ঠিকানার শেষে ?ref=<mid>) শেয়ার করলে, সেই মেম্বারের আইডি এখানে অটোমেটিক বসে যায় —
+    দোকানদারকে কিছু টাইপ করতে হয় না।"""
+    s = svc()
     if request.method == 'POST':
-        s = svc()
         name = request.form.get('name', '').strip()
         kind = request.form.get('kind', 'individual')
         nid = request.form.get('nid', '').strip() or None
@@ -2953,8 +2957,12 @@ def supplier_apply():
                 s.set_supplier_referrer(now(), sid, referrer_mid)
             return render_template('supplier_apply.html', submitted=sid)
         except Exception as e:
-            return render_template('supplier_apply.html', error=str(e), form=request.form)
-    return render_template('supplier_apply.html', submitted=None, error=None, form=None)
+            return render_template('supplier_apply.html', error=str(e), form=request.form,
+                                    ref=referrer_mid if referrer_mid in s._eng().m else None)
+    ref = request.args.get('ref', '').strip() or None
+    if ref and ref not in s._eng().m:
+        ref = None
+    return render_template('supplier_apply.html', submitted=None, error=None, form=None, ref=ref)
 
 
 # ---------- সরবরাহকারীর নিজের পাতা (নতুন বুকিং, রেডি/পিকআপ মার্ক করা) ----------

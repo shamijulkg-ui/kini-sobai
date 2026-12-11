@@ -92,10 +92,17 @@
       </div>
     </div>
 
+    {% if ref %}
+    <input type="hidden" name="referrer_mid" value="{{ ref }}">
+    <div class="muted" style="font-size:12px; padding:8px 12px; border:1px solid var(--line); border-radius:10px">
+      {{ ref }} এর শেয়ার-করা লিংক দিয়ে আসছো — অনুমোদন হলে সে এই দোকানের বিক্রির উপর কমিশন পাবে।
+    </div>
+    {% else %}
     <div>
       <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">কোনো টিম-মেম্বারের মাধ্যমে আবেদন করছো? তার আইডি (ঐচ্ছিক)</label>
       <input class="field" name="referrer_mid" value="{{ form.referrer_mid if form else '' }}" placeholder="যেমন M1023 — থাকলে সেই মেম্বার এই দোকানের বিক্রির উপর কমিশন পাবে">
     </div>
+    {% endif %}
 
     <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--muted-ink)">
       <input type="checkbox" name="agreed" style="margin-top:2px" {% if form and form.get('agreed') == 'on' %}checked{% endif %}>

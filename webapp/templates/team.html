@@ -90,6 +90,19 @@
     </div>
   </div>
 
+  <!-- নতুন দোকানদার রেফার করার নিজস্ব লিংক — শেয়ার করলে ওই লিংক দিয়ে আবেদন করা দোকানের কমিশন অটোমেটিক এই মেম্বারের নামে বসে যায় -->
+  <div class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:8px">
+    <div>
+      <div style="font-size:14px; font-weight:700">নতুন দোকান রেফার করো</div>
+      <div class="muted" style="font-size:12px; margin-top:2px">এই লিংক কোনো দোকানদারকে পাঠাও — সে নিজে আবেদন করলে তার বিক্রির উপর তুমি কমিশন পাবে, আইডি আলাদা করে লিখতে হবে না</div>
+    </div>
+    <button type="button" onclick="shareSupplierLink('{{ supplier_apply_link }}', {{ ('কিনি সবাই-এ দোকান/সরবরাহকারী হিসেবে যুক্ত হও: ' + supplier_apply_link)|tojson }})"
+            style="padding:10px; font-size:12.5px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--accent); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5M8.6 13.5l6.8 4"/></svg>
+      লিংক শেয়ার করো
+    </button>
+  </div>
+
   <!-- supplier referral: shops/establishments this member registered in their own area -->
   {% if referred_shops %}
   <div class="card" style="overflow:hidden">
@@ -114,4 +127,26 @@
   {% endif %}
 
 </div>
+<div id="share-toast" style="display:none; position:fixed; left:16px; right:16px; bottom:90px; z-index:20; background:var(--ink); color:var(--bg); padding:12px 16px; border-radius:12px; font-size:13px; text-align:center"></div>
+<script>
+function shareSupplierLink(link, text){
+  if (navigator.share){
+    navigator.share({text: text, url: link}).catch(function(){});
+    return;
+  }
+  function toast(msg){
+    var t = document.getElementById('share-toast');
+    if (!t) return;
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(function(){ t.style.display = 'none'; }, 2500);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('লেখা ও লিংক কপি হয়েছে — এখন যেকোনো জায়গায় পেস্ট করে পাঠাও।');
+    }).catch(function(){ toast(text); });
+  } else {
+    toast(text);
+  }
+}
+</script>
 {% endblock %}
