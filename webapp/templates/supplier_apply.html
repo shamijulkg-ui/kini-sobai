@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}সরবরাহকারী হতে আবেদন করো — কিনি সবাই{% endblock %}
+{% block content %}
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; padding:24px max(20px, env(safe-area-inset-left,0px)) 24px max(20px, env(safe-area-inset-right,0px))">
+
+  <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:6px">
+    <div style="width:56px; height:56px; border-radius:16px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9v3a2 2 0 1 1-4 0V9"/><path d="M14 9v3a2 2 0 1 1-4 0V9"/><path d="M20 9v3a2 2 0 1 1-4 0V9"/></svg>
+    </div>
+    <h1 style="font-size:20px">দোকান/সরবরাহকারী হতে আবেদন করো</h1>
+    <span class="muted" style="font-size:12.5px; text-align:center">কিনি সবাই মার্কেটে প্রোডাক্ট বা সেবা বিক্রি করতে চাইলে নিচের তথ্য দাও। জমা দেওয়ার পর অ্যাডমিন যাচাই করে অনুমোদন দেবেন।</span>
+  </div>
+
+  {% if submitted %}
+  <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+    <div style="font-size:15px; font-weight:700; color:var(--green)">আবেদন জমা হয়েছে!</div>
+    <div class="muted" style="font-size:13px">তোমার আইডি: <strong>{{ submitted }}</strong></div>
+    <div class="muted" style="font-size:12.5px">অ্যাডমিন কাগজ/তথ্য যাচাই করে ফোনে কথা বলে অনুমোদন দিলে এই আইডি দিয়ে <a href="{{ url_for('supplier_login') }}" style="color:var(--accent)">এখানে লগইন করতে পারবে</a>।</div>
+    <a href="{{ url_for('login') }}" style="margin-top:6px; color:var(--accent); font-weight:600; font-size:13px">মূল পাতায় ফিরে যাও →</a>
+  </div>
+  {% else %}
+
+  {% if error %}
+  <div class="card" style="padding:14px; background:var(--red-soft); border-color:transparent; color:var(--red); font-size:13.5px">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px">
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">দোকান/ব্যবসার নাম *</label>
+      <input class="field" name="name" value="{{ form.name if form else '' }}" placeholder="যেমন: রহিম স্টোর" required>
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ধরন *</label>
+      <select class="field" name="kind" onchange="document.getElementById('individual_fields').hidden = (this.value!=='individual'); document.getElementById('business_fields').hidden = (this.value!=='business')">
+        <option value="individual" {% if not form or form.get('kind','individual')=='individual' %}selected{% endif %}>ব্যক্তি/ছোট দোকান</option>
+        <option value="business" {% if form and form.get('kind')=='business' %}selected{% endif %}>প্রতিষ্ঠান (ব্যবসা)</option>
+      </select>
+    </div>
+    <div id="individual_fields" {% if form and form.get('kind')=='business' %}hidden{% endif %} style="display:flex; flex-direction:column; gap:12px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">এনআইডি নম্বর *</label>
+        <input class="field" name="nid" value="{{ form.nid if form else '' }}" placeholder="ব্যক্তি/ছোট দোকান হলে লাগবে">
+      </div>
+    </div>
+    <div id="business_fields" {% if not form or form.get('kind','individual')!='business' %}hidden{% endif %} style="display:flex; flex-direction:column; gap:12px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ট্রেড লাইসেন্স নম্বর *</label>
+        <input class="field" name="trade_licence" value="{{ form.trade_licence if form else '' }}" placeholder="প্রতিষ্ঠান হলে লাগবে">
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">টিআইএন নম্বর *</label>
+        <input class="field" name="tin" value="{{ form.tin if form else '' }}" placeholder="প্রতিষ্ঠান হলে লাগবে">
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ভ্যাট নিবন্ধন নম্বর *</label>
+        <input class="field" name="vat_reg" value="{{ form.vat_reg if form else '' }}" placeholder="প্রতিষ্ঠান হলে লাগবে">
+      </div>
+    </div>
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">নিজের নামে বিকাশ/নগদ/ব্যাংক হিসাব *</label>
+      <input class="field" name="account" value="{{ form.account if form else '' }}" placeholder="পাওনা এখানেই যাবে" required>
+    </div>
+    <div class="muted" style="font-size:12.5px; margin-top:2px">ঠিকানা (ভোটার আইডির ফরম্যাট অনুযায়ী)</div>
+    <input class="field" name="division" value="{{ form.division if form else '' }}" placeholder="বিভাগ" required>
+    <input class="field" name="district" value="{{ form.district if form else '' }}" placeholder="জেলা" required>
+    <input class="field" name="upazila" value="{{ form.upazila if form else '' }}" placeholder="উপজেলা/এলাকা" required>
+    <input class="field" name="thana" value="{{ form.thana if form else '' }}" placeholder="থানা" required>
+    <input class="field" name="area" value="{{ form.area if form else '' }}" placeholder="মহল্লা/বিস্তারিত ঠিকানা" required>
+
+    <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg)">
+      <input type="checkbox" name="physical" id="physical" style="margin-top:2px"
+             {% if form and form.get('physical') == 'on' %}checked{% endif %}
+             onchange="document.getElementById('physical_fields').hidden = !this.checked">
+      <span>কাস্টমার সরাসরি দোকানে এসে কিনতে পারবে (ইন-পার্সন/ফিজিক্যাল দোকান)</span>
+    </label>
+    <div id="physical_fields" {% if not (form and form.get('physical') == 'on') %}hidden{% endif %} style="display:flex; flex-direction:column; gap:12px; padding-left:4px">
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ফোন নম্বর *</label>
+        <input class="field" name="phone" value="{{ form.phone if form else '' }}" placeholder="পরে কমিশন % বসাতে ওটিপি পাঠানো হবে — একবার বসলে বদলানো যাবে না">
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">গুগল ম্যাপ সম্পূর্ণ লিংক *</label>
+        <input class="field" name="map_link" value="{{ form.map_link if form else '' }}" placeholder="ছোট করা লিংক চলবে না — @23.78,90.27 এর মতো সংখ্যা থাকতে হবে">
+      </div>
+      <div>
+        <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">কমিশন মোড *</label>
+        <select class="field" name="commission_mode">
+          <option value="">বেছে নাও</option>
+          <option value="fixed" {% if form and form.get('commission_mode')=='fixed' %}selected{% endif %}>সহজ — দোকানের নিজস্ব এক %</option>
+          <option value="product" {% if form and form.get('commission_mode')=='product' %}selected{% endif %}>প্রোডাক্ট-ভিত্তিক — আসল ক্যাটাগরির %</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">কোনো টিম-মেম্বারের মাধ্যমে আবেদন করছো? তার আইডি (ঐচ্ছিক)</label>
+      <input class="field" name="referrer_mid" value="{{ form.referrer_mid if form else '' }}" placeholder="যেমন M1023 — থাকলে সেই মেম্বার এই দোকানের বিক্রির উপর কমিশন পাবে">
+    </div>
+
+    <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--muted-ink)">
+      <input type="checkbox" name="agreed" style="margin-top:2px" {% if form and form.get('agreed') == 'on' %}checked{% endif %}>
+      <span>আমি কিনি সবাই-এর সরবরাহকারী শর্তাবলীতে সম্মত আছি</span>
+    </label>
+    <button class="btn" type="submit">আবেদন জমা দাও</button>
+  </form>
+  <a href="{{ url_for('login') }}" style="text-align:center; font-size:12px; color:var(--muted-ink)">← ফিরে যাও</a>
+  {% endif %}
+
+</div>
+{% endblock %}

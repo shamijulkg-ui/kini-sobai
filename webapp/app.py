@@ -226,6 +226,7 @@ def _advance_clock():
 
 
 RIDER_OPEN_ENDPOINTS = {'rider_login', 'rider_apply'}
+SUPPLIER_OPEN_ENDPOINTS = {'supplier_login', 'supplier_apply'}
 
 
 TRAINING_OPEN_ENDPOINTS = {'training_page', 'training_lesson', 'training_lesson_done', 'training_quiz',
@@ -235,10 +236,10 @@ TRAINING_OPEN_ENDPOINTS = {'training_page', 'training_lesson', 'training_lesson_
 @app.before_request
 def require_login():
     open_paths = {'login', 'static', 'share_landing', 'share_buy', 'shop_page', 'shop_buy', 'supplier_login',
-                  'courier_apply', 'physical_shop_page', 'rider_apply', 'terms_page', 'privacy_page',
-                  'service_worker'}
+                  'courier_apply', 'physical_shop_page', 'rider_apply', 'supplier_apply', 'terms_page',
+                  'privacy_page', 'service_worker'}
     if request.endpoint and request.endpoint.startswith('supplier_'):
-        if request.endpoint != 'supplier_login' and 'sid' not in session:
+        if request.endpoint not in SUPPLIER_OPEN_ENDPOINTS and 'sid' not in session:
             return redirect(url_for('supplier_login'))
         return
     if request.endpoint and request.endpoint.startswith('rider_'):
@@ -2911,6 +2912,49 @@ def admin_supplier_set_referrer(sid):
     except Exception as e:
         flash(str(e), 'error')
     return redirect(url_for('admin_suppliers'))
+
+
+@app.route('/supplier/apply', methods=['GET', 'POST'])
+def supplier_apply():
+    """নতুন সরবরাহকারী/দোকান নিজে আবেদন করে — লগইন ছাড়াই পাওয়া যায়, অ্যাডমিন যাচাই করে পরে অনুমোদন দেয়
+    (admin_suppliers পাতায় 'নতুন আবেদন' তালিকায় দেখা যাবে)।"""
+    if request.method == 'POST':
+        s = svc()
+        name = request.form.get('name', '').strip()
+        kind = request.form.get('kind', 'individual')
+        nid = request.form.get('nid', '').strip() or None
+        trade_licence = request.form.get('trade_licence', '').strip() or None
+        tin = request.form.get('tin', '').strip() or None
+        vat_reg = request.form.get('vat_reg', '').strip() or None
+        account = request.form.get('account', '').strip() or None
+        phone = request.form.get('phone', '').strip() or None
+        division = request.form.get('division', '').strip() or None
+        district = request.form.get('district', '').strip() or None
+        upazila = request.form.get('upazila', '').strip() or None
+        thana = request.form.get('thana', '').strip() or None
+        area = request.form.get('area', '').strip() or None
+        physical = request.form.get('physical') == 'on'
+        commission_mode = request.form.get('commission_mode', '').strip() or None
+        map_link = request.form.get('map_link', '').strip() or None
+        referrer_mid = request.form.get('referrer_mid', '').strip() or None
+        agreed = request.form.get('agreed') == 'on'
+        try:
+            if not agreed:
+                raise ValueError('চুক্তিতে সম্মতি দিতে হবে')
+            if referrer_mid and referrer_mid not in s._eng().m:
+                raise ValueError('রেফারেন্স হিসেবে দেওয়া আইডিটির কোনো সদস্য খুঁজে পাওয়া যায়নি — আইডিটি আবার দেখে নাও')
+            sid = new_id('SU')
+            s.register_supplier(now(), sid, name, kind=kind, nid=nid, trade_licence=trade_licence,
+                                 tin=tin, vat_reg=vat_reg, account=account, phone=phone, physical=physical,
+                                 commission_mode=commission_mode, area=area, map_link=map_link,
+                                 division=division, district=district, upazila=upazila, thana=thana)
+            s.give_supplier_consent(now(), sid)
+            if referrer_mid:
+                s.set_supplier_referrer(now(), sid, referrer_mid)
+            return render_template('supplier_apply.html', submitted=sid)
+        except Exception as e:
+            return render_template('supplier_apply.html', error=str(e), form=request.form)
+    return render_template('supplier_apply.html', submitted=None, error=None, form=None)
 
 
 # ---------- সরবরাহকারীর নিজের পাতা (নতুন বুকিং, রেডি/পিকআপ মার্ক করা) ----------
