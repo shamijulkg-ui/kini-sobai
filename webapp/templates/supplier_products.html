@@ -19,7 +19,7 @@
   <!-- নতুন প্রোডাক্ট যোগ করো -->
   <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
     <div style="font-size:14px; font-weight:700">নতুন প্রোডাক্ট/সেবা যোগ করো</div>
-    <div class="muted" style="font-size:11px">যোগ করার পর অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত কেউ এটা কিনতে পারবে না।</div>
+    <div class="muted" style="font-size:11px">যোগ করার পর অনুমোদন না হওয়া পর্যন্ত কেউ এটা কিনতে পারবে না।</div>
     <form method="post" action="{{ url_for('supplier_product_new') }}" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:10px">
       <div>
         <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ক্যাটাগরি</label>
@@ -40,7 +40,7 @@
       <div>
         <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ক্রয়মূল্য (৳) (ঐচ্ছিক)</label>
         <input class="field" name="cost_price" type="number" step="0.01" min="0">
-        <div class="muted" style="font-size:11px; margin-top:5px">এটা শুধু তোমার নিজের "আমার হিসাব" পাতায় লাভ-ক্ষতি বোঝার জন্য — কাস্টমার বা অ্যাডমিন কেউ দেখবে না।</div>
+        <div class="muted" style="font-size:11px; margin-top:5px">এটা শুধু তোমার নিজের "আমার হিসাব" পাতায় লাভ-ক্ষতি বোঝার জন্য — কাস্টমার বা অন্য কেউ দেখবে না।</div>
       </div>
       <div>
         <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">বারকোড (ঐচ্ছিক, প্যাকেটে আগে থেকেই থাকলে)</label>
@@ -48,7 +48,7 @@
           <input class="field" style="flex:1" name="barcode" id="new_barcode_input" inputmode="numeric" placeholder="৮-১৪ অঙ্কের নম্বর">
           <button type="button" class="scan-btn" data-target="new_barcode_input" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); border-radius:10px; padding:0 14px; font-size:12px; white-space:nowrap">স্ক্যান</button>
         </div>
-        <div class="muted" style="font-size:11px; margin-top:5px">থাকলে পরে দোকানে বিক্রির সময় ক্যামেরা দিয়ে স্ক্যান করেই এই প্রোডাক্ট খুঁজে পাবে। না থাকলে অ্যাডমিন অনুমোদনের সময় সিস্টেম নিজে থেকেই একটা বারকোড বানিয়ে দেবে।</div>
+        <div class="muted" style="font-size:11px; margin-top:5px">থাকলে পরে দোকানে বিক্রির সময় ক্যামেরা দিয়ে স্ক্যান করেই এই প্রোডাক্ট খুঁজে পাবে। না থাকলে অনুমোদনের সময় সিস্টেম নিজে থেকেই একটা বারকোড বানিয়ে দেবে।</div>
       </div>
       <div id="capacity_field" hidden>
         <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ধারণক্ষমতা (কয়টা রুম/আসন একই সময়ে)</label>
@@ -71,7 +71,7 @@
       <div>
         <label style="font-size:12.5px; font-weight:600; display:block; margin-bottom:7px">ছবি (ঐচ্ছিক)</label>
         <input class="field" name="image" type="file" accept="image/*">
-        <div class="muted" style="font-size:11px; margin-top:5px">পরিষ্কার ছবি দাও — ঝাপসা ছবি হলে অ্যাডমিন অনুমোদনের সময় ফেরত পাঠাতে পারে। ফোনে ট্যাপ করলে সরাসরি ক্যামেরা দিয়েও তুলতে পারবে।</div>
+        <div class="muted" style="font-size:11px; margin-top:5px">পরিষ্কার ছবি দাও — ঝাপসা ছবি হলে অনুমোদনের সময় ফেরত পাঠানো হতে পারে। ফোনে ট্যাপ করলে সরাসরি ক্যামেরা দিয়েও তুলতে পারবে।</div>
       </div>
       <button class="btn" type="submit">যোগ করো</button>
     </form>
@@ -102,7 +102,7 @@
       </div>
 
       {% if p.price_request_pending %}
-      <div class="muted" style="font-size:11px">দাম বদলের অনুরোধ পাঠানো আছে — অ্যাডমিনের সিদ্ধান্তের অপেক্ষায়।</div>
+      <div class="muted" style="font-size:11px">দাম বদলের অনুরোধ পাঠানো আছে — সিদ্ধান্তের অপেক্ষায়।</div>
       {% endif %}
 
       <div style="display:flex; flex-wrap:wrap; gap:8px">

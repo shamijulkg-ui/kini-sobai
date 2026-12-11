@@ -10,7 +10,7 @@
   {% if submitted %}
   <div class="card" style="padding:18px; text-align:center">
     <div style="font-size:15px; font-weight:700; color:var(--green)">আবেদন জমা হয়েছে!</div>
-    <div class="muted" style="font-size:12.5px; margin-top:6px">তোমার আইডি: <strong>{{ submitted }}</strong> — অ্যাডমিন যাচাই করে অনুমোদন দিলে জানানো হবে। অনুমোদন হলে এই আইডি আর ফোন নম্বর দিয়ে <a href="{{ url_for('rider_login') }}" style="color:var(--accent)">এখানে লগইন করো</a>।</div>
+    <div class="muted" style="font-size:12.5px; margin-top:6px">তোমার আইডি: <strong>{{ submitted }}</strong> — যাচাই করে অনুমোদন দিলে জানানো হবে। অনুমোদন হলে এই আইডি আর ফোন নম্বর দিয়ে <a href="{{ url_for('rider_login') }}" style="color:var(--accent)">এখানে লগইন করো</a>।</div>
   </div>
   {% else %}
   <form method="post" action="{{ url_for('rider_apply') }}" style="display:flex; flex-direction:column; gap:10px">
