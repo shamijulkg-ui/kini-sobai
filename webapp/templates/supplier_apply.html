@@ -8,14 +8,14 @@
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 9v3a2 2 0 1 1-4 0V9"/><path d="M14 9v3a2 2 0 1 1-4 0V9"/><path d="M20 9v3a2 2 0 1 1-4 0V9"/></svg>
     </div>
     <h1 style="font-size:20px">দোকান/সরবরাহকারী হতে আবেদন করো</h1>
-    <span class="muted" style="font-size:12.5px; text-align:center">কিনি সবাই মার্কেটে প্রোডাক্ট বা সেবা বিক্রি করতে চাইলে নিচের তথ্য দাও। জমা দেওয়ার পর যাচাই করে অনুমোদন দেওয়া হবে।</span>
+    <span class="muted" style="font-size:12.5px; text-align:center">কিনি সবাই মার্কেটে প্রোডাক্ট বা সেবা বিক্রি করতে চাইলে নিচের তথ্য দাও। জমা দেওয়ার পর সাপোর্ট টিম যাচাই করে অনুমোদন দেবে।</span>
   </div>
 
   {% if submitted %}
   <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
     <div style="font-size:15px; font-weight:700; color:var(--green)">আবেদন জমা হয়েছে!</div>
     <div class="muted" style="font-size:13px">তোমার আইডি: <strong>{{ submitted }}</strong></div>
-    <div class="muted" style="font-size:12.5px">কাগজ/তথ্য যাচাই করে ফোনে কথা বলে অনুমোদন দিলে এই আইডি দিয়ে <a href="{{ url_for('supplier_login') }}" style="color:var(--accent)">এখানে লগইন করতে পারবে</a>।</div>
+    <div class="muted" style="font-size:12.5px">সাপোর্ট টিম কাগজ/তথ্য যাচাই করে ফোনে কথা বলে অনুমোদন দিলে এই আইডি দিয়ে <a href="{{ url_for('supplier_login') }}" style="color:var(--accent)">এখানে লগইন করতে পারবে</a>।</div>
     <a href="{{ url_for('login') }}" style="margin-top:6px; color:var(--accent); font-weight:600; font-size:13px">মূল পাতায় ফিরে যাও →</a>
   </div>
   {% else %}
