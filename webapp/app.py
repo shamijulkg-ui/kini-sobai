@@ -214,7 +214,70 @@ def _inject_notif_count():
 
 ADMIN_MID = 'BABU'  # টেস্ট মোডে: BABU আইডি দিয়ে লগইন করলে অ্যাডমিন হিসেবে গণ্য
 ADMIN_TEST_PASSWORD = 'admin123'  # শুধু টেস্ট মোডের জন্য স্থির পাসওয়ার্ড — আসল হোস্টিংয়ে ডেভেলপার আসল নিরাপত্তা বসাবেন
-ADMIN_OPEN_ENDPOINTS = {'admin_login', 'admin_verify_otp'}
+STAFF_OPEN_ENDPOINTS = {'staff_login', 'staff_verify_otp'}  # ১১ ডিসেম্বর: অ্যাডমিন+মডারেটর একই গোপন লগইন-পথ ব্যবহার করে
+
+# ১১ ডিসেম্বর: প্রতিটা অ্যাডমিন-পাতা কোন ডিপার্টমেন্টের আওতায় — মডারেটরের সেই ডিপার্টমেন্টের
+# অ্যাক্সেস থাকলেই শুধু ঢুকতে পারবে। অ্যাডমিন (BABU) সবসময় সব ডিপার্টমেন্টের পূর্ণ অ্যাক্সেস পায়,
+# এই ম্যাপ তার ক্ষেত্রে প্রযোজ্য না। 'admin_dashboard' ইচ্ছাকৃতভাবে এখানে নেই — শুধু অ্যাডমিনের জন্য,
+# মডারেটর হিট করলে নিজের moderator_home-এ পাঠানো হয়।
+ADMIN_DEPARTMENT_OF_ENDPOINT = {
+    'admin_growth_report': 'members_reports',
+    'admin_members': 'members_reports',
+    'admin_tree': 'members_reports',
+    'admin_member_report': 'members_reports',
+    'admin_withdraw_pay': 'withdrawals',
+    'admin_withdraw_reject': 'withdrawals',
+    'admin_withdrawals_page': 'withdrawals',
+    'admin_fraud_decide': 'support',
+    'admin_support': 'support',
+    'admin_support_thread': 'support',
+    'admin_product_chats': 'support',
+    'admin_product_chat_thread': 'support',
+    'admin_suppliers': 'suppliers',
+    'admin_supplier_mark_paid': 'suppliers',
+    'admin_supplier_approve': 'suppliers',
+    'admin_register_physical_shop': 'suppliers',
+    'admin_margin_proposals': 'suppliers',
+    'admin_commission_request_otp': 'suppliers',
+    'admin_commission_set': 'suppliers',
+    'admin_supplier_challan': 'suppliers',
+    'admin_supplier_set_type': 'suppliers',
+    'admin_supplier_set_referrer': 'suppliers',
+    'admin_riders_page': 'riders_couriers',
+    'admin_rider_approve': 'riders_couriers',
+    'admin_rider_settlement': 'riders_couriers',
+    'admin_rider_settlement_upload': 'riders_couriers',
+    'admin_courier_approve': 'riders_couriers',
+    'admin_courier_set_primary': 'riders_couriers',
+    'admin_dispatch': 'riders_couriers',
+    'admin_dispatch_delivered': 'riders_couriers',
+    'admin_notify_page': 'notify',
+    'admin_settlement': 'settlement',
+    'admin_settlement_upload': 'settlement',
+    'admin_partner_dues': 'settlement',
+    'admin_partner_set_mode': 'settlement',
+    'admin_partner_topup': 'settlement',
+    'admin_partner_ledger': 'settlement',
+    'admin_partner_mark_paid': 'settlement',
+    'admin_product_approve': 'products',
+    'admin_products': 'products',
+    'admin_price_request_decide': 'products',
+    'admin_product_price_update': 'products',
+    'admin_product_cancel_policy': 'products',
+    'admin_bookings': 'products',
+    'admin_booking_confirm': 'products',
+    'admin_reviews': 'reviews',
+    'admin_review_approve': 'reviews',
+    'admin_review_delete': 'reviews',
+    'admin_reviews_bulk_delete': 'reviews',
+    'admin_ad_create': 'suppliers',    # admin_suppliers.html পাতার মধ্যেই দেখানো হয়
+    'admin_ad_verify': 'suppliers',    # admin_suppliers.html পাতার মধ্যেই দেখানো হয়
+    'admin_ad_package_update': 'settings',   # admin_settings.html পাতার মধ্যেই দেখানো হয়
+    'admin_settings': 'settings',
+    'admin_setting_update': 'settings',
+    'admin_setting_toggle': 'settings',
+    'admin_category_update': 'settings',
+}
 
 
 @app.before_request
@@ -237,7 +300,7 @@ TRAINING_OPEN_ENDPOINTS = {'training_page', 'training_lesson', 'training_lesson_
 def require_login():
     open_paths = {'login', 'static', 'share_landing', 'share_buy', 'shop_page', 'shop_buy', 'supplier_login',
                   'courier_apply', 'physical_shop_page', 'rider_apply', 'supplier_apply', 'terms_page',
-                  'privacy_page', 'about_page', 'service_worker'}
+                  'privacy_page', 'about_page', 'service_worker'} | STAFF_OPEN_ENDPOINTS
     if request.endpoint and request.endpoint.startswith('supplier_'):
         if request.endpoint not in SUPPLIER_OPEN_ENDPOINTS and 'sid' not in session:
             return redirect(url_for('supplier_login'))
@@ -246,15 +309,27 @@ def require_login():
         if request.endpoint not in RIDER_OPEN_ENDPOINTS and 'rid' not in session:
             return redirect(url_for('rider_login'))
         return
+    # ১১ ডিসেম্বর: অ্যাডমিন (BABU) ও মডারেটর — দুজনেরই লগইন সম্পূর্ণ আলাদা গোপন পথে (/staff/login),
+    # সাধারণ মেম্বার-লগইন (mid) থেকে স্বাধীন। তাই 'mid' not in session চেক-এর আগেই এই শাখা শেষ করতে হবে,
+    # নাহলে মডারেটর (যার session-এ 'mid' নেই) সরাসরি মেম্বার-লগইনে পাঠিয়ে দেওয়া হতো।
+    if request.endpoint and request.endpoint.startswith('admin_'):
+        if session.get('mid') == ADMIN_MID and session.get('admin_verified'):
+            return   # অ্যাডমিন: সব ডিপার্টমেন্টে পূর্ণ অ্যাক্সেস
+        if session.get('stid') and session.get('staff_verified'):
+            if request.endpoint == 'admin_dashboard' or request.endpoint not in ADMIN_DEPARTMENT_OF_ENDPOINT:
+                return redirect(url_for('moderator_home'))
+            dept = ADMIN_DEPARTMENT_OF_ENDPOINT[request.endpoint]
+            if svc().staff.has_permission(session['stid'], dept):
+                return
+            flash('এই অংশে তোমার অ্যাক্সেস নেই।', 'error')
+            return redirect(url_for('moderator_home'))
+        return redirect(url_for('staff_login'))
+    if request.endpoint in ('moderator_home', 'staff_logout'):
+        if session.get('stid') and session.get('staff_verified'):
+            return
+        return redirect(url_for('staff_login'))
     if request.endpoint not in open_paths and 'mid' not in session:
         return redirect(url_for('login'))
-    if request.endpoint and request.endpoint.startswith('admin_'):
-        if session.get('mid') != ADMIN_MID:
-            flash('এই পাতা শুধু অ্যাডমিনের জন্য।', 'error')
-            return redirect(url_for('main_page'))
-        if request.endpoint not in ADMIN_OPEN_ENDPOINTS and not session.get('admin_verified'):
-            return redirect(url_for('admin_login'))
-        return
     # ৬ ডিসেম্বর: কুইজ-ভিত্তিক ট্রেনিং পাস না করা পর্যন্ত পূর্ণ ড্যাশবোর্ড/টাকা-তোলা বন্ধ, শুধু লেসন-কুইজের
     # পাতাই দেখা যাবে। অ্যাডমিন (BABU) ও যারা এখনো প্রথম পয়েন্ট-কেনাকাটাই করেনি (reg None) তাদের ক্ষেত্রে
     # প্রযোজ্য না।
@@ -1611,31 +1686,57 @@ def _rank_no(e, mid):
 RANK_NAMES_FALLBACK = None  # service.py-র RANKS ব্যবহার করবো
 
 
-@app.route('/admin/login', methods=['GET', 'POST'])
-def admin_login():
+@app.route('/staff/login', methods=['GET', 'POST'])
+def staff_login():
+    """১১ ডিসেম্বর: অ্যাডমিন ও মডারেটর — দুজনেরই একমাত্র ঢোকার পথ, সম্পূর্ণ গোপন (কাস্টমার/সাপ্লায়ার
+    অ্যাপের কোথাও এর লিংক নেই)। অ্যাডমিনের আইডি নিজেই পাসওয়ার্ড চেক করে, মডারেটরের আইডি+পাসওয়ার্ড
+    staff.py-এর মধ্যে যাচাই হয়। দুই ক্ষেত্রেই এরপর ফোনে ওটিপি পাঠানো হয়।"""
     if request.method == 'POST':
+        sid = request.form.get('staff_id', '').strip()
         pw = request.form.get('password', '')
-        if pw != ADMIN_TEST_PASSWORD:
-            return render_template('admin_login.html', error='পাসওয়ার্ড ঠিক নেই।')
         s = svc()
-        code = s.request_otp(now(), ADMIN_MID, 'admin_login')
-        flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
-        return redirect(url_for('admin_verify_otp'))
-    return render_template('admin_login.html')
+        if sid == ADMIN_MID:
+            if pw != ADMIN_TEST_PASSWORD:
+                return render_template('staff_login.html', error='আইডি বা পাসওয়ার্ড ঠিক নেই।')
+            code = s.request_otp(now(), ADMIN_MID, 'staff_login')
+            session['staff_pending'] = ADMIN_MID
+            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+            return redirect(url_for('staff_verify_otp'))
+        try:
+            s.staff.check_login(sid, pw)
+            code = s.request_staff_otp(now(), sid, 'staff_login')
+            session['staff_pending'] = sid
+            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+            return redirect(url_for('staff_verify_otp'))
+        except Exception as e:
+            return render_template('staff_login.html', error=str(e))
+    return render_template('staff_login.html')
 
 
-@app.route('/admin/verify-otp', methods=['GET', 'POST'])
-def admin_verify_otp():
+@app.route('/staff/verify-otp', methods=['GET', 'POST'])
+def staff_verify_otp():
     if request.method == 'POST':
         s = svc()
         otp = request.form.get('otp', '').strip()
+        pending = session.get('staff_pending')
+        if not pending:
+            return redirect(url_for('staff_login'))
         try:
-            s.verify_otp(now(), ADMIN_MID, 'admin_login', otp)
-            session['admin_verified'] = True
-            return redirect(url_for('admin_dashboard'))
+            if pending == ADMIN_MID:
+                s.verify_otp(now(), ADMIN_MID, 'staff_login', otp)
+                session['mid'] = ADMIN_MID
+                session['admin_verified'] = True
+                session.pop('staff_pending', None)
+                return redirect(url_for('admin_dashboard'))
+            else:
+                s.verify_staff_otp(now(), pending, 'staff_login', otp)
+                session['stid'] = pending
+                session['staff_verified'] = True
+                session.pop('staff_pending', None)
+                return redirect(url_for('moderator_home'))
         except Exception as e:
-            return render_template('admin_verify_otp.html', error=str(e))
-    return render_template('admin_verify_otp.html')
+            return render_template('staff_verify_otp.html', error=str(e))
+    return render_template('staff_verify_otp.html')
 
 
 @app.route('/admin')
@@ -1747,6 +1848,14 @@ def admin_growth_report():
                             active='dashboard')
 
 
+def _after_withdraw_action_redirect():
+    """মডারেটর (যার শুধু 'withdrawals' অ্যাক্সেস) একশনের পর নিজের পাতাতেই ফিরবে, অ্যাডমিন
+    নিজের ড্যাশবোর্ডে — ১১ ডিসেম্বর।"""
+    if session.get('stid'):
+        return redirect(url_for('admin_withdrawals_page'))
+    return redirect(url_for('admin_dashboard'))
+
+
 @app.route('/admin/withdraw/<wid>/pay', methods=['POST'])
 def admin_withdraw_pay(wid):
     s = svc()
@@ -1755,7 +1864,7 @@ def admin_withdraw_pay(wid):
         flash('পরিশোধ হিসেবে চিহ্নিত করা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
-    return redirect(url_for('admin_dashboard'))
+    return _after_withdraw_action_redirect()
 
 
 @app.route('/admin/withdraw/<wid>/reject', methods=['POST'])
@@ -1767,7 +1876,18 @@ def admin_withdraw_reject(wid):
         flash('আবেদন বাতিল করা হয়েছে, টাকা ফেরত জমা হয়েছে।', 'success')
     except Exception as e:
         flash(str(e), 'error')
-    return redirect(url_for('admin_dashboard'))
+    return _after_withdraw_action_redirect()
+
+
+@app.route('/admin/withdrawals')
+def admin_withdrawals_page():
+    """মডারেটরদের জন্য টাকা-তোলার অনুরোধের আলাদা পাতা ('withdrawals' ডিপার্টমেন্ট) — একই তালিকা
+    যা অ্যাডমিন ড্যাশবোর্ডেও দেখায়, কিন্তু এখানে সম্পূর্ণ তালিকা একসাথে (১১ ডিসেম্বর)।"""
+    s = svc()
+    e = s._eng()
+    withdrawals = sorted((w for w in e.withdrawals.values() if w['status'] == 'pending'),
+                         key=lambda w: w['day'])
+    return render_template('admin_withdrawals.html', withdrawals=withdrawals, active='withdrawals')
 
 
 @app.route('/admin/members')
@@ -3775,6 +3895,91 @@ def admin_category_update(name):
     except Exception as e:
         flash(str(e), 'error')
     return redirect(url_for('admin_settings'))
+
+
+@app.route('/admin/staff')
+def admin_staff_page():
+    """মডারেটর ব্যবস্থাপনা — শুধু অ্যাডমিনের জন্য (১১ ডিসেম্বর)। নতুন মডারেটর যোগ করা, প্রতিটার
+    ডিপার্টমেন্ট-সুইচ বদলানো, সক্রিয়/নিষ্ক্রিয় করা — সবই এখান থেকে।"""
+    s = svc()
+    from staff import DEPARTMENTS
+    mods = [dict(id=mo.id, name=mo.name, phone=mo.phone, active=mo.active, permissions=sorted(mo.permissions))
+            for mo in s.staff.moderators.values()]
+    return render_template('admin_staff.html', moderators=mods, departments=DEPARTMENTS, active='staff')
+
+
+@app.route('/admin/staff/add', methods=['POST'])
+def admin_staff_add():
+    s = svc()
+    stid = request.form.get('stid', '').strip()
+    name = request.form.get('name', '').strip()
+    phone = request.form.get('phone', '').strip()
+    password = request.form.get('password', '').strip()
+    perms = request.form.getlist('permissions')
+    try:
+        s.add_moderator(now(), stid, name, phone, password, permissions=perms)
+        flash(f'মডারেটর "{stid}" যোগ করা হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_staff_page'))
+
+
+@app.route('/admin/staff/<stid>/permissions', methods=['POST'])
+def admin_staff_set_permissions(stid):
+    s = svc()
+    perms = request.form.getlist('permissions')
+    try:
+        s.set_moderator_permissions(now(), stid, perms)
+        flash('অ্যাক্সেস হালনাগাদ হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_staff_page'))
+
+
+@app.route('/admin/staff/<stid>/active', methods=['POST'])
+def admin_staff_set_active(stid):
+    s = svc()
+    active = request.form.get('active') == '1'
+    try:
+        s.set_moderator_active(now(), stid, active)
+        flash('মডারেটরের অবস্থা বদলানো হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_staff_page'))
+
+
+@app.route('/moderator')
+def moderator_home():
+    """মডারেটরের নিজস্ব হোম পাতা — অ্যাডমিন ড্যাশবোর্ডের বদলে, শুধু তার অ্যাক্সেস-থাকা
+    ডিপার্টমেন্টগুলোর লিংক দেখায় (১১ ডিসেম্বর)।"""
+    s = svc()
+    stid = session.get('stid')
+    mo = s.staff.moderators.get(stid)
+    if mo is None:
+        session.clear()
+        return redirect(url_for('staff_login'))
+    from staff import DEPARTMENTS
+    # ডিপার্টমেন্ট -> সেই ডিপার্টমেন্টে ঢোকার জন্য একটা প্রতিনিধি-পাতা (যেখানে গেলেই কাজ শুরু করা যায়)
+    dept_entry_endpoint = {
+        'suppliers': 'admin_suppliers', 'products': 'admin_products',
+        'riders_couriers': 'admin_riders_page', 'support': 'admin_support',
+        'reviews': 'admin_reviews', 'withdrawals': 'admin_withdrawals_page',
+        'settlement': 'admin_settlement',
+        'members_reports': 'admin_members', 'notify': 'admin_notify_page',
+        'settings': 'admin_settings',
+    }
+    sections = []
+    for code in sorted(mo.permissions):
+        ep = dept_entry_endpoint.get(code)
+        if ep:
+            sections.append(dict(code=code, label=DEPARTMENTS.get(code, code), url=url_for(ep)))
+    return render_template('moderator_home.html', mo_name=mo.name, mo_id=mo.id, sections=sections)
+
+
+@app.route('/staff/logout')
+def staff_logout():
+    session.clear()
+    return redirect(url_for('staff_login'))
 
 
 @app.route('/admin/tree')

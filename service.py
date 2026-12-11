@@ -12,6 +12,7 @@ from market import Market
 from instore import InStore
 from settlement import Settlement
 from support import Support
+from staff import Staff
 
 RANKS = ['যাত্রা', 'পথিক', 'সন্ধানী', 'অভিযাত্রী', 'সাহসী', 'পথপ্রদর্শক', 'দিশারী', 'শিখরযাত্রী', 'আলোকিত', 'সূর্যোদয়']
 KIND_BN = {'matching': 'টার্গেট কমিশন', 'reward': 'রিওয়ার্ড', 'referral': 'রেফার কমিশন', 'refer_matching': 'রেফার টার্গেট কমিশন',
@@ -36,6 +37,7 @@ class Service:
         self.settlement = Settlement()
         self.rider_settlement = Settlement()   # দোকানের থেকে আলাদা, একই Settlement ক্লাস পুনর্ব্যবহার — রাইডারের দৈনিক নগদ-জমা
         self.support = Support()
+        self.staff = Staff()       # মডারেটর/স্টাফ ব্যবস্থাপনা (১১ ডিসেম্বর)
         self.replaying = False
         for at, kind, data in self.db.execute('select at, kind, data from events order by id').fetchall():
             self.replaying = True
@@ -216,6 +218,12 @@ class Service:
             self.otp.pop((d['mid'], d['purpose']), None)
         elif kind == 'fraud_decision':
             e.record_fraud_decision(d['target'], d['decision'], d['by'], datetime.fromisoformat(d['now']), d.get('reason', ''))
+        elif kind == 'moderator_add':
+            self.staff.add(d['stid'], d['name'], d['phone'], d['password'], d.get('permissions'))
+        elif kind == 'moderator_set_perms':
+            self.staff.set_permissions(d['stid'], d.get('permissions'))
+        elif kind == 'moderator_set_active':
+            self.staff.set_active(d['stid'], d['active'])
         elif kind == 'register_supplier':
             self.market.register_supplier(d['sid'], d['name'], d.get('skind', 'individual'), d.get('nid'),
                                            d.get('trade_licence'), d.get('tin'), d.get('vat_reg'), d.get('account'),
@@ -431,6 +439,35 @@ class Service:
 
     def verify_supplier_otp(self, at, sid, purpose, code):
         self.do('verify_otp', at, mid=sid, purpose=purpose, code=code, now=at.isoformat())
+
+    # ---------- মডারেটর/স্টাফ ব্যবস্থাপনা (১১ ডিসেম্বর) ----------
+    def add_moderator(self, at, stid, name, phone, password, permissions=None):
+        """শুধু অ্যাডমিন নতুন মডারেটর যোগ করতে পারে, নির্দিষ্ট ডিপার্টমেন্টের অ্যাক্সেস-সহ।"""
+        self.do('moderator_add', at, stid=stid, name=name, phone=phone, password=password,
+                 permissions=sorted(permissions) if permissions else None)
+
+    def set_moderator_permissions(self, at, stid, permissions):
+        self.do('moderator_set_perms', at, stid=stid, permissions=sorted(permissions) if permissions else None)
+
+    def set_moderator_active(self, at, stid, active):
+        self.do('moderator_set_active', at, stid=stid, active=bool(active))
+
+    def request_staff_otp(self, at, stid, purpose):
+        """মডারেটরের ফোনে লগইন-ওটিপি পাঠায় — request_supplier_otp-এর মতোই প্যাটার্ন, শুধু
+        চাবি হিসেবে stid বসে, একই otp-খাতা ব্যবহার করে।"""
+        mo = self.staff.moderators.get(stid)
+        if mo is None:
+            raise ValueError('এই স্টাফ আইডি পাওয়া যায়নি')
+        code = f'{random.randint(0, 999999):06d}'
+        mins = int(self.settings.val.get('otp_expiry_minutes', 5))
+        expires = (at + timedelta(minutes=mins)).isoformat()
+        self.do('request_otp', at, mid=stid, purpose=purpose, code=code, expires=expires)
+        if mo.phone:
+            self.sms.send(mo.phone, f'কিনি সবাই: আপনার স্টাফ লগইন যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        return code
+
+    def verify_staff_otp(self, at, stid, purpose, code):
+        self.do('verify_otp', at, mid=stid, purpose=purpose, code=code, now=at.isoformat())
 
     def set_supplier_commission_pct(self, at, sid, pct, by, reason=''):
         """ফিজিক্যাল/ইন-পার্সন দোকানের নিজস্ব কমিশন % — আগে request_supplier_otp('commission_pct') দিয়ে

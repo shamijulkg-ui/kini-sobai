@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block title %}টাকা তোলার অনুরোধ — কিনি সবাই{% endblock %}
+{% block content %}
+<!-- ১১ ডিসেম্বর: 'withdrawals' ডিপার্টমেন্টের মডারেটরের জন্য আলাদা পাতা — অ্যাডমিন ড্যাশবোর্ডে
+     যে তালিকা প্রথম ৫টা দেখায়, এখানে পুরো তালিকাই। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <h1 style="font-size:19px">টাকা তোলার অনুরোধ</h1>
+  <span class="tag" style="background:var(--yellow-soft); color:var(--yellow)">{{ withdrawals|length }}টি পেন্ডিং</span>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:14px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="overflow:hidden">
+    {% for w in withdrawals %}
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:8px">
+      <div style="display:flex; justify-content:space-between">
+        <div>
+          <div style="font-weight:600; font-size:13px">{{ w.member }}</div>
+          <div class="muted" style="font-size:12px; margin-top:2px">
+            {% if w.get('method') == 'cash_office' %}অফিস ক্যাশ
+            {% elif w.get('method') == 'cash_shop' %}দোকান ক্যাশ ({{ w.shop }})
+            {% else %}{{ w.account or '—' }}{% endif %} · {{ w.day }}
+          </div>
+        </div>
+        <strong style="font-size:15px">৳ {{ w.amount }}</strong>
+      </div>
+      {% if w.get('method') == 'cash_shop' %}
+      <div class="muted" style="font-size:11.5px; text-align:right">এটা দোকানদার নিজেই মেম্বারের কোড মিলিয়ে পরিশোধ করবে — বাটনটা শুধু জরুরি প্রয়োজনে (দোকান না থাকলে) ব্যবহার করো।</div>
+      {% endif %}
+      <div style="display:flex; gap:8px; justify-content:flex-end">
+        <form method="post" action="{{ url_for('admin_withdraw_reject', wid=w.id) }}">
+          <input type="hidden" name="reason" value="বাতিল করা হয়েছে">
+          <button class="btn btn-no" type="submit">বাতিল</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_withdraw_pay', wid=w.id) }}"><button class="btn btn-ok" type="submit">পরিশোধ করো</button></form>
+      </div>
+    </div>
+    {% else %}
+    <div class="row"><span class="muted" style="font-size:13px">এখন কোনো পেন্ডিং আবেদন নেই</span></div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
