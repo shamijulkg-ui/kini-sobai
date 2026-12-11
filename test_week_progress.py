@@ -81,5 +81,5 @@ def test_status_notification_includes_exact_gap_numbers():
     e.advance(datetime.combine(late, T0.time()))
     notes = [n for n in e.notifications_for('A') if n['kind'] == 'status_red']
     assert notes
-    assert 'দরকার 2 পয়েন্ট' in notes[0]['text']
-    assert 'বাকি 2 পয়েন্ট' in notes[0]['text']
+    assert 'দরকার 2 পয়েন্টের কেনাকাটা' in notes[0]['text']
+    assert 'বাকি 2 পয়েন্টের' in notes[0]['text']

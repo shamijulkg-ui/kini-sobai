@@ -14,7 +14,8 @@
 
   {% if v.week_progress and v.week_progress.gap != '0' %}
   <div class="card" style="padding:14px 16px; font-size:13px">
-    এই সপ্তাহে দরকার <b>{{ v.week_progress.required }}</b> পয়েন্ট, কেনা হয়েছে <b>{{ v.week_progress.bought }}</b> পয়েন্ট — বাকি <b style="color:var(--red)">{{ v.week_progress.gap }}</b> পয়েন্ট
+    {% if v.status == 'blocked' %}আইডি খুলতে (ব্লক হওয়ার পর থেকে) দরকার{% else %}এই সপ্তাহে দরকার{% endif %}
+    <b>{{ v.week_progress.required }}</b> পয়েন্টের কেনাকাটা, করা হয়েছে <b>{{ v.week_progress.bought }}</b> পয়েন্টের — বাকি <b style="color:var(--red)">{{ v.week_progress.gap }}</b> পয়েন্টের
   </div>
   {% endif %}
 

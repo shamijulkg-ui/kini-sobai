@@ -624,7 +624,7 @@ class Service:
             raise ValueError('তোমার আইডি এখন ব্লকড নয়, আবেদনের দরকার নেই')
         wp = e.week_progress(mid, today)
         if wp is not None and wp['gap'] > 0:
-            raise ValueError(f"এখনো {wp['gap']} পয়েন্ট কম আছে (দরকার {wp['required']}, কেনা হয়েছে {wp['bought']}) — আগে পয়েন্ট কিনে নাও")
+            raise ValueError(f"এখনো {wp['gap']} পয়েন্টের কেনাকাটা কম আছে (দরকার {wp['required']} পয়েন্টের, করা হয়েছে {wp['bought']} পয়েন্টের) — আগে কেনাকাটা করে নাও")
         self.do('reactivate', at, mid=mid, day=today.isoformat())
     # ---------- সরবরাহকারী ও মার্কেটপ্লেস ----------
     def register_supplier(self, at, sid, name, kind='individual', nid=None, trade_licence=None,

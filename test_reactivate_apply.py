@@ -37,7 +37,7 @@ def test_apply_fails_with_exact_gap_when_not_enough_points():
         s.apply_reactivate(today, 'A')
         assert False
     except ValueError as e:
-        assert 'এখনো 1 পয়েন্ট কম আছে' in str(e)
+        assert 'এখনো 1 পয়েন্টের কেনাকাটা কম আছে' in str(e)
 
 
 def test_apply_succeeds_once_cap_points_bought():

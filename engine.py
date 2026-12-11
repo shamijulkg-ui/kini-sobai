@@ -689,7 +689,7 @@ class Engine:
             text = self.NOTIFY_STATUS_TEXT[cur]
             wp = self.week_progress(m.id, day)
             if wp is not None and wp['gap'] > 0:
-                text += f" (দরকার {wp['required']} পয়েন্ট, কেনা হয়েছে {wp['bought']}, বাকি {wp['gap']} পয়েন্ট)"
+                text += f" (দরকার {wp['required']} পয়েন্টের কেনাকাটা, করা হয়েছে {wp['bought']} পয়েন্টের, বাকি {wp['gap']} পয়েন্টের)"
             self.notify(m.id, 'status_' + cur, text, day)
         elif cur == 'green' and prev in ('yellow', 'red'):
             self.notify(m.id, 'status_green', self.NOTIFY_STATUS_TEXT['green'], day)
