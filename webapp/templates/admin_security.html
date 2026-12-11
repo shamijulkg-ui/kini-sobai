@@ -1,0 +1,43 @@
+{% extends "admin_base.html" %}
+{% block title %}নিরাপত্তা — কিনি সবাই{% endblock %}
+{% block content %}
+<!-- ১২ ডিসেম্বর: শুধু অ্যাডমিনের জন্য — পাসওয়ার্ড ও রিকভারি-ইমেইল এখান থেকে বদলানো যায়। -->
+<div style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:18px max(16px, env(safe-area-inset-left,0px)) 14px max(16px, env(safe-area-inset-right,0px)); background:var(--bg)">
+  <a href="{{ url_for('admin_staff_page') }}" style="color:var(--muted-ink)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <h1 style="font-size:19px">নিরাপত্তা</h1>
+</div>
+
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; padding:0 max(16px, env(safe-area-inset-left,0px)) 100px max(16px, env(safe-area-inset-right,0px))">
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-weight:700; font-size:14px">রিকভারি ইমেইল</div>
+    <div class="muted" style="font-size:12px">এটা সেট থাকলে পাসওয়ার্ড বদলানোর/ভুলে-গেলে-রিসেটের কোড এখানেই যাবে। না থাকলে স্ক্রিনে দেখানো হয় (টেস্ট মোড)।</div>
+    {% if masked_email %}
+    <div style="font-size:13px">এখন: <b>{{ masked_email }}</b></div>
+    {% else %}
+    <div class="muted" style="font-size:12.5px">এখনো কোনো ইমেইল বসানো হয়নি।</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_security_set_email') }}" style="display:flex; gap:8px">
+      <input class="field" style="flex:1" type="email" name="email" placeholder="নতুন ইমেইল ঠিকানা">
+      <button class="btn" type="submit" style="width:auto; padding:8px 14px">বসাও</button>
+    </form>
+  </div>
+
+  <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px">
+    <div style="font-weight:700; font-size:14px">পাসওয়ার্ড বদলাও</div>
+    <div class="muted" style="font-size:12px">প্রথমে কোড পাঠাও, তারপর কোড+নতুন পাসওয়ার্ড দিয়ে বসাও।</div>
+    <form method="post" action="{{ url_for('admin_security_password_otp') }}">
+      <button class="btn" style="background:var(--surface); color:var(--accent); border:1px solid var(--line); width:auto; padding:8px 14px" type="submit">কোড পাঠাও</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_security_set_password') }}" style="display:flex; flex-direction:column; gap:8px">
+      <input class="field" name="otp" maxlength="6" placeholder="যাচাই কোড">
+      <input class="field" type="password" name="password" placeholder="নতুন পাসওয়ার্ড">
+      <input class="field" type="password" name="password2" placeholder="আবার লেখো">
+      <button class="btn btn-ok" type="submit">পাসওয়ার্ড বসাও</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

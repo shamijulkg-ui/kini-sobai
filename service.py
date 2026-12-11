@@ -8,6 +8,7 @@ from decimal import Decimal as D
 from engine import Engine
 from settings import Settings
 from sms import MockSmsGateway
+from email_gateway import MockEmailGateway
 from market import Market
 from instore import InStore
 from settlement import Settlement
@@ -32,6 +33,9 @@ class Service:
         self.engine = None
         self.otp = {}                     # (mid, উদ্দেশ্য) -> {code, expires, verified}
         self.sms = MockSmsGateway()        # চুক্তি হলে sms.HttpSmsGateway(...) দিয়ে বদলাতে হবে
+        self.email = MockEmailGateway()    # Gmail অ্যাপ-পাসওয়ার্ড পেলে email_gateway.SmtpEmailGateway(...) দিয়ে বদলাতে হবে
+        self.admin_recovery_email = None   # ১২ ডিসেম্বর: অ্যাডমিনের পাসওয়ার্ড-রিসেট ইমেইল (সেট না থাকলে ফোনে/স্ক্রিনে কোড)
+        self.admin_password_hash = None    # সেট থাকলে কোড/এনভায়রনমেন্টের ADMIN_PASSWORD-এর বদলে এটাই আসল পাসওয়ার্ড হিসেবে ব্যবহার হয়
         self.market = Market()
         self.instore = InStore()
         self.settlement = Settlement()
@@ -302,6 +306,10 @@ class Service:
                                                 now=datetime.fromisoformat(d['now']))
         elif kind == 'commission_proposal_clear':
             self.market.clear_commission_proposal(d['sid'])
+        elif kind == 'admin_recovery_email_set':
+            self.admin_recovery_email = d['email']
+        elif kind == 'admin_password_set':
+            self.admin_password_hash = d['password_hash']
         elif kind == 'market_order':
             self.market.place_order(e, self.settings, d['oid'], d['buyer'], d['pid'], d['qty'],
                                      datetime.fromisoformat(d['when']), d.get('address'),
@@ -473,6 +481,39 @@ class Service:
 
     def verify_staff_otp(self, at, stid, purpose, code):
         self.do('verify_otp', at, mid=stid, purpose=purpose, code=code, now=at.isoformat())
+
+    # ---------- অ্যাডমিনের নিজের পাসওয়ার্ড/রিকভারি-ইমেইল (১২ ডিসেম্বর) ----------
+    def set_admin_recovery_email(self, at, email, by):
+        self.do('admin_recovery_email_set', at, email=email, by=by)
+
+    def set_admin_password(self, at, password_hash, by):
+        self.do('admin_password_set', at, password_hash=password_hash, by=by)
+
+    def request_admin_otp(self, at, purpose, admin_phone=None):
+        """অ্যাডমিনের নিজের (পাসওয়ার্ড বদল/ভুলে গেলে রিসেট) ওটিপি — রিকভারি-ইমেইল সেট থাকলে
+        সেখানে, নাহলে অ্যাডমিনের ফোনে (এখনো টেস্ট মোড, স্ক্রিনেই কোড দেখাতে হবে) পাঠানোর জন্য প্রস্তুত
+        করে। ফেরত: (code, channel) — channel হলো 'email' বা 'phone'।"""
+        code = f'{random.randint(0, 999999):06d}'
+        mins = int(self.settings.val.get('otp_expiry_minutes', 5))
+        expires = (at + timedelta(minutes=mins)).isoformat()
+        self.do('request_otp', at, mid='ADMIN', purpose=purpose, code=code, expires=expires)
+        if self.admin_recovery_email:
+            self.email.send(self.admin_recovery_email, 'কিনি সবাই: যাচাই কোড',
+                             f'আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+            return code, 'email'
+        if admin_phone:
+            self.sms.send(admin_phone, f'কিনি সবাই: আপনার যাচাই কোড {code} ({mins} মিনিট পর্যন্ত কার্যকর)')
+        return code, 'phone'
+
+    def verify_admin_otp(self, at, purpose, code):
+        self.do('verify_otp', at, mid='ADMIN', purpose=purpose, code=code, now=at.isoformat())
+
+    def finalize_admin_password(self, at, password_hash, purpose, by):
+        """ওটিপি যাচাই হয়ে থাকলেই (verify_admin_otp আগে সফল হলে) নতুন পাসওয়ার্ড-হ্যাশ বসে, নাহলে আটকায়।"""
+        if not self._otp_cleared(at, 'ADMIN', purpose):
+            raise ValueError('ওটিপি যাচাই ছাড়া পাসওয়ার্ড বদলানো যাবে না')
+        self.set_admin_password(at, password_hash, by)
+        self.do('consume_otp', at, mid='ADMIN', purpose=purpose)
 
     def set_supplier_commission_pct(self, at, sid, pct, by, reason=''):
         """ফিজিক্যাল/ইন-পার্সন দোকানের নিজস্ব কমিশন % — আগে request_supplier_otp('commission_pct') দিয়ে
@@ -1230,6 +1271,8 @@ class Service:
         'withdraw_paid': 'উত্তোলন পরিশোধ',
         'withdraw_reject': 'উত্তোলন বাতিল',
         'decide_price_change': 'দাম-পরিবর্তনের অনুরোধ সিদ্ধান্ত',
+        'admin_password_set': 'অ্যাডমিন পাসওয়ার্ড বদল',
+        'admin_recovery_email_set': 'রিকভারি ইমেইল বদল',
     }
 
     def staff_action_log(self, limit=200):
@@ -1257,6 +1300,8 @@ class Service:
             elif kind == 'withdraw_reject': detail = d.get('wid', '')
             elif kind == 'decide_price_change':
                 detail = f"{d.get('rid','')} — {'অনুমোদন' if d.get('approve') else 'বাতিল'}"
+            elif kind == 'admin_recovery_email_set':
+                detail = 'নতুন রিকভারি ইমেইল বসানো হয়েছে'  # আসল ইমেইল ঠিকানা এখানে দেখানো হয় না, নিরাপত্তার জন্য
             out.append(dict(at=at, kind=kind, label=self._STAFF_LOG_LABELS.get(kind, kind), by=by,
                              detail=detail, reason=d.get('reason', '')))
         return out

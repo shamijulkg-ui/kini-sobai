@@ -11,6 +11,7 @@ from decimal import Decimal as D, InvalidOperation
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from seed import get_service
 from market import haversine_km, ean13_bars
@@ -218,7 +219,8 @@ ADMIN_MID = 'BABU'  # টেস্ট মোডে: BABU আইডি দিয�
 ADMIN_TEST_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')  # ১২ ডিসেম্বর: কোডে লিখে রাখলে
 # গিটহাবে (পাবলিক) ঝুঁকি থাকে, তাই আসল পাসওয়ার্ড রেন্ডারের এনভায়রনমেন্ট ভ্যারিয়েবলে (ADMIN_PASSWORD)
 # রাখা হয়েছে, কোড শুধু ওখান থেকে পড়ে — না পেলে টেস্ট মোডের admin123 দিয়ে চলে
-STAFF_OPEN_ENDPOINTS = {'staff_login', 'staff_verify_otp'}  # ১১ ডিসেম্বর: অ্যাডমিন+মডারেটর একই গোপন লগইন-পথ ব্যবহার করে
+STAFF_OPEN_ENDPOINTS = {'staff_login', 'staff_verify_otp',
+                         'staff_forgot_password', 'staff_forgot_password_verify'}  # ১২ ডিসেম্বর: পাসওয়ার্ড-ভুলে-গেলে রিসেট, লগইনের আগেই দরকার
 
 
 def current_staff_actor():
@@ -229,6 +231,21 @@ def current_staff_actor():
     if session.get('stid') and session.get('staff_verified'):
         return session['stid']
     return ADMIN_MID  # নিরাপদ ফলব্যাক, বাস্তবে এই অবস্থায় পাতাতেই ঢোকা যেত না
+
+
+def check_admin_password(pw):
+    """১২ ডিসেম্বর: অ্যাডমিন নিজে অ্যাপ থেকে পাসওয়ার্ড বদলে থাকলে (s.admin_password_hash সেট থাকলে)
+    সেটাই আসল পাসওয়ার্ড — না থাকলে রেন্ডারের ADMIN_PASSWORD এনভায়রনমেন্ট ভ্যারিয়েবল (বা টেস্ট মোডের
+    admin123) দিয়ে চলে।"""
+    s = svc()
+    if s.admin_password_hash:
+        return check_password_hash(s.admin_password_hash, pw)
+    return pw == ADMIN_TEST_PASSWORD
+
+
+def admin_phone():
+    reg = svc()._eng().m[ADMIN_MID].reg
+    return reg.get('phone') if reg else None
 
 # ১১ ডিসেম্বর: প্রতিটা অ্যাডমিন-পাতা কোন ডিপার্টমেন্টের আওতায় — মডারেটরের সেই ডিপার্টমেন্টের
 # অ্যাক্সেস থাকলেই শুধু ঢুকতে পারবে। অ্যাডমিন (BABU) সবসময় সব ডিপার্টমেন্টের পূর্ণ অ্যাক্সেস পায়,
@@ -1712,7 +1729,7 @@ def staff_login():
         pw = request.form.get('password', '')
         s = svc()
         if sid == ADMIN_MID:
-            if pw != ADMIN_TEST_PASSWORD:
+            if not check_admin_password(pw):
                 return render_template('staff_login.html', error='আইডি বা পাসওয়ার্ড ঠিক নেই।')
             code = s.request_otp(now(), ADMIN_MID, 'staff_login')
             session['staff_pending'] = ADMIN_MID
@@ -1753,6 +1770,104 @@ def staff_verify_otp():
         except Exception as e:
             return render_template('staff_verify_otp.html', error=str(e))
     return render_template('staff_verify_otp.html')
+
+
+@app.route('/staff/forgot-password', methods=['GET', 'POST'])
+def staff_forgot_password():
+    """১২ ডিসেম্বর: অ্যাডমিন পাসওয়ার্ড ভুলে গেলে — রিকভারি-ইমেইল সেট থাকলে সেখানে, নাহলে অ্যাডমিনের
+    ফোনে (এখনো টেস্ট মোড) কোড পাঠানো হয়। শুধু অ্যাডমিনের (BABU) জন্য — মডারেটরের পাসওয়ার্ড ভুলে গেলে
+    আপাতত অ্যাডমিনকেই বলে নতুন করে বসিয়ে দিতে হবে (মডারেটর-ম্যানেজমেন্ট পাতা থেকে)।"""
+    if request.method == 'POST':
+        sid = request.form.get('staff_id', '').strip()
+        if sid != ADMIN_MID:
+            return render_template('staff_forgot_password.html', error='এই আইডির জন্য এখান থেকে রিসেট করা যায় না।')
+        s = svc()
+        code, channel = s.request_admin_otp(now(), 'admin_pw_reset', admin_phone())
+        session['admin_reset_pending'] = True
+        if channel == 'email':
+            flash('তোমার রিকভারি ইমেইলে কোড পাঠানো হয়েছে।', 'success')
+        else:
+            flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+        return redirect(url_for('staff_forgot_password_verify'))
+    return render_template('staff_forgot_password.html')
+
+
+@app.route('/staff/forgot-password/verify', methods=['GET', 'POST'])
+def staff_forgot_password_verify():
+    if not session.get('admin_reset_pending'):
+        return redirect(url_for('staff_forgot_password'))
+    if request.method == 'POST':
+        s = svc()
+        code = request.form.get('otp', '').strip()
+        pw1 = request.form.get('password', '')
+        pw2 = request.form.get('password2', '')
+        if len(pw1) < 6:
+            return render_template('staff_forgot_password_verify.html', error='পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।')
+        if pw1 != pw2:
+            return render_template('staff_forgot_password_verify.html', error='দুই জায়গায় একই পাসওয়ার্ড দাও।')
+        try:
+            s.verify_admin_otp(now(), 'admin_pw_reset', code)
+            s.finalize_admin_password(now(), generate_password_hash(pw1), 'admin_pw_reset', by=ADMIN_MID)
+            session.pop('admin_reset_pending', None)
+            flash('নতুন পাসওয়ার্ড বসানো হয়েছে — এখন লগইন করো।', 'success')
+            return redirect(url_for('staff_login'))
+        except Exception as e:
+            return render_template('staff_forgot_password_verify.html', error=str(e))
+    return render_template('staff_forgot_password_verify.html')
+
+
+@app.route('/admin/security', methods=['GET'])
+def admin_security():
+    """১২ ডিসেম্বর: শুধু অ্যাডমিনের নিজের নিরাপত্তা পাতা — রিকভারি ইমেইল আর পাসওয়ার্ড এখান থেকে বদলানো যায়।"""
+    s = svc()
+    masked_email = None
+    if s.admin_recovery_email:
+        em = s.admin_recovery_email
+        at_i = em.find('@')
+        masked_email = (em[:2] + '***' + em[at_i:]) if at_i > 2 else '***' + em[at_i:]
+    return render_template('admin_security.html', masked_email=masked_email, active='staff')
+
+
+@app.route('/admin/security/email', methods=['POST'])
+def admin_security_set_email():
+    s = svc()
+    email = request.form.get('email', '').strip()
+    if email:
+        s.set_admin_recovery_email(now(), email, by=current_staff_actor())
+        flash('রিকভারি ইমেইল বসানো হয়েছে।', 'success')
+    return redirect(url_for('admin_security'))
+
+
+@app.route('/admin/security/password/otp', methods=['POST'])
+def admin_security_password_otp():
+    s = svc()
+    code, channel = s.request_admin_otp(now(), 'admin_pw_change', admin_phone())
+    if channel == 'email':
+        flash('তোমার রিকভারি ইমেইলে কোড পাঠানো হয়েছে।', 'success')
+    else:
+        flash(f'টেস্ট মোড (আসল SMS নেই) — তোমার কোড: {code}', 'success')
+    return redirect(url_for('admin_security'))
+
+
+@app.route('/admin/security/password', methods=['POST'])
+def admin_security_set_password():
+    s = svc()
+    code = request.form.get('otp', '').strip()
+    pw1 = request.form.get('password', '')
+    pw2 = request.form.get('password2', '')
+    if len(pw1) < 6:
+        flash('পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।', 'error')
+        return redirect(url_for('admin_security'))
+    if pw1 != pw2:
+        flash('দুই জায়গায় একই পাসওয়ার্ড দাও।', 'error')
+        return redirect(url_for('admin_security'))
+    try:
+        s.verify_admin_otp(now(), 'admin_pw_change', code)
+        s.finalize_admin_password(now(), generate_password_hash(pw1), 'admin_pw_change', by=current_staff_actor())
+        flash('পাসওয়ার্ড বদলানো হয়েছে।', 'success')
+    except Exception as e:
+        flash(str(e), 'error')
+    return redirect(url_for('admin_security'))
 
 
 @app.route('/admin')
