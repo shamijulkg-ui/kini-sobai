@@ -3353,45 +3353,78 @@ def supplier_account_summary():
     s = svc()
     sid = session['sid']
     sup = s.market.suppliers.get(sid)
-    if sup is None or not sup.physical:
+    if sup is None:
         return redirect(url_for('supplier_dashboard'))
 
     total_sales = D(0)
     gross_profit = D(0)
     items_missing_cost = 0
-    for r in s.instore.receipts.values():
-        if r.shop != sid:
-            continue
-        for it in r.items:
-            sale = s.instore.sales.get(it.get('sid'))
-            if sale is None or sale.status != 'confirmed':
-                continue   # ফেরত/বাতিল/পেন্ডিং — হিসাবে ধরা হবে না
-            line_total = D(str(it['price'])) * int(it['qty'])
-            total_sales += line_total
-            p = s.market.products.get(it['product'])
+
+    if sup.physical:
+        # দোকানে সরাসরি (POS) বিক্রির হিসাব — রসিদের items থেকে
+        for r in s.instore.receipts.values():
+            if r.shop != sid:
+                continue
+            for it in r.items:
+                sale = s.instore.sales.get(it.get('sid'))
+                if sale is None or sale.status != 'confirmed':
+                    continue   # ফেরত/বাতিল/পেন্ডিং — হিসাবে ধরা হবে না
+                line_total = D(str(it['price'])) * int(it['qty'])
+                total_sales += line_total
+                p = s.market.products.get(it['product'])
+                if p is not None and p.cost_price is not None:
+                    gross_profit += (D(str(it['price'])) - p.cost_price) * int(it['qty'])
+                else:
+                    items_missing_cost += 1
+
+        commission_cut = D(0)
+        for sale in s.instore.sales.values():
+            if sale.shop == sid and sale.status == 'confirmed':
+                commission_cut += sale.commission + sale.vat_on_supplier
+
+        if sup.settlement_mode == 'topup':
+            balance_label = f'{s.fee_label()} ব্যালেন্স'
+            balance = sup.topup_balance
+        else:
+            balance_label = 'আজকের বকেয়া'
+            balance = s.instore_owed(sid)
+        pos_only_note = True
+    else:
+        # অনলাইন অর্ডার/বুকিং থেকে হিসাব — কমিশন/ভ্যাট প্রতিটা অর্ডারেই আগে থেকে হিসাব করা থাকে (order['commission']/['net'])
+        commission_cut = D(0)
+        for o in s.market.orders.values():
+            if o.get('refunded') or o['supplier'] != sid:
+                continue
+            total_sales += o['price']
+            commission_cut += (o['price'] - o['net'])
+            p = s.market.products.get(o.get('product'))
             if p is not None and p.cost_price is not None:
-                gross_profit += (D(str(it['price'])) - p.cost_price) * int(it['qty'])
+                gross_profit += (o['unit_price'] - p.cost_price) * o['qty']
+            else:
+                items_missing_cost += 1
+        for b in s.market.bookings.values():
+            if b['supplier'] != sid or b.get('status') == 'cancelled' or b.get('refunded'):
+                continue
+            total_sales += b['price']
+            commission_cut += (b['price'] - b['net'])
+            qty = b['qty'] or 1
+            unit_price = b['price'] / qty
+            p = s.market.products.get(b.get('product'))
+            if p is not None and p.cost_price is not None:
+                gross_profit += (unit_price - p.cost_price) * qty
             else:
                 items_missing_cost += 1
 
-    commission_cut = D(0)
-    for sale in s.instore.sales.values():
-        if sale.shop == sid and sale.status == 'confirmed':
-            commission_cut += sale.commission + sale.vat_on_supplier
+        balance_label = 'মোট পাওনা (কোম্পানির কমিশন বাদে, এখন পর্যন্ত মোট)'
+        balance = total_sales - commission_cut
+        pos_only_note = False
 
     net_profit = gross_profit - commission_cut
-
-    if sup.settlement_mode == 'topup':
-        balance_label = f'{s.fee_label()} ব্যালেন্স'
-        balance = sup.topup_balance
-    else:
-        balance_label = 'আজকের বকেয়া'
-        balance = s.instore_owed(sid)
 
     return render_template('supplier_account_summary.html', sup=sup, total_sales=total_sales,
                             commission_cut=commission_cut, gross_profit=gross_profit, net_profit=net_profit,
                             items_missing_cost=items_missing_cost, balance_label=balance_label, balance=balance,
-                            show_nav=False)
+                            pos_only_note=pos_only_note, show_nav=False)
 
 
 @app.route('/supplier/topup')
